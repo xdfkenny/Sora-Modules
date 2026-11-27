@@ -114,7 +114,7 @@ function applyTheme(th) {
   if (themeIcon) themeIcon.textContent = th === 'dark' ? 'light_mode' : 'dark_mode';
   if (themeToggle) themeToggle.setAttribute('aria-label', th === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', th === 'dark' ? '#0A0F1E' : '#F0F7FF');
+  if (meta) meta.setAttribute('content', th === 'dark' ? '#06111F' : '#F6FAFF');
 }
 
 function initTheme() {
@@ -138,27 +138,39 @@ function initTheme() {
 var I18N = {
   en: {
     'nav.home': 'Home', 'nav.library': 'Library',
-    'hero.eyebrow': 'Soft Cryo Modules',
+    'hero.title1': 'Every source.', 'hero.title2': 'One tap away.',
+    'hero.pill.t': 'Library verified', 'hero.pill.d': 'Every module tested before it ships', 'hero.pill.time': 'now',
     'hero.sub': 'Streaming modules for anime, movies, manga and novels.',
-    'hero.desc': 'A collection of JavaScript modules for Sora, Luna and Shirox.',
+    'hero.desc': 'Built for Sora, Luna, Shirox and Eclipse. Verified before they ship, updated when the sources change.',
     'hero.tag1': 'Clean', 'hero.tag2': 'Reusable', 'hero.tag3': 'Reliable',
-    'hero.note': 'Also compatible with Luna and Shirox. See the badges on each module.',
+    'hero.eco': 'Works with',
+    'hero.art1': 'Verified modules', 'hero.art2': 'Fast sources', 'hero.art4': 'Sora · Luna · Shirox · Eclipse + more',
+    'hero.note': 'Also compatible with Luna, Shirox, Eclipse and more. Every card shows which apps it supports.',
     'hero.addAll': 'Add All to Sora', 'hero.browse': 'Browse Library',
+    'f.head1': 'Less hunting.', 'f.head2': 'More watching.',
+    'f.intro': 'One library for every app you stream with, built so the install never gets in the way of the episode.',
     'f1.t': 'One-tap install', 'f1.d': 'Deep links straight into Sora. No copy-pasting manifest URLs.',
     'f2.t': 'Search & filters', 'f2.d': 'Filter by category, supported app, language or author in real time.',
     'f3.t': 'Always up to date', 'f3.d': 'Cards hydrate live from each manifest, so versions and languages reflect reality.',
+    'flow.t1': 'Pick a module.', 'flow.t2': "It's in your app.",
+    'flow.p': 'Browse the library, check the app badges, then press Add. Sora opens with the source ready to search.',
+    'flow.s1.t': 'Find your source', 'flow.s1.d': 'Filter by anime, movies, manga or novels.',
+    'flow.s2.t': 'Check the badges', 'flow.s2.d': 'Language, apps and last update, straight from the manifest.',
+    'flow.s3.t': 'Press Add', 'flow.s3.d': 'The sora:// link installs it. No manifest URLs to copy.',
+    'flow.cta': 'Browse the library',
     'stat.modules': 'Modules', 'stat.authors': 'Authors',
     'cat.all': 'All', 'cat.anime': 'Anime', 'cat.movie': 'Movies',
     'cat.manga': 'Manga', 'cat.novel': 'Novels', 'cat.torrent': 'Torrents',
     'lib.title': 'Module Library',
     'lib.sub': 'Explore and install modular anime, manga, and stream resolution providers for Sora, Luna, and Shirox.',
     'lib.sub-note': 'You can also browse the original library at <a href="https://library.cufiy.net/library" target="_blank" rel="noopener noreferrer">cufiy.net/library</a>',
-    'search.ph': 'Search modules by name, language, or tags...',
+    'search.ph': 'Search modules, languages, tags...',
     'card.add': 'Add to Sora', 'card.copy': 'Copy JSON link', 'card.by': 'by',
-    'footer.tag': 'Built with frost and curiosity.',
+    'footer.tag': 'Verified modules, updated as sources change.',
     'toast.copied': 'Manifest URL copied', 'toast.copyFail': 'Copy failed',
     'results': '{n} modules', 'results.one': '1 module',
     'lib.donate': 'Support this library and the ongoing development & maintenance of modules. Your donations help keep everything alive.',
+    'lib.donate.label': 'Scan to support',
     'filter.clear': 'Clear',
     'sort.label': 'Sort', 'sort.recent': 'Recently Updated',
     'card.updated': 'Updated {d}',
@@ -177,27 +189,39 @@ var I18N = {
   },
   es: {
     'nav.home': 'Inicio', 'nav.library': 'Librería',
-    'hero.eyebrow': 'Módulos Soft Cryo',
+    'hero.title1': 'Cada fuente.', 'hero.title2': 'A un toque.',
+    'hero.pill.t': 'Librería verificada', 'hero.pill.d': 'Cada módulo se prueba antes de publicarse', 'hero.pill.time': 'ahora',
     'hero.sub': 'Módulos de streaming para anime, películas, manga y novelas.',
-    'hero.desc': 'Una colección de módulos JavaScript para Sora, Luna y Shirox.',
+    'hero.desc': 'Hecho para Sora, Luna, Shirox y Eclipse. Verificado antes de publicarse y actualizado cuando cambian las fuentes.',
     'hero.tag1': 'Limpio', 'hero.tag2': 'Reutilizable', 'hero.tag3': 'Fiable',
-    'hero.note': 'También compatible con Luna y Shirox. Consulta las insignias de cada módulo.',
+    'hero.eco': 'Compatible con',
+    'hero.art1': 'Módulos verificados', 'hero.art2': 'Fuentes rápidas', 'hero.art4': 'Sora · Luna · Shirox · Eclipse + más',
+    'hero.note': 'También compatible con Luna, Shirox, Eclipse y más. Cada tarjeta muestra qué apps soporta.',
     'hero.addAll': 'Agregar todo a Sora', 'hero.browse': 'Explorar librería',
+    'f.head1': 'Menos buscar.', 'f.head2': 'Más ver.',
+    'f.intro': 'Una librería para cada app con la que ves contenido, pensada para que instalar nunca se interponga con el episodio.',
     'f1.t': 'Instalación con un toque', 'f1.d': 'Enlaces directos a Sora. Sin copiar URLs de manifiestos.',
     'f2.t': 'Búsqueda y filtros', 'f2.d': 'Filtra por categoría, app compatible, idioma o autor en tiempo real.',
     'f3.t': 'Siempre actualizado', 'f3.d': 'Las tarjetas se actualizan en vivo desde cada manifiesto, por lo que versiones e idiomas reflejan la realidad.',
+    'flow.t1': 'Elige un módulo.', 'flow.t2': 'Ya está en tu app.',
+    'flow.p': 'Explora la librería, revisa las insignias de apps y pulsa Agregar. Sora se abre con la fuente lista para buscar.',
+    'flow.s1.t': 'Encuentra tu fuente', 'flow.s1.d': 'Filtra por anime, películas, manga o novelas.',
+    'flow.s2.t': 'Revisa las insignias', 'flow.s2.d': 'Idioma, apps y última actualización, directo del manifiesto.',
+    'flow.s3.t': 'Pulsa Agregar', 'flow.s3.d': 'El enlace sora:// lo instala. Sin copiar URLs de manifiesto.',
+    'flow.cta': 'Explorar la librería',
     'stat.modules': 'Módulos', 'stat.authors': 'Autores',
     'cat.all': 'Todo', 'cat.anime': 'Anime', 'cat.movie': 'Películas',
     'cat.manga': 'Manga', 'cat.novel': 'Novelas', 'cat.torrent': 'Torrents',
     'lib.title': 'Librería de módulos',
     'lib.sub': 'Explora e instala proveedores de anime, manga y streams para Sora, Luna y Shirox.',
     'lib.sub-note': 'También puedes explorar la librería original en <a href="https://library.cufiy.net/library" target="_blank" rel="noopener noreferrer">cufiy.net/library</a>',
-    'search.ph': 'Buscar por nombre, idioma o etiquetas...',
+    'search.ph': 'Buscar módulos, idiomas, etiquetas...',
     'card.add': 'Agregar a Sora', 'card.copy': 'Copiar enlace JSON', 'card.by': 'por',
-    'footer.tag': 'Hecho con escarcha y curiosidad.',
+    'footer.tag': 'Módulos verificados, actualizados cuando cambian las fuentes.',
     'toast.copied': 'URL copiada', 'toast.copyFail': 'No se pudo copiar',
     'results': '{n} módulos', 'results.one': '1 módulo',
     'lib.donate': 'Apoya esta librería y el desarrollo y mantenimiento continuo de módulos. Tus donaciones ayudan a mantener todo funcionando.',
+    'lib.donate.label': 'Escanea para apoyar',
     'filter.clear': 'Limpiar',
     'sort.label': 'Ordenar', 'sort.recent': 'Actualizado recientemente',
     'card.updated': 'Actualizado {d}',
@@ -280,6 +304,37 @@ function initNav() {
       }
     });
   }
+
+  /* Floating glass bar once the page moves */
+  var nav = document.querySelector('.nav');
+  if (nav) {
+    var onScroll = function () {
+      nav.classList.toggle('is-scrolled', window.scrollY > 12);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+}
+
+/* Cursor spotlight on module cards (21st.dev / magicui pattern).
+   One delegated listener, values written as CSS custom properties. */
+function initCardSpotlight() {
+  if (!window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var raf = 0, last = null;
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    var target = e.target && e.target.closest ? e.target.closest('.card') : null;
+    if (!target) return;
+    last = { card: target, x: e.clientX, y: e.clientY };
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      if (!last) return;
+      var r = last.card.getBoundingClientRect();
+      last.card.style.setProperty('--mx', (last.x - r.left) + 'px');
+      last.card.style.setProperty('--my', (last.y - r.top) + 'px');
+    });
+  }, { passive: true });
 }
 
 /* ---------------- hero snow ---------------- */
@@ -288,9 +343,9 @@ function makeSnow() {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var host = document.querySelector('.hero-snow');
   if (!host) return;
-  for (var i = 0; i < 26; i++) {
+  for (var i = 0; i < 18; i++) {
     var f = el('span', 'snowflake');
-    var size = 3 + Math.random() * 4;
+    var size = 2 + Math.random() * 3.5;
     f.style.width = size + 'px';
     f.style.height = size + 'px';
     f.style.left = (Math.random() * 100) + '%';
@@ -477,6 +532,7 @@ function matchApp(entry) {
     if (a === 'sora' && m.supportsSora === false) return false;
     if (a === 'luna' && m.supportsLuna === false) return false;
     if (a === 'shirox' && m.supportsShirox !== true) return false;
+    if (a === 'eclipse' && m.supportsEclipse !== true) return false;
   }
   return true;
 }
@@ -1069,6 +1125,17 @@ function initDonateModal() {
   var closeBtn = $('donateClose');
   var backdrop = $('donateBackdrop');
   function isMobile() { return window.matchMedia('(max-width: 768px)').matches; }
+  var DONATE_SEEN = 'xdf.donateSeen';
+  var DONATE_EVERY = 14 * 24 * 60 * 60 * 1000;
+  function shouldShow() {
+    try {
+      var t = parseInt(localStorage.getItem(DONATE_SEEN) || '0', 10);
+      return !t || (Date.now() - t) > DONATE_EVERY;
+    } catch (e) { return true; }
+  }
+  function markSeen() {
+    try { localStorage.setItem(DONATE_SEEN, String(Date.now())); } catch (e) { /* ignore */ }
+  }
   var lastFocus = null;
   function dismiss() {
     modal.style.display = 'none';
@@ -1077,7 +1144,8 @@ function initDonateModal() {
   }
   function show() {
     // only show on landing page, not library (avoids accidental clicks on library links)
-    if (!isMobile() || isLibraryRoute()) return;
+    if (!isMobile() || isLibraryRoute() || !shouldShow()) return;
+    markSeen();
     lastFocus = document.activeElement;
     modal.style.display = '';
     document.body.style.overflow = 'hidden';
@@ -1100,11 +1168,19 @@ function initDonateModal() {
       if (e.matches) show(); else { modal.style.display = 'none'; document.body.style.overflow = ''; }
     });
   }
-  show();
+  /* Let people see the hero first; never interrupt someone already reading. */
+  var donateTried = false;
+  setTimeout(function () {
+    if (donateTried) return;
+    donateTried = true;
+    if (window.scrollY > 260 || isLibraryRoute()) return;
+    show();
+  }, 9000);
 }
 
 initTheme();
 initNav();
+initCardSpotlight();
 initHeroBtn();
 makeSnow();
 applyI18n();
