@@ -894,7 +894,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animesfhd/animesfhd.json",
       "sampleQuery": "frieren",
-      "updated": "2026-11-11"
+      "updated": "2026-11-26",
+      "needs_review": true,
+      "note": "2026-11-26 audit: animesfhd.net answers 403 (Cloudflare/bot rule) to scripted requests from this egress, so the live pipeline reads 0 results. The module's own fixture tests pass (11/11) and its contract is sound; re-verify in a browser context / clean egress before shipping as working."
     },
     {
       "id": "animesrbija",
