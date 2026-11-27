@@ -7,7 +7,7 @@
     "url": "https://github.com/xdfkenny"
   },
   "description": "YummyAnime — Sora module promoted from the examples library.",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "language": "Russian",
   "streamType": "HLS",
   "quality": "1080p",
@@ -23,5 +23,6 @@
   "supportsMojuru": true,
   "supportsDartotsu": true,
   "supportsSora": true,
-  "supportsLuna": true
+  "supportsLuna": true,
+  "sourceName": "YummyAnime"
 }

@@ -1,7 +1,7 @@
 {
   "sourceName": "MangaDex",
   "iconURL": "https://files.catbox.moe/ouogm2.png",
-  "version": "1.4",
+  "version": "1.5",
   "language": "English",
   "languageType": [
     "Translated"
@@ -22,5 +22,7 @@
   "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/mangadex/mangadex.js",
   "streamType": "mangas",
   "quality": "N/A",
-  "asyncJS": true
+  "asyncJS": true,
+  "baseUrl": "https://mangadex.org/",
+  "searchBaseUrl": "https://api.mangadex.org/manga?title=%s"
 }
