@@ -22,7 +22,7 @@
 // master playlist with 200.
 // ══════════════════════════════════════════════════════════════════════
 
-const ANIKOTO_BASE = "https://anikototv.to";
+const ANIKOTO_BASE = "https://anikototv.bz";
 const MEGAPLAY = "https://megaplay.buzz";
 const VIDWISH = "https://vidwish.live";
 const VIDTUBE = "https://vidtube.site";
@@ -357,7 +357,7 @@ class Anikoto {
 
         const results = [];
         for (const block of gridHtml.split('<div class="item ">').slice(1)) {
-            const slugMatch = block.match(/href="https:\/\/anikototv\.to\/watch\/([^"\/]+)\/ep-\d+"/);
+            const slugMatch = block.match(/href="https?:\/\/[^"\/]+\/watch\/([^"\/]+)\/ep-\d+"/);
             const tipMatch = block.match(/data-tip="(\d+)"/);
             // Visible anchor text (English title), not data-jp — that
             // attribute holds the Japanese/romaji title.
@@ -395,7 +395,7 @@ class Anikoto {
             return m ? m[1].trim() : "";
         };
 
-        const genres = [...html.matchAll(/<a href="https:\/\/anikototv\.to\/genre\/[^"]*">\s*([^<]+?)\s*<\/a>/g)]
+        const genres = [...html.matchAll(/<a href="https?:\/\/[^"\/]+\/genre\/[^"]*">\s*([^<]+?)\s*<\/a>/g)]
             .slice(0, 6)
             .map(m => m[1].trim())
             .join(", ");

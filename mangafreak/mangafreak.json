@@ -1,7 +1,7 @@
 {
   "sourceName": "MangaFreak",
   "iconURL": "https://files.catbox.moe/903u7e.png",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "language": "English",
   "languageType": [
     "Translated"
@@ -22,5 +22,7 @@
   "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/mangafreak/mangafreak.js",
   "streamType": "mangas",
   "quality": "N/A",
-  "asyncJS": true
+  "asyncJS": true,
+  "baseUrl": "https://ww2.mangafreak.me/",
+  "searchBaseUrl": "https://ww2.mangafreak.me/Find/%s"
 }

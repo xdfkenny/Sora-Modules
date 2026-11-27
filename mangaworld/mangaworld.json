@@ -1,7 +1,7 @@
 {
   "sourceName": "MangaWorld",
   "iconUrl": "https://www.mangaworld.mx/public/assets/seo/favicon-96x96.png",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "language": "Italian",
   "languageType": [
     "Translated"
@@ -21,5 +21,7 @@
   "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/mangaworld/mangaworld.js",
   "streamType": "mangas",
   "quality": "N/A",
-  "asyncJS": true
+  "asyncJS": true,
+  "baseUrl": "https://www.mangaworld.me/",
+  "searchBaseUrl": "https://www.mangaworld.me/archive?keyword=%s"
 }

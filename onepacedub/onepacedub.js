@@ -55,10 +55,10 @@ function parseOnePaceCatalog(html) {
     }
 
     // watch releases with pixeldrain items
-    var relRe = /\\"sub_type\\":\\"([^\\]*)\\",\\"sub\\":\\"([^\\]*)\\",\\"dub\\":\\"([^\\]*)\\",\\"cut\\":\\"([^\\]*)\\",\\"items\\":\[(.*?)\]\}/g;
+    var relRe = /\\"sub_type\\":\\"([^\\]*)\\",\\"sub\\":\\"([^\\]*)\\",(?:\\"dub_type\\":\\"([^\\]*)\\",)?\\"dub\\":\\"([^\\]*)\\",\\"cut\\":\\"([^\\]*)\\",\\"items\\":\[(.*?)\]\}/g;
     var releases = [];
     while ((m = relRe.exec(html)) !== null) {
-        releases.push({ idx: m.index, subType: m[1], sub: m[2], dub: m[3], cut: m[4], itemsRaw: m[5] });
+        releases.push({ idx: m.index, subType: m[1], sub: m[2], dub: m[4], cut: m[5], itemsRaw: m[6] });
     }
 
     // assign each release to its owning segment (last segment starting before it)
@@ -116,14 +116,6 @@ async function searchResults(keyword) {
         var results = [];
         var kw = (keyword || '').toLowerCase();
         var matchAll = kw === 'all' || kw === 'everything' || kw === '';
-
-        if (matchAll) {
-            results.push({
-                title: "Use «all» or «everything» to get all content.",
-                href: "",
-                image: "https://raw.githubusercontent.com/JayGxnzalez/Modules/main/One-Pace-DUB/One_Pace_Logo.png"
-            });
-        }
 
         for (var i = 0; i < catalog.length; i++) {
             var arc = catalog[i];
