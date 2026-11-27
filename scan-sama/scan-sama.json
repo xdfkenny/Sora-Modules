@@ -1,7 +1,7 @@
 {
   "sourceName": "Scan Sama",
   "iconURL": "https://raw.githubusercontent.com/Anime-Sama/IMG/img/autres/logo.png",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "language": "French",
   "languageType": [
     "Translated"
@@ -19,5 +19,7 @@
   "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/scan-sama/scan-sama.js",
   "streamType": "mangas",
   "quality": "N/A",
-  "asyncJS": true
+  "asyncJS": true,
+  "baseUrl": "https://anime-sama.to/",
+  "searchBaseUrl": "https://anime-sama.to/template-php/defaut/fetch.php"
 }
