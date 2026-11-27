@@ -1,7 +1,7 @@
 {
   "sourceName": "RumanHua1",
   "iconURL": "https://i.ibb.co/TDfbbwDB/Untitled-design.png",
-  "version": "1.1",
+  "version": "1.2",
   "language": "Chinese",
   "languageType": [
     "Translated"
@@ -19,8 +19,8 @@
   "supportsAnymex": true,
   "supportsEclipse": true,
   "supportsShirox": true,
-  "baseUrl": "http://rumanhua1.com/",
-  "searchBaseUrl": "http://rumanhua1.com/",
+  "baseUrl": "http://rumanhua2.com",
+  "searchBaseUrl": "http://rumanhua2.com/",
   "streamType": "mangas",
   "quality": "N/A",
   "asyncJS": true,

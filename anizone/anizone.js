@@ -11,12 +11,6 @@ async function searchResults(keyword) {
 
         const results = [];
 
-        results.push({
-            title: "Use External Player",
-            image: "https://git.luna-app.eu/ibro/services/raw/branch/main/anizone/UseExternalPlayer.png",
-            href: ""
-        });
-
         const items = extractAlpineJson(html, "items");
         if (items && items.length) {
             for (const item of items) {
@@ -29,7 +23,7 @@ async function searchResults(keyword) {
             }
         }
 
-        console.log(`[AniZone] search "${keyword}" -> ${results.length - 1} results`);
+        console.log(`[AniZone] search "${keyword}" -> ${results.length} results`);
         return JSON.stringify(results);
     } catch (error) {
         console.log('Fetch error in searchResults: ' + error);
