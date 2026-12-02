@@ -21,9 +21,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/hydrahd/hydrahd.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
+      "updated": "2026-12-02",
       "needs_review": false,
-      "note": "2026-11-13 v2.6.0: VapLayer lane removed (playlist CDN 401s, API dead) and the dangling vaplayerWorker reference that aborted extraction was dropped; new Hydra1 lane resolves www.1src.org tvplayer.php?action=sources (aggregated xpass/febbox/nekowatch playlists, TV only — movie player is obfuscated). One Piece S1E1 5 streams, Breaking Bad S1E1 7 streams (VixSrc + Hydra1 + Italian variant), playlists probed 200/EXTM3U with 1src Referer; vidsrc.hair/vidfast.vc/Videasy still dead. 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live."
+      "note": "2026-12-02 v2.6.1: user-reported \"no streams\" fixed. vixsrc.to now 403s playlists carrying h=1/b=1 (Hydra2 keyless was the only surviving source), so the master URL uses bare token+expires+lang. OneSRC/Hydra1 extended to MOVIES via the new movieplayer.php provider API (provider=febbox|cineruv, host-matched Referer) and accepts extension-less partner.streamflix.one/hls/<token> sources. VidFast page no longer 403s (root Referer, no X-Requested-With) but its new enc-dec stage chain 404s for non-impersonated clients. Verified 2026-12-02: Inception 4 streams (1440p measured), Breaking Bad 8 (4K/1080p/720p), One Piece 6, Naruto 4 — manifests 200/206 with real TS/fMP4 segments. vidsrc.hair DNS-dead; MoviesAPI/xpass direct APIs dead; Videasy endpoint dead. Earlier: 2026-11-13 v2.6.0 VapLayer removed, Hydra1 TV lane added."
     },
     {
       "id": "hydrahd-shirox",
@@ -33,7 +33,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/hydrahd/hydrahd-shirox.json",
       "sampleQuery": "one piece",
-      "updated": null
+      "updated": "2026-12-02"
     },
     {
       "id": "anidb",
