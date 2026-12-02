@@ -1,3 +1,12 @@
+// Cloudflare-fronted site: requests without a browser UA/Referer return a 403
+// "Just a moment..." challenge, so every page fetch must carry these headers.
+const LATANIME_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+    "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
+    Referer: "https://latanime.org/",
+};
+
 async function searchResults(keyword) {
     try {
         const encodedKeyword = encodeURIComponent(keyword);
@@ -98,7 +107,7 @@ async function searchResults(keyword) {
 
 async function extractDetails(url) {
   try {
-    const response = await soraFetch(url);
+    const response = await soraFetch(url, { headers: LATANIME_HEADERS });
     const html = await response.text ? await response.text() : response;
     
 // get description, aliases, airdate
@@ -138,7 +147,7 @@ async function extractDetails(url) {
 
 async function extractEpisodes(url) {
   try {
-        const response = await soraFetch(url);
+        const response = await soraFetch(url, { headers: LATANIME_HEADERS });
     const data = await response.text ? await response.text() : response;
     
         /* html:
@@ -157,15 +166,17 @@ async function extractEpisodes(url) {
 </a>
 ...*/
 
-// only get 'number' and 'url' from the <a> tag 
-    const episodeRegex = /<a\s+href="([^"]+)"[^>]*>\s*<div[^>]*>\s*<img[^>]+data-src="([^"]+)"[^>]*>\s*([^<]+)<\/div>\s*<\/a>/g;
+// Current markup (2026-12) drops <img data-src>; the label now lives in a <span>:
+//   <a href=".../ver/slug-episodio-1"><div class="p-2 cap-layout ...">
+//     <img class="rounded-3" src="thumb" alt="..."><span>Title - Capítulo 1</span></div></a>
+    const episodeRegex = /<a\s+href="([^"]*\/ver\/[^"]+)"[^>]*>\s*<div[^>]*>[\s\S]*?<span>([^<]+)<\/span>\s*<\/div>\s*<\/a>/g;
     const episodes = [];
     let match;
     while ((match = episodeRegex.exec(data)) !== null) {
       const href = match[1];
-      const number = parseInt(match[3].trim().split(" - ")[1].split(" ")[1]);
-
-
+      const label = match[2].replace(/&[a-z]+;/gi, " ").trim();
+      const numMatch = label.match(/(\d+(?:\.\d+)?)\s*$/);
+      const number = numMatch ? parseInt(numMatch[1], 10) : episodes.length + 1;
       episodes.push({ href, number });
     }
     sendLog("Total episodes found:", episodes.length);
@@ -185,9 +196,7 @@ async function extractEpisodes(url) {
 async function extractStreamUrl(url) {
   try {
     const response = await soraFetch(url, {
-        headers: {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"
-        }
+        headers: LATANIME_HEADERS,
     });
     const html = await response.text ? await response.text() : response;
     const playerRegex = /data-player="([^"]+)">([^<]+)<\/a>/g;
@@ -205,6 +214,9 @@ let streams = [];
 // Extract all available streams
 try {
   streams = await multiExtractor(providers);
+  // Prefer stable direct-host mirrors (mp4upload) over short-lived signed
+  // Voe download URLs when both are present.
+  streams.sort((a, b) => (/mp4/i.test(b.title) ? 1 : 0) - (/mp4/i.test(a.title) ? 1 : 0));
   let returnedStreams = {
     streams: streams,
   }

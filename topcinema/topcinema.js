@@ -2,7 +2,7 @@ async function searchResults(keyword) {
     const uniqueResults = new Map();
 
     for (let i = 1; i <= 5; i++) {
-        const url = `https://topcinemaa.vip/search/?query=${keyword}&type=all&offset=${i}`;
+        const url = `https://topcinema.to/search/?query=${encodeURIComponent(keyword)}&type=all&offset=${i}`;
         const response2 = await soraFetch(url);
         const html2 = await response2.text();
 
@@ -201,7 +201,7 @@ async function extractStreamUrl(url) {
 
         // Derive the AJAX base from the watch page's own origin (the site has
         // rotated domains; .io now 301s). Falls back to the current live host.
-        const siteBase = (String(watchUrl).match(/^https?:\/\/[^\/]+/) || ["https://topcinema.film"])[0];
+        const siteBase = (String(watchUrl).match(/^https?:\/\/[^\/]+/) || ["https://topcinema.to"])[0];
         const url2 = siteBase + "/wp-content/themes/movies2023/Ajaxat/Single/Server.php";
 
         const headers = {
@@ -266,6 +266,36 @@ async function extractStreamUrl(url) {
             if (stream) {
                 streams.push({
                     title: "UpDown",
+                    streamUrl: stream,
+                    headers: {
+                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/244.178.44.111 Safari/537.36",
+                        "Referer": origin + "/"
+                    }
+                });
+            }
+        } else if (streamEmbed.includes("vidtube")) {
+            // Current server 0 (down.vidtube.one) packs a JW Player source list
+            // in P.A.C.K.E.R. form: jwplayer().setup({sources:[{file:"<m3u8>"}]}).
+            const origin = (String(streamEmbed).match(/^https?:\/\/[^\/]+/)||["https://"])[0];
+            const response3 = await soraFetch(streamEmbed, {
+                headers: {
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/244.178.44.111 Safari/537.36",
+                    "Referer": siteBase + "/",
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+                }
+            });
+            if (!response3) continue;
+            const html3 = await response3.text();
+            const scriptMatch = html3.match(/<script[^>]*>\s*(eval\(function\(p,a,c,k,e,d[\s\S]*?)<\/script>/);
+            if (!scriptMatch) continue;
+
+            const unpackedScript = unpack(scriptMatch[1]);
+            const fileM = unpackedScript.match(/file\s*:\s*["'](https?:\/\/[^"']+\.m3u8[^"']*)["']/i);
+            const stream = fileM ? fileM[1].trim() : '';
+
+            if (stream) {
+                streams.push({
+                    title: "VideoTube",
                     streamUrl: stream,
                     headers: {
                         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/244.178.44.111 Safari/537.36",

@@ -6,15 +6,15 @@
     "icon": "https://yt3.googleusercontent.com/NHr6Y6qhYIUeoyIBdgeEYArXI1_ebVcLAuf562jPB6WSFTunOwPVuWC90eAG1zmeD6_Wy9_0mTs=s160-c-k-c0x00ffffff-no-rj",
     "url": "https://github.com/xdfkenny"
   },
-  "version": "1.0.7",
+  "version": "1.0.8",
   "language": "English",
   "languageType": [
     "Subbed"
   ],
   "streamType": "HLS",
   "quality": "1080p",
-  "baseUrl": "https://ee.anih1.top",
-  "searchBaseUrl": "https://ee.anih1.top",
+  "baseUrl": "https://mmani.com",
+  "searchBaseUrl": "https://mmani.com/ajax.php?search&keyword=%s",
   "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animedefenders/animedefenders.js",
   "type": "anime",
   "asyncJS": true,

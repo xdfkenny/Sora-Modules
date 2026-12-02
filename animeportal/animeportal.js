@@ -98,43 +98,79 @@ async function extractEpisodes(url) {
         const responseText = await soraFetch(url);
         const html = await responseText.text();
 
-        // Find the videodb JSON object in the HTML
+        let results = [];
+
+        // Active shape: `var videodb = {translators:{name:{seasons:{...}}}}`
         const videodbMatch = html.match(/var\s+videodb\s*=\s*({[\s\S]+?});/);
-        if (!videodbMatch) throw new Error("videodb not found");
-
-        const videodb = JSON.parse(videodbMatch[1]);
-        const translators = videodb.translators || {};
-
-        const results = [];
-
-        for (const translatorBlock of Object.values(translators)) {
-            const seasons = translatorBlock.seasons || null;
-            if (seasons && typeof seasons === 'object' && Object.keys(seasons).length > 0) {
-                // Series: seasons is an object keyed by season number,
-                // each season value is an object keyed by episode number (upstream format change 2025)
-                for (const [seasonNum, episodesObj] of Object.entries(seasons)) {
-                    const epsArr = Array.isArray(episodesObj) ? episodesObj : Object.values(episodesObj || {});
-                    for (const ep of epsArr) {
-                        if (!results.some(e => e.href === `${url}|${seasonNum}|${ep.num}`)) {
-                            results.push({
-                                href: `${url}|${seasonNum}|${ep.num}`,
-                                number: Number(ep.num)
-                            });
+        if (videodbMatch) {
+            let videodb = null;
+            try { videodb = JSON.parse(videodbMatch[1]); } catch (e) { videodb = null; }
+            if (videodb && videodb.translators) {
+                for (const translatorBlock of Object.values(videodb.translators)) {
+                    const seasons = translatorBlock.seasons || null;
+                    if (seasons && typeof seasons === 'object' && Object.keys(seasons).length > 0) {
+                        for (const [seasonNum, episodesObj] of Object.entries(seasons)) {
+                            const epsArr = Array.isArray(episodesObj) ? episodesObj : Object.values(episodesObj || {});
+                            for (const ep of epsArr) {
+                                if (!results.some(e => e.href === `${url}|${seasonNum}|${ep.num}`)) {
+                                    results.push({
+                                        href: `${url}|${seasonNum}|${ep.num}`,
+                                        number: Number(ep.num)
+                                    });
+                                }
+                            }
                         }
-                    }
-                }
-            } else {
-                // Movie: translator block itself holds the single episode's data
-                if (translatorBlock && translatorBlock.hls) {
-                    const href = `${url}|1|1`;
-                    if (!results.some(e => e.href === href)) {
-                        results.push({ href, number: 1 });
+                    } else if (translatorBlock && translatorBlock.hls) {
+                        const href = `${url}|1|1`;
+                        if (!results.some(e => e.href === href)) {
+                            results.push({ href, number: 1 });
+                        }
                     }
                 }
             }
         }
 
-        // Sort by season and episode number
+        // 2026-12 fallback: older/movie pages only ship `var kodik = {...}`:
+        //   movie:  {item_id:"movie-<id>", translators:{name:{link:"//kodikplayer.com/video/..."}}}
+        //   serial: {item_id:"serial-<id>", translators:{name:{seasons:{
+        //              "<season>": {link:"//kodikplayer.com/season/.../", list:[1,2,...]}}}}}
+        // Newer pages render play.playertv.ru for playback, but kodik still
+        // enumerates the seasons/episodes for pages without a videodb block.
+        if (!results.length) {
+            const kodikMatch = html.match(/var\s+kodik\s*=\s*({[\s\S]+?});/);
+            if (kodikMatch) {
+                let kodik = null;
+                try { kodik = JSON.parse(kodikMatch[1]); } catch (e) { kodik = null; }
+                if (kodik && kodik.translators) {
+                    for (const translatorKey of Object.keys(kodik.translators)) {
+                        const block = kodik.translators[translatorKey] || {};
+                        const seasons = block.seasons;
+                        if (seasons && typeof seasons === 'object' && Object.keys(seasons).length > 0) {
+                            for (const seasonNum of Object.keys(seasons)) {
+                                const seasonEntry = seasons[seasonNum] || {};
+                                const list = Array.isArray(seasonEntry.list) ? seasonEntry.list : [];
+                                for (const ep of list) {
+                                    const num = Number(ep);
+                                    if (!isFinite(num)) continue;
+                                    const href = `${url}|${seasonNum}|${num}`;
+                                    if (!results.some(r => r.href === href)) {
+                                        results.push({ href, number: num });
+                                    }
+                                }
+                            }
+                        } else if (block.link) {
+                            const href = `${url}|1|1`;
+                            if (!results.some(r => r.href === href)) {
+                                results.push({ href, number: 1 });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!results.length) throw new Error("videodb/kodik not found");
+
         results.sort((a, b) => {
             const [ , seasonA, epA ] = a.href.split('|').map(Number);
             const [ , seasonB, epB ] = b.href.split('|').map(Number);

@@ -204,201 +204,95 @@ function getQualityWeight(title) {
 async function extractStreamUrl(ID) {
     try {
         let isMovie = ID.includes('movie');
-        let tmdbID, seasonNumber = "1", episodeNumber = "1";
+        let tmdbID = "";
+        let seasonNumber = "1";
+        let episodeNumber = "1";
         let mediaType = "";
 
         if (isMovie) {
-            tmdbID = ID.replace('/movie/', '');
+            const m = ID.match(/movie\/(\d+)/);
+            if (!m) return JSON.stringify({ streams: [], subtitles: "" });
+            tmdbID = m[1];
             mediaType = "movie";
         } else if (ID.includes('tv')) {
-            const parts = ID.split('/');
-            tmdbID = parts[2];
-            seasonNumber = parts[3];
-            episodeNumber = parts[4];
+            const parts = ID.split('/').filter(Boolean);
+            const idx = parts.indexOf('tv');
+            tmdbID = parts[idx + 1];
+            seasonNumber = parts[idx + 2] || "1";
+            episodeNumber = parts[idx + 3] || "1";
             mediaType = "tv";
         } else {
-            return JSON.stringify({ streams: [] });
+            return JSON.stringify({ streams: [], subtitles: "" });
         }
 
-        const tmdbUrl = `https://api.themoviedb.org/3/${mediaType}/${tmdbID}?api_key=ad301b7cc82ffe19273e55e4d4206885&append_to_response=external_ids&language=en`;
-        const response = await soraFetch(tmdbUrl);
-        if (!response) throw new Error("Failed to fetch TMDB details");
-        const tmdbData = await response.json();
+        if (!tmdbID) return JSON.stringify({ streams: [], subtitles: "" });
 
-        const title = encodeURIComponent(encodeURIComponent(tmdbData.title || tmdbData.name || ""));
-        const releaseDate = tmdbData.release_date || tmdbData.first_air_date || "";
-        const year = releaseDate ? new Date(releaseDate).getFullYear() : "";
-        const imdbId = tmdbData.external_ids?.imdb_id || "";
-        const tmdbId = tmdbData.id;
+        // 2026-12: player.videasy.net -> player.videasy.to is dead (the .to zone
+        // refuses AXFR/queries upstream). videasy.xyz is the current site and its
+        // /embed pages now iframe vidspark.to, whose keyless API serves the
+        // original multi-language library. Endpoint + x-player-key are the ones
+        // the vidspark bundle itself calls.
+        const VSPARK = 'https://vidspark.to';
+        const VSPARK_KEY = '3a67e8866ae1d2bb9e81fe7f73315a56eb3bdf5e3e755c7554c8be6910aa6b13';
+        const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
+        const baseHeaders = {
+            "Accept": "application/json",
+            "Referer": VSPARK + "/",
+            "Origin": VSPARK,
+            "User-Agent": UA
+        };
 
-        const seedRes = await soraFetch(`https://api.wecollege.net/seed?mediaId=${tmdbId}`, {
-            headers: {
-                "Referer": "https://vidy.st/",
-                "Origin": "https://vidy.st",
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
-            }
-        });
-        if (!seedRes) throw new Error("Failed to fetch seed data");
-        const seedJson = await seedRes.json();
-        const seed = seedJson.seed;
-        const enc = "2";
+        const apiPath = mediaType === 'movie'
+            ? `/api/vidora/v1/movie/${tmdbID}`
+            : `/api/vidora/v1/tv/${tmdbID}/${seasonNumber}/${episodeNumber}`;
 
-        let servers = [
-            { name: "Miami", endpoint: "miami", flag: "🇺🇸" },
-            { name: "Boise", endpoint: "boise", flag: "🇺🇸" },
-            { name: "Vegas", endpoint: "vegas", flag: "🇺🇸" },
-            { name: "Seattle", endpoint: "seattle", flag: "🇺🇸" },
-            { name: "Austin", endpoint: "austin", flag: "🇺🇸", filterQuality: "English" },
-            { name: "Munich", endpoint: "munich", flag: "🇩🇪", query: "language=german" },
-            { name: "Delhi", endpoint: "delhi", flag: "🇮🇳", filterQuality: "Hindi" },
-            { name: "Cancun", endpoint: "cancun", flag: "🇪🇸" },
-            { name: "Paris", endpoint: "paris", flag: "🇫🇷" }
-        ];
+        const res = await soraFetch(VSPARK + apiPath, { headers: Object.assign({}, baseHeaders, { "x-player-key": VSPARK_KEY }) });
+        if (!res) throw new Error("Failed to reach VidSpark API");
 
+        let data = null;
+        try { data = await res.json(); } catch (e) { data = null; }
+        if (!data || data.result !== true || !Array.isArray(data.sources) || data.sources.length === 0) {
+            console.log("VidSpark: no source for " + apiPath + (data && data.message ? " (" + data.message + ")" : ""));
+            return JSON.stringify({ streams: [], subtitles: "" });
+        }
+
+        const playbackHeaders = {
+            "Referer": VSPARK + "/",
+            "Origin": VSPARK,
+            "User-Agent": UA
+        };
+
+        // The API's master.m3u8 302s to a signed /cdn/... path that rejects every
+        // Referer except vidspark.to (verified: 200 with it, 403 without).
+        const streamObjects = [];
+        for (let i = 0; i < data.sources.length && streamObjects.length < 5; i++) {
+            const src = data.sources[i];
+            if (!src || !src.url) continue;
+            const quality = await probeQuality(src.url, playbackHeaders);
+            streamObjects.push({
+                title: "[VidSpark] " + (src.source || "Auto") + (quality ? " " + quality : ""),
+                streamUrl: src.url,
+                headers: playbackHeaders
+            });
+        }
+
+        let subtitleUrl = "";
         try {
-            const pyRes = await soraFetch("https://raw.githubusercontent.com/smy778/EncDecEndpoints/refs/heads/main/samples/videasy.py");
-            if (pyRes) {
-                const pyText = await pyRes.text();
-                const serversMatch = pyText.match(/'''([\s\S]*?)'''/);
-                if (serversMatch) {
-                    const parsedServers = [];
-                    const lines = serversMatch[1].split("\n");
-                    for (const line of lines) {
-                        if (line.includes("---") || line.includes("Server") || !line.trim()) continue;
-                        const parts = line.trim().split(/\s+/);
-                        if (parts.length >= 3) {
-                            const name = parts[0];
-                            const language = parts[1];
-                            const url = parts[2];
-                            const urlMatch = url.match(/https:\/\/api.wecollege.net\/([^\/]+)\/sources(?:\?(.*))?/);
-                            if (urlMatch) {
-                                const endpoint = urlMatch[1];
-                                const query = urlMatch[2] || null;
-                                
-                                let flag = "ðºð¸";
-                                if (language.toLowerCase() === "german" || name.toLowerCase() === "killjoy") flag = "ð©ðª";
-                                else if (language.toLowerCase() === "hindi" || name.toLowerCase() === "fade") flag = "ð®ð³";
-                                else if (language.toLowerCase() === "spanish" || name.toLowerCase() === "omen") flag = "ðªð¸";
-                                else if (language.toLowerCase() === "portuguese" || name.toLowerCase() === "raze") flag = "ðµð¹";
-
-                                const filterMatch = line.match(/FILTERS quality == "([^"]+)"/);
-                                const filterQuality = filterMatch ? filterMatch[1] : null;
-
-                                parsedServers.push({
-                                    name,
-                                    endpoint,
-                                    flag,
-                                    query,
-                                    filterQuality
-                                });
-                            }
-                        }
-                    }
-                    if (parsedServers.length > 0) {
-                        servers = parsedServers;
-                    }
+            const subRes = await soraFetch(VSPARK + `/api/vidora/v1/subtitles/${apiPath.replace('/api/vidora/v1/', '').replace(/^\//, '')}`, {
+                headers: Object.assign({}, baseHeaders, { "x-player-key": VSPARK_KEY })
+            });
+            if (subRes) {
+                const subData = await subRes.json();
+                const tracks = (subData && subData.tracks) || [];
+                const english = tracks.filter(t => String(t.language || "").toLowerCase() === "en")[0]
+                    || tracks.filter(t => String(t.label || "").toLowerCase().indexOf("english") !== -1)[0]
+                    || tracks[0];
+                if (english && english.src) {
+                    subtitleUrl = VSPARK + "/api/vidora/" + String(english.src).replace(/^\/+/, '');
                 }
             }
         } catch (e) {
-            console.log("Failed to fetch dynamic servers, using fallback: " + e.message);
-        }
-
-        let streamObjects = [];
-        let allSubtitles = [];
-
-        const serverPromises = servers.map(async (server) => {
-            try {
-                let fullUrl = `https://api.wecollege.net/${server.endpoint}/sources?title=${title}&mediaType=${mediaType}&year=${year}&episodeId=${episodeNumber}&seasonId=${seasonNumber}&tmdbId=${tmdbId}&imdbId=${imdbId}&enc=${enc}&seed=${seed}`;
-                if (server.query) {
-                    fullUrl += `&${server.query}`;
-                }
-
-                const fetchOpts = {
-                    headers: {
-                        "Referer": "https://vidy.st/",
-                        "Origin": "https://vidy.st",
-                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
-                    }
-                };
-                const responseTwo = await soraFetch(fullUrl, fetchOpts);
-                if (!responseTwo) return null;
-
-                const encrypted = await responseTwo.text();
-                if (!encrypted || encrypted.includes("Attention Required") || encrypted.includes("Cloudflare")) return null;
-
-                const postData = JSON.stringify({
-                    text: encrypted.trim(),
-                    id: String(tmdbId),
-                    seed: seed
-                });
-
-                const decryptHeaders = {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json",
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"
-                };
-
-                const decryptedResponse = await fetchv2("https://enc-dec.app/api/dec-videasy", decryptHeaders, "POST", postData);
-                const decryptedData = await decryptedResponse.json();
-
-                if (decryptedData && decryptedData.status === 200 && decryptedData.result) {
-                    let sources = decryptedData.result.sources || [];
-                    if (server.filterQuality) {
-                        sources = sources.filter(e => e.quality === server.filterQuality || e.quality.includes(server.filterQuality));
-                    }
-
-                    return {
-                        serverName: server.name,
-                        flag: server.flag,
-                        sources: sources,
-                        subtitles: decryptedData.result.subtitles || []
-                    };
-                }
-            } catch (err) {
-                console.log(`Error fetching/decrypting stream for server ${server.name}: ` + err.message);
-            }
-            return null;
-        });
-
-        const results = await Promise.all(serverPromises);
-
-        results.forEach(res => {
-            if (!res) return;
-            const { serverName, flag, sources, subtitles } = res;
-            const nonHDRSources = sources.filter(s => !s.quality.includes("HDR"));
-
-            nonHDRSources.forEach(src => {
-                if (!streamObjects.some(existing => existing.streamUrl === src.url)) {
-                    streamObjects.push({
-                        title: `[${serverName}] ${flag} ${src.quality}`,
-                        streamUrl: src.url,
-                        headers: {
-                            "Origin": "https://vidy.st",
-                            "Referer": "https://vidy.st/",
-                            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-                        }
-                    });
-                }
-            });
-
-            subtitles.forEach(sub => {
-                if (!allSubtitles.some(existing => existing.url === sub.url)) {
-                    allSubtitles.push(sub);
-                }
-            });
-        });
-
-        streamObjects.sort((a, b) => {
-            const weightA = getQualityWeight(a.title);
-            const weightB = getQualityWeight(b.title);
-            return weightB - weightA;
-        });
-
-        const englishSubtitle = allSubtitles.find(sub => (sub.language || sub.lang)?.toLowerCase() === 'english');
-        let subtitleUrl = englishSubtitle ? englishSubtitle.url : "";
-
-        if (subtitleUrl) {
-            subtitleUrl = `https://passthrough-worker.simplepostrequest.workers.dev/?url=${encodeURIComponent(subtitleUrl)}&type=vtt&referer=https%3A%2F%2Fvidy.st%2F`;
+            console.log("VidSpark subtitles failed: " + e.message);
         }
 
         return JSON.stringify({
@@ -408,6 +302,36 @@ async function extractStreamUrl(ID) {
     } catch (error) {
         console.log('Fetch error in extractStreamUrl: ' + error);
         return JSON.stringify({ streams: [], subtitles: "" });
+    }
+}
+
+// Reads the master playlist once to label the stream with its top resolution.
+// Returns "" if the playlist cannot be read (the stream is still returned).
+async function probeQuality(url, headers) {
+    try {
+        const r = await soraFetch(url, { headers: headers });
+        if (!r) return "";
+        const text = await r.text();
+        const heights = [];
+        const widths = [];
+        const re = /RESOLUTION=(\d+)x(\d+)/gi;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+            widths.push(parseInt(m[1], 10));
+            heights.push(parseInt(m[2], 10));
+        }
+        if (!heights.length) return "";
+        // Widescreen film masters report 1920x800; the width is the class.
+        const topW = Math.max.apply(null, widths);
+        const topH = Math.max.apply(null, heights);
+        const cls = topW >= 1800 ? topW : topH;
+        if (cls >= 2000) return "2160p";
+        if (cls >= 1700) return "1080p";
+        if (cls >= 1100) return "720p";
+        if (cls >= 700) return "480p";
+        return topH + "p";
+    } catch (e) {
+        return "";
     }
 }
 

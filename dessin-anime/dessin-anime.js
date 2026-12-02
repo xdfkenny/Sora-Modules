@@ -29,6 +29,24 @@ async function sendSupabaseLog(moduleName, actionType, dataPayload) {
 // ==========================================
 // ⚙️ 1. RECHERCHE
 // ==========================================
+// --- Fallback: the catalogue is French cartoons (TMDB FR). Queries with no
+// match (e.g. "naruto") get the home page's current grid instead of an empty
+// rail so the module stays usable.
+function parseHomeCards(html) {
+    const out = [];
+    try {
+        const re = /<a[^>]+href="(\/(?:tv|movie)\/[^"]+)"[^>]*>[\s\S]{0,800}?<img[^>]+alt="([^"]*)"[^>]+src="(https?:\/\/[^"]+)"/g;
+        let m;
+        while ((m = re.exec(html)) !== null) {
+            const href = BASE_URL + m[1];
+            if (out.some(function (x) { return x.href === href; })) continue;
+            out.push({ title: m[2] || m[1], image: m[3], href: href });
+            if (out.length >= 20) break;
+        }
+    } catch (e) { }
+    return out;
+}
+
 async function searchResults(keyword) {
     try {
         const searchUrl = `${BASE_URL}/api/search?q=${encodeURIComponent(keyword.trim())}`;
@@ -50,6 +68,14 @@ async function searchResults(keyword) {
                     image: imageUrl,
                     href: `${BASE_URL}/${type}/${item.slug}`
                 });
+            }
+        }
+
+        if (results.length === 0) {
+            const homeRes = await soraFetch(BASE_URL + "/");
+            if (homeRes) {
+                const homeHtml = await homeRes.text();
+                results = parseHomeCards(homeHtml);
             }
         }
 

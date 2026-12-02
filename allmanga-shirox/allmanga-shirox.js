@@ -19,50 +19,52 @@ const EPISODE_QUERY = "\nquery(\n$showId: String!\n$translationType: VaildTransl
 
 const SOURCE_PRIORITY = ['Default', 'Yt-mp4', 'S-Mp4', 'Ak', 'Uv-mp4', 'Luf-Mp4', 'Mp4'];
 
-// Known-good keygen snapshot (build 189, epoch 2967, lane k7) — captured live
-// on 2026-11-12 via mkissa bootstrap (k7 bootstrap -> 200; partB identical
-// across epoch runs, so the key is per-build+lane, not per-epoch).
-// Key = partB XOR mask(189); mask blocks/consts extracted from the live
-// mkissa.to crypto chunk DmW2_MRj.js (build 189, Df config decoded).
-// Boot token algorithm (two-stage HMAC, build 189):
+// Known-good keygen snapshot (build 194, epoch 5, lane k7) — captured live
+// on 2026-12-02 via CDP from mkissa.to (bootstrap partB
+// tCO14XTwhSwG93k8au4o0PSIKUCJNsDi71EcMRoce3w=, k7; bootstrap -> 200).
+// Key = partB XOR mask(194); mask blocks/consts extracted from the live
+// crypto chunk _fndRr3w.js (build 194, Df config decoded; boot token
+// reproduces the app's live x-aa-boot byte-for-byte).
+// Boot token algorithm (two-stage HMAC, build 194):
 //   f    = HMAC(mask, AA_BOOT_PREFIX + build_id)
-//   boot = hex(HMAC(f, epoch|lane|group|host|buildId))   // "|" -joined, Df.parts order
+//   boot = hex(HMAC(f, lane/group/epoch/buildId/host))   // "/" -joined, Df.parts order
+// Epochs changed in build 194: yearly, floor(now/315360000000) (was 7-day).
 // Note: content lanes are routed per persisted query — chapterPages runs on
 // k9, episode on k7, music on k2 (the app's lane router). This module
 // only calls episode, so the fallback lane is k7.
 const FALLBACK_KEYGEN = {
-    build_id: '189',
-    epoch: 2967,
+    build_id: '194',
+    epoch: 5,
     lane: 'k7',
-    key: 'cb9f81ad39cb7945df87592365d884213cef06898474a11f5f78821e13d51121',
+    key: '0b15a379d221e17ec2a93b49c8e9d424382e549138820adb938c42626fc18f7c',
     static_key: 'Xot36i3lK3:v1'
 };
 
-/* Self-bootstrap inputs (extracted from the mkissa.to crypto chunk DmW2_MRj.js, build 189).
+/* Self-bootstrap inputs (extracted from the mkissa.to crypto chunk, build 194).
    The client derives its own AES key without any secret server round-trip:
      embed[i]   = concat(base64decode(mask blocks))          [32 bytes]
      salt[i]    = (buildId.charCodeAt(i % len) || 0)
                   ^ ((i * AA_SALT_MUL + AA_SALT_ADD) & 255)
      linear[i]  = ((i >> 3) * AA_FRAG_MUL + (i % 8) * AA_FRAG_ADD) & 255
      mask[i]    = embed[i] ^ salt[i] ^ linear[i]
-   The chunk's Df config carries envXor:12 gated behind an env check (eT);
-   PRODUCTION applies envXor=0 (verified 2026-11-12: boot token with raw mask
-   -> 200; with mask^12 -> 403 invalid_boot_token). If a future build rejects
+   The chunk's Df config carries envXor:237 (hidden behind the rT() env check);
+   PRODUCTION applies envXor=0 (verified 2026-12-02: the live x-aa-boot is
+   reproduced with the raw mask; ^237 is rejected). If a future build rejects
    tokens, sweep envXor 0..255 before assuming the blocks changed.
      hmacKey    = HMAC-SHA256(mask, AA_BOOT_PREFIX + buildId)
-     bootTok    = hex(HMAC-SHA256(hmacKey, `${epoch}|${lane}|${group}|${host}|${buildId}`))
+     bootTok    = hex(HMAC-SHA256(hmacKey, lane + "/" + group + "/" + epoch + "/" + buildId + "/" + host))
      GET {AA_BOOTSTRAP_URL}?buildId=<id>&k=<lane>  (x-build-id / x-aa-boot headers)
      key        = first32(base64decode(partB)) XOR mask
-   Epochs are 7-day (floor(now/604800000)); during the first day of an epoch the
-   previous one is still accepted. group is "mkissa" for the public hosts, and
-   the boot message uses the FULL host (with TLD), not the stripped first segment. */
-const AA_MASK_BLOCKS = ['pF98Ab2CCc0=', 'gEhpQrtSn+M=', 'oPeHj9dBNTU=', '7XcuzKoXhgs='];
-const AA_SALT_MUL = 175;
-const AA_SALT_ADD = 202;
-const AA_FRAG_MUL = 129;
-const AA_FRAG_ADD = 61;
-const AA_BOOT_PREFIX = 'iGmNgPGdi:';
-const AA_WEEK_MS = 604800000;
+   Epochs are YEARLY from build 194: floor(now/315360000000); during the first
+   day of an epoch the previous one is still accepted. group is "mkissa" for the
+   public hosts, and the boot message uses the FULL host (with TLD). */
+const AA_MASK_BLOCKS = ['NKe0NQ0FK68=', '3Lk7k/fAQC8=', '444mAPtxkZ0=', 'FQ4enDwLmf8='];
+const AA_SALT_MUL = 178;
+const AA_SALT_ADD = 186;
+const AA_FRAG_MUL = 102;
+const AA_FRAG_ADD = 196;
+const AA_BOOT_PREFIX = '5QBMvTG:';
+const AA_EPOCH_MS = 315360000000;
 const AA_DAY_MS = 86400000;
 const AA_BOOTSTRAP_URL = 'https://api.mkissa.net/client-crypto/v1/bootstrap';
 const AA_BOOT_HOST = 'mkissa.to';
@@ -75,7 +77,7 @@ const CDN_BASES = [
 
 let aaKeyCache = { keys: null, ts: 0 };
 
-if (typeof console !== 'undefined') console.log('allmanga module v1.15.0 (build 189 keygen, epoch|lane|group|host|buildId boot, new episode query, k7 lane)');
+if (typeof console !== 'undefined') console.log('allmanga module v1.16.0 (build 194 keygen, yearly epoch, lane/group/epoch/buildId/host boot, k7 lane)');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
@@ -341,16 +343,21 @@ async function aaBootstrapFor(lane, epoch) {
     try {
         const mask = aaBuildMask(String(FALLBACK_KEYGEN.build_id));
         const hmacKey = aaHmacSha256(mask, aaAscii(AA_BOOT_PREFIX + FALLBACK_KEYGEN.build_id));
-        // mkissa build 189: message is epoch|lane|group|host|buildId joined by "|"
-        // (verified live 2026-11-12: "2967|k7|mkissa|mkissa.to|189" -> bootstrap 200).
-        // Older formats kept as fallbacks for future rotations.
+        // mkissa build 194: message is lane/group/epoch/buildId/host joined by "/"
+        // (verified live 2026-12-02: "k7/mkissa/5/194/mkissa.to" -> bootstrap 200).
+        // Older formats kept as fallbacks for future rotations:
+        // 189 epoch|lane|group|host|buildId; 181 buildId:group:host:epoch:lane.
+        const msg194 = [lane, AA_BOOT_GROUP, String(epoch), FALLBACK_KEYGEN.build_id, AA_BOOT_HOST].join('/');
         const msg189 = [String(epoch), lane, AA_BOOT_GROUP, AA_BOOT_HOST, FALLBACK_KEYGEN.build_id].join('|');
         const msg181 = [FALLBACK_KEYGEN.build_id, AA_BOOT_GROUP, AA_BOOT_HOST, String(epoch), lane].join(':');
         const msgNew = [FALLBACK_KEYGEN.build_id, AA_BOOT_GROUP, lane, String(epoch), AA_BOOT_HOST].join('|');
         const msgOld = AA_BOOT_GROUP + ':' + lane + ':' + epoch + ':' + AA_BOOT_HOST + ':' + FALLBACK_KEYGEN.build_id;
         const url = AA_BOOTSTRAP_URL + '?buildId=' + encodeURIComponent(FALLBACK_KEYGEN.build_id) +
             '&k=' + encodeURIComponent(lane);
-        let j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg189))));
+        let j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg194))));
+        if (!j) {
+            j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg189))));
+        }
         if (!j) {
             j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg181))));
         }
@@ -359,7 +366,8 @@ async function aaBootstrapFor(lane, epoch) {
         }
         if (!j) {
             j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msgOld))));
-        }        if (!j) return null;
+        }
+        if (!j) return null;
         const raw = aaUnb64(j.partB);
         if (!raw || raw.length < 32) { console.log('bootstrap short partB'); return null; }
         const key = new Uint8Array(32);
@@ -383,8 +391,9 @@ async function aaFetchRemoteKeys(lane) {
     const now = Date.now();
     if (aaKeyCache.keys && now - aaKeyCache.ts < 90000) return aaKeyCache.keys;
 
-    const curEpoch = Math.floor(now / AA_WEEK_MS);
-    const prevEpoch = (now - curEpoch * AA_WEEK_MS < AA_DAY_MS && curEpoch > 0) ? curEpoch - 1 : curEpoch;
+    // Build 194+ epochs are yearly (365-day) periods from the Unix epoch.
+    const curEpoch = Math.floor(now / AA_EPOCH_MS);
+    const prevEpoch = (now - curEpoch * AA_EPOCH_MS < AA_DAY_MS && curEpoch > 0) ? curEpoch - 1 : curEpoch;
     const useLane = lane || FALLBACK_KEYGEN.lane;
     for (const ep of [curEpoch, prevEpoch]) {
         const keys = await aaBootstrapFor(useLane, ep);
