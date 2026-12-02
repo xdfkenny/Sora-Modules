@@ -194,10 +194,31 @@ async function extractStreamUrl(url) {
                     subtitles: []
                 });
             }
-            return JSON.stringify(fallback);
         }
 
-        const embeds = await resolveVidurl(iframeMatch[1]);
+        // Dec 2026: flixlatam stopped rendering /vidurl/ and now iframes the
+        // external player directly (embed69.org/f/<imdb>-<s>x<e>/, xupalace…).
+        // That player uses the same dataLink + LINK_CHALLENGE/LINK_SALT AES
+        // scheme as the old vidurl page, so the same resolver decrypts it.
+        let embeds = null;
+        if (iframeMatch) {
+            embeds = await resolveVidurl(iframeMatch[1]);
+        } else {
+            const candidates = [];
+            const iframeRe = /<iframe[^>]+(?:data-src|src)="(https?:\/\/[^"]+)"/g;
+            let im;
+            while ((im = iframeRe.exec(html)) !== null) {
+                const u = im[1].replace(/&amp;/g, '&');
+                if (!/(?:waaw|netu)\./i.test(u)) candidates.push(u);
+            }
+            for (let i = 0; i < candidates.length; i++) {
+                const resolved = await resolveVidurl(candidates[i]);
+                if (resolved && resolved.length) {
+                    embeds = resolved;
+                    break;
+                }
+            }
+        }
         if (!embeds || embeds.length === 0) return JSON.stringify(fallback);
 
         // VidHide first, always. Each embed is one round trip; resolving them
@@ -243,8 +264,9 @@ async function extractStreamUrl(url) {
                 } else {
                     master = await resolveMino(e.link);
                     label = ' (VidHide)';
+                    const minoOrigin = /^https?:\/\/[^/]+/i.exec(String(e.link) || '');
                     headers = {
-                        'Referer': MINO_ORIGIN + '/',
+                        'Referer': (minoOrigin ? minoOrigin[0] : MINO_ORIGIN) + '/',
                         'User-Agent': USER_AGENT
                     };
                 }
@@ -415,12 +437,13 @@ async function resolveMino(embedUrl) {
         return null;
     }
 
-    // ONLY the minochinos same-origin proxy wrapper (hls4) is usable: it
-    // relays the CDN server-side so the app's player gets HTTP 200 with no
-    // special headers. The direct-CDN hls2 URL 403s in-app ("No tienes
-    // autorización") and hls3 is a .txt anti-HLS-detection rename, so a
-    // title without hls4 simply has no playable VidHide stream.
-    const hls = links.hls4;
+    // Prefer the same-origin proxy wrapper (hls4): it relays the CDN
+    // server-side so the app's player gets HTTP 200 without special headers.
+    // Since the Dec 2026 hop to morencius.com, hls2 (acek-cdn) also answers
+    // 200 when the player sends Referer=<embed origin>, so it is a usable
+    // fallback for titles whose hls4 is missing. hls3 is a .txt
+    // anti-HLS-detection rename and is skipped.
+    const hls = links.hls4 || links.hls2;
     if (!hls) return null;
     return joinUrl(embedUrl, hls);
 }

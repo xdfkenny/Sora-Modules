@@ -211,18 +211,21 @@ async function extractStreamUrl(url) {
     try {
         const cookieInfo = await getAllCookies(url);
 
-        const response = await soraFetch(url, {
-            method: "GET",
-            headers: {
-                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
-                "cookie": cookieInfo.Cookie
+        let html = cookieInfo.html || '';
+        if (!html) {
+            const response = await soraFetch(url, {
+                method: "GET",
+                headers: {
+                    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
+                    "cookie": cookieInfo.Cookie
+                }
+            });
+            if (!response) {
+                console.log("Response not found");
+                return JSON.stringify({ streams: [], subtitle: "" });
             }
-        });
-        if (!response) {
-            console.log("Response not found");
-            return JSON.stringify({ streams: [], subtitle: "" });
+            html = response.text ? await response.text() : response;
         }
-        const html = response.text ? await response.text() : response;
 
         if (!html) {
             console.log("HTML not found");
@@ -343,12 +346,24 @@ async function getAllCookies(url) {
 
     const setCookieRaw = headerValue(site && site.headers ? site.headers : null, 'set-cookie') || '';
 
-    let cookieArray = [];
-    if (Array.isArray(setCookieRaw)) {
-      cookieArray = setCookieRaw.map(s => String(s).trim()).filter(Boolean);
-    } else if (typeof setCookieRaw === 'string' && setCookieRaw.length > 0) {
-      cookieArray = String(setCookieRaw).split(/,(?=\s*[A-Za-z0-9_\-]+=)/).map(s => s.trim()).filter(Boolean);
-    }
+    // fetchv2 headers may hand us an array, a newline-joined dump, or a
+    // comma-joined string (Laravel sends several Set-Cookie headers per page).
+    // Split on every separator without breaking "Expires=Thu, 01 Jan ...".
+    const splitSetCookie = (raw) => {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw.map(String);
+      const out = [];
+      for (const line of String(raw).split(/\r?\n/)) {
+        if (!line.trim()) continue;
+        // a comma only starts a new cookie when followed by `name=` (not a date)
+        for (const piece of line.split(/,\s*(?=[A-Za-z0-9_\-]+=)/)) {
+          if (piece.trim()) out.push(piece.trim());
+        }
+      }
+      return out;
+    };
+
+    const cookieArray = splitSetCookie(setCookieRaw);
 
     // Keep all cookies (no filtering)
     const baseCookies = cookieArray.map(c => c.split(';')[0].trim()).filter(Boolean);
@@ -363,16 +378,27 @@ async function getAllCookies(url) {
     });
 
     const cookieString = Object.entries(cookieObj).map(([k, v]) => `${k}=${v}`).join('; ');
-    const xsrfToken = cookieObj['XSRF-TOKEN'] ? decodeURIComponent(cookieObj['XSRF-TOKEN']) : '';
+    let xsrfToken = '';
+    try {
+      xsrfToken = cookieObj['XSRF-TOKEN'] ? decodeURIComponent(cookieObj['XSRF-TOKEN']) : '';
+    } catch (_) {
+      xsrfToken = cookieObj['XSRF-TOKEN'] || '';
+    }
+
+    // Keep the HTML that produced these cookies: the data-p chips and the CSRF
+    // meta token are bound to this session, so they must be used together.
+    let html = '';
+    try { html = site.text ? await site.text() : ''; } catch (_) { }
 
     return {
       Cookie: cookieString,
-      "x-xsrf-token": xsrfToken
+      "x-xsrf-token": xsrfToken,
+      html
     };
 
   } catch (error) {
     console.error('Error fetching cookies:', error);
-    return { Cookie: '', 'x-xsrf-token': '' };
+    return { Cookie: '', 'x-xsrf-token': '', html: '' };
   }
 }
 

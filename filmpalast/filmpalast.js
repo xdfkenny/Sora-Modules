@@ -260,9 +260,24 @@ async function selectHoster(html) {
 }
 
 /**
- * Extracts the stream URL from a Vixeo (vidsonic.net) embed page.
- * The embed page stores the m3u8 URL as a pipe-separated hex string
- * decoded by stripping pipes, hex-decoding pairwise and reversing.
+ * Decodes the pipe-separated hex string Vixeo uses for its media URL:
+ * strip the pipes, hex-decode pairwise, then reverse the ASCII string.
+ */
+function vixeoDecodeHex(raw) {
+  const clean = String(raw || "").split("|").join("");
+  let decoded = "";
+  for (let i = 0; i < clean.length; i += 2) {
+    decoded += String.fromCharCode(parseInt(clean.substr(i, 2), 16));
+  }
+  return decoded.split("").reverse().join("");
+}
+
+/**
+ * Extracts the stream URL from a Vixeo embed page.
+ * Older pages expose the pipe-separated hex string directly in a
+ * `const _0x1 = '...'` block; the 2026 vixeo.io player instead ships a
+ * base64 `data-config` attribute whose JSON `source` field uses the same
+ * hex encoding, so both are supported here.
  * @param {string} url - The embed page URL.
  * @returns {Promise<string|null>} - The m3u8 URL or null.
  */
@@ -272,17 +287,31 @@ async function vixeoExtractor(url) {
       headers: { Referer: "https://filmpalast.to/" },
     });
     const html = response ? await response.text() : "";
+
+    // New player (vixeo.io): <div id="streamsonic-player-root" data-config="<base64>">
+    const configMatch = html.match(/data-config="([A-Za-z0-9+/=]+)"/);
+    if (configMatch) {
+      try {
+        const config = JSON.parse(base64Decode(configMatch[1]));
+        if (config && config.source) {
+          const streamUrl = vixeoDecodeHex(config.source);
+          if (streamUrl.startsWith("http")) {
+            console.log("Vixeo stream URL: " + streamUrl);
+            return streamUrl;
+          }
+        }
+      } catch (e) {
+        console.log("Vixeo extractor: data-config parse failed");
+      }
+    }
+
+    // Legacy player (vidsonic.net): const _0x1 = 'hex|hex|...';
     const hexMatch = html.match(/const _0x1 = '([0-9a-f|]+)';/);
     if (!hexMatch) {
       console.log("Vixeo extractor: no obfuscated URL found");
       return null;
     }
-    const clean = hexMatch[1].split("|").join("");
-    let decoded = "";
-    for (let i = 0; i < clean.length; i += 2) {
-      decoded += String.fromCharCode(parseInt(clean.substr(i, 2), 16));
-    }
-    const streamUrl = decoded.split("").reverse().join("");
+    const streamUrl = vixeoDecodeHex(hexMatch[1]);
     if (streamUrl.startsWith("http")) {
       console.log("Vixeo stream URL: " + streamUrl);
       return streamUrl;

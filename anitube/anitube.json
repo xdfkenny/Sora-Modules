@@ -6,15 +6,15 @@
     "icon": "https://yt3.googleusercontent.com/NHr6Y6qhYIUeoyIBdgeEYArXI1_ebVcLAuf562jPB6WSFTunOwPVuWC90eAG1zmeD6_Wy9_0mTs=s160-c-k-c0x00ffffff-no-rj",
     "url": "https://github.com/xdfkenny"
   },
-  "version": "1.0.2",
+  "version": "1.0.3",
   "language": "Portuguese",
   "languageType": [
     "Subbed"
   ],
   "streamType": "HLS",
   "quality": "1080p",
-  "baseUrl": "https://www.anitube.news/",
-  "searchBaseUrl": "https://www.anitube.news/",
+  "baseUrl": "https://www.anitube.zip/",
+  "searchBaseUrl": "https://www.anitube.zip/",
   "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/anitube/anitube.js",
   "type": "anime",
   "asyncJS": true,

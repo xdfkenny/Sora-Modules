@@ -24,7 +24,7 @@ async function searchResults(keyword) {
         return JSON.stringify(results);
     } catch (error) {
         console.log('Fetch error in searchResults: ' + error);
-        return JSON.stringify([{ title: 'Error', image: '', href: '' }]);
+        return JSON.stringify([]);
     }
 }
 
@@ -76,33 +76,74 @@ async function extractEpisodes(url) {
         const response = await soraFetch(url);
         const html = await response.text();
 
-        const episodeOptions = [...html.matchAll(
-            /<option[^>]*?data-series-number="(\d+)"[^>]*?value="([^"]+)"[^>]*?>([^<]+)<\/option>/g
-        )];
+        // Legacy player: <option data-series-number="N" value="embed-url">
+        const episodeOptions = [];
+        const legacyOptionRegex = /<option\b([^>]*)>([\s\S]*?)<\/option>/g;
+        let legacyOption;
+        while ((legacyOption = legacyOptionRegex.exec(html)) !== null) {
+            const attrs = legacyOption[1];
+            const numberMatch = attrs.match(/data-series-number="(\d+)"/);
+            const valueMatch = attrs.match(/value="([^"]+)"/);
+            if (!numberMatch || !valueMatch) continue;
+            episodeOptions.push([null, numberMatch[1], valueMatch[1], legacyOption[2]]);
+        }
 
         if (episodeOptions.length > 0) {
             const episodes = episodeOptions.map(([, number, value, label]) => ({
-                href: value.startsWith('http') ? value : `https://uaserial.tv${value}`,
+                href: value.startsWith('http') ? value : (value.startsWith('//') ? 'https:' + value : `https://uaserial.tv${value}`),
                 number: parseInt(number, 10),
-                title: label.trim()
+                title: label.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
             }));
 
             console.log('Show episodes:', episodes);
             return JSON.stringify(episodes);
         }
 
-        const iframeMatch = html.match(/<iframe[^>]+src="([^"]+)"[^>]*>/i);
+        // Current site: server-rendered rows
+        // <div data-episode-id="N" ...><div class="div--table__cell name">Title</div>
+        const pageUrl = url.split('#')[0].split('?')[0];
+        const episodes = [];
+        const seen = {};
+        const rowRegex = /<div[^>]*data-episode-id="(\d+)"[\s\S]*?<div class="div--table__cell name">([\s\S]*?)<\/div>/g;
+        let row;
+        while ((row = rowRegex.exec(html)) !== null) {
+            const number = parseInt(row[1], 10);
+            if (!number || seen[number]) continue;
+            seen[number] = true;
+            const title = row[2].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+            episodes.push({
+                href: pageUrl + '?e=' + number,
+                number: number,
+                title: title
+            });
+        }
+
+        if (episodes.length > 0) {
+            episodes.sort((a, b) => a.number - b.number);
+            console.log('Show episodes:', episodes.length);
+            return JSON.stringify(episodes);
+        }
+
+        // A real embed iframe (ignore the empty placeholder iframe)
+        const iframeMatch = html.match(/<iframe[^>]+(?:data-src|src)="((?:https?:\/\/|\/)[^"]+)"[^>]*>/i);
 
         if (iframeMatch) {
             const iframeSrc = iframeMatch[1];
             const movieEpisode = {
-                href: iframeSrc.startsWith('http') ? iframeSrc : `https://uaserial.tv${iframeSrc}`,
+                href: iframeSrc.startsWith('http') ? iframeSrc : (iframeSrc.startsWith('//') ? 'https:' + iframeSrc : `https://uaserial.tv${iframeSrc}`),
                 number: 1,
                 title: "Серія 1"
             };
 
             console.log('Movie episode:', movieEpisode);
             return JSON.stringify([movieEpisode]);
+        }
+
+        // Movie pages have no episode table: expose the page itself as episode 1
+        // so the player step can still attempt the embed.
+        if (/class="[^"]*player__wrap/i.test(html)) {
+            console.log('Movie page, single episode');
+            return JSON.stringify([{ href: url, number: 1, title: 'Фільм' }]);
         }
 
         console.log('No episodes or iframe found');
@@ -115,20 +156,91 @@ async function extractEpisodes(url) {
 
 async function extractStreamUrl(url) {
     try {
-        const match = url.match(/https:\/\/uaserial\.me\/embed\/([^\/]+)\/season-([^\/]+)\/episode-([^\/]+)/);
-        if (!match) throw new Error("Invalid URL format");
+        let embedUrl = '';
+        let episodeNumber = '';
 
-        const showId = match[1];
-        const seasonNumber = match[2];
-        const episodeNumber = match[3];
+        const legacyMatch = url.match(/uaserial\.(?:me|tv|online)\/embed\/([^\/?#]+)\/season-([^\/?#]+)\/episode-([^\/?#]+)/i);
 
-        const response = await soraFetch(url);
+        if (legacyMatch) {
+            embedUrl = url;
+            episodeNumber = legacyMatch[3];
+        } else {
+            // Current pages deep-link an episode with ?e=N. The player is only
+            // rendered for allowed regions, so read the embed from the select
+            // options or the iframe when the site provides one.
+            const pageRes = await soraFetch(url);
+            if (!pageRes) return JSON.stringify({ streams: [], subtitles: '' });
+            const pageHtml = await pageRes.text();
+
+            const epMatch = url.match(/[?&]e=(\d+)/);
+            if (epMatch) episodeNumber = epMatch[1];
+
+            const optionRegex = /<option\b([^>]*)>[\s\S]*?<\/option>/g;
+            const options = [];
+            let option;
+            while ((option = optionRegex.exec(pageHtml)) !== null) {
+                const numberMatch = option[1].match(/data-series-number="(\d+)"/);
+                const valueMatch = option[1].match(/value="([^"]+)"/);
+                if (numberMatch && valueMatch) {
+                    options.push({ number: numberMatch[1], value: valueMatch[1] });
+                }
+            }
+
+            if (options.length > 0) {
+                if (episodeNumber) {
+                    const match = options.find(o => o.number === episodeNumber);
+                    embedUrl = match ? match.value : options[0].value;
+                } else {
+                    embedUrl = options[0].value;
+                }
+            }
+
+            if (!embedUrl) {
+                const iframeMatch = pageHtml.match(/<iframe[^>]+(?:data-src|src)="((?:https?:\/\/|\/)[^"]+)"[^>]*>/i);
+                if (iframeMatch) embedUrl = iframeMatch[1];
+            }
+
+            if (!embedUrl) {
+                console.log('No embed player on page (geo-restricted or backend unavailable).');
+                return JSON.stringify({ streams: [], subtitles: '' });
+            }
+
+            if (/^\/\//.test(embedUrl)) embedUrl = 'https:' + embedUrl;
+            else if (!/^https?:/i.test(embedUrl)) embedUrl = 'https://uaserial.tv' + (embedUrl.charAt(0) === '/' ? '' : '/') + embedUrl;
+        }
+
+        const response = await soraFetch(embedUrl);
+        if (!response) return JSON.stringify({ streams: [], subtitles: '' });
         const htmlText = await response.text();
 
+        // Direct player markup: file: "https://....m3u8"
+        const directMatch = htmlText.match(/file\s*:\s*"([^"]+)"/) ||
+            htmlText.match(/https?:\/\/[^"'\s\\]+\.m3u8[^"'\s\\]*/);
+        const directSubtitle = htmlText.match(/subtitle\s*:\s*"([^"]*)"/);
+
+        if (directMatch) {
+            const directUrl = directMatch[1] || directMatch[0];
+            const result = {
+                streams: [{
+                    title: 'UAserial',
+                    streamUrl: directUrl.replace(/\\\//g, '/'),
+                    headers: { "Referer": "https://uaserial.tv/" }
+                }],
+                subtitles: ''
+            };
+            if (directSubtitle && directSubtitle[1]) {
+                const cleanSub = directSubtitle[1].match(/https?:\/\/[^\s"\]]+/);
+                if (cleanSub) result.subtitles = cleanSub[0];
+            }
+            console.log(result);
+            return JSON.stringify(result);
+        }
+
+        // Legacy ashdi payload: episodes: [{ title, src: [{ name, link }] }]
         const episodesMatch = htmlText.match(/episodes\s*:\s*(\[[\s\S]*?\])\s*,?\s*\n/);
         if (!episodesMatch) {
             console.log("No episodes block found.");
-            return null;
+            return JSON.stringify({ streams: [], subtitles: '' });
         }
 
         let rawJson = episodesMatch[1]
@@ -140,13 +252,11 @@ async function extractStreamUrl(url) {
         const resultStreams = [];
         let subtitleUrl = "";
 
-        // Try to match episode for series
         let targetEpisode = episodes.find(ep => {
             const title = ep.title || "";
-            return title.includes(`Серія ${episodeNumber}`) || title.includes(`Серия ${episodeNumber}`);
+            return episodeNumber && (title.includes(`Серія ${episodeNumber}`) || title.includes(`Серия ${episodeNumber}`));
         });
 
-        // If not found (movie), fallback to entry with ashdi.vip links
         if (!targetEpisode) {
             targetEpisode = episodes.find(ep => {
                 const sources = Array.isArray(ep.src) ? ep.src : ep.src?.ashdi ?? [];
@@ -155,19 +265,19 @@ async function extractStreamUrl(url) {
 
             if (!targetEpisode) {
                 console.log(`Episode ${episodeNumber} or ashdi sources not found.`);
-                return null;
+                return JSON.stringify({ streams: [], subtitles: '' });
             }
         }
 
-        // Use proper source extraction
         const srcArray = Array.isArray(targetEpisode.src)
             ? targetEpisode.src
             : targetEpisode.src?.ashdi ?? [];
 
         for (const source of srcArray) {
-            if (!source.link.includes("ashdi.vip")) continue;
+            if (!source.link || !source.link.includes("ashdi.vip")) continue;
 
             const streamRes = await soraFetch(source.link);
+            if (!streamRes) continue;
             const streamHtml = await streamRes.text();
 
             const fileMatch = streamHtml.match(/file\s*:\s*"([^"]+\.m3u8[^"]*)"/);
@@ -177,7 +287,7 @@ async function extractStreamUrl(url) {
                 resultStreams.push({
                     title: source.name || targetEpisode.title || "",
                     streamUrl: fileMatch[1],
-                    headers: {}
+                    headers: { "Referer": "https://uaserial.tv/" }
                 });
 
                 if (!subtitleUrl && subtitleMatch && subtitleMatch[1]) {
@@ -190,7 +300,7 @@ async function extractStreamUrl(url) {
 
         if (resultStreams.length === 0) {
             console.log("No ashdi.vip links found.");
-            return null;
+            return JSON.stringify({ streams: [], subtitles: '' });
         }
 
         const result = {
@@ -218,7 +328,12 @@ async function extractStreamUrl(url) {
 // extractStreamUrl('https://uaserial.tv/embed/naruto-legend-of-the-stone-of-gelel/season-1/episode-1');
 
 async function soraFetch(url, options = { headers: {}, method: 'GET', body: null }) {
-    const headers = Object.assign({ "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" }, options.headers ?? {});
+    const headers = Object.assign({
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "uk-UA,uk;q=0.9,en;q=0.8",
+        "Referer": "https://uaserial.tv/"
+    }, options.headers ?? {});
     try {
         return await fetchv2(url, headers, options.method ?? 'GET', options.body ?? null);
     } catch(e) {

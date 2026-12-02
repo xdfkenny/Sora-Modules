@@ -276,82 +276,128 @@ async function extractStreamUrl(ID) {
         const responseTarget = await fetchv2(target, defaultHeaders);
         const htmlTarget = await responseTarget.text();
 
-        // New path (Oct 2026): the echo-video embed now iframes a megaplay
-        // player whose getSources blob decrypts locally (AES-256-CBC).
-        const megaMatch = htmlTarget.match(/<iframe[^>]+id="playerIframe"[^>]+src="([^"]*megaplay\.buzz[^"]*)"/i)
-            || htmlTarget.match(/<iframe[^>]+src="([^"]*megaplay\.buzz[^"]*)"/i);
-        if (megaMatch) {
-            const megaUrl = megaMatch[1].replace(/&amp;/g, '&');
-            const megaResp = await fetchv2(megaUrl, defaultHeaders);
-            const megaHtml = await megaResp.text();
-            const idMatch = megaHtml.match(/id="megaplay-player"[^>]*data-id="(\d+)"/) || megaHtml.match(/data-id="(\d+)"/);
-            if (idMatch) {
-                const srcResp = await fetchv2('https://megaplay.buzz/stream/getSources?id=' + idMatch[1] + '&platform=OTHER', defaultHeaders);
-                const srcData = await srcResp.json();
-                if (srcData && srcData.enc) {
-                    const decrypted = _mpDecryptSources(srcData.enc);
-                    const file = decrypted.file || (decrypted.sources && decrypted.sources[0] && decrypted.sources[0].file);
-                    if (file) {
-                        const streams = [{
-                            title: "MegaPlay HLS",
-                            streamUrl: file,
-                            headers: {
-                                "Referer": "https://megaplay.buzz/",
-                                "Origin": "https://megaplay.buzz"
-                            }
-                        }];
-                        const subs = [];
-                        (srcData.tracks || []).forEach(t => {
-                            if (t.file && (t.kind === 'captions' || t.kind === 'subtitles')) {
-                                subs.push({ title: t.label || 'English', url: t.file, format: 'vtt' });
-                            }
-                        });
-                        return JSON.stringify({ streams: streams, subtitles: subs.length ? subs : "" });
+        const originMatch = target.match(/^(https?:\/\/[^\/]+)/);
+        const origin = originMatch ? originMatch[1] : "https://play2.echovideo.ru";
+
+        let megaUrl = null;
+        // Some servers iframe megaplay directly on the target page.
+        const directMega = htmlTarget.match(/<iframe[^>]+src="([^"]*megaplay\.buzz[^"]*)"/i);
+        if (directMega && directMega[1].trim()) megaUrl = directMega[1].replace(/&amp;/g, '&');
+
+        const zrpart2Match = htmlTarget.match(/var\s+zrpart2\s*=\s*'([^']+)';/);
+        const zrpart2 = zrpart2Match ? zrpart2Match[1] : null;
+
+        // New path (Dec 2026): the echo-video embed keeps the player iframe
+        // src empty and builds it client-side. The "soft sub" server page
+        // (/sbv2/<token>) iframes megaplay; its getSources blob still
+        // decrypts locally with the AES-256-CBC key below.
+        if (!megaUrl && zrpart2) {
+            try {
+                const sbResp = await fetchv2(`${origin}/sbv2/${zrpart2}`, defaultHeaders);
+                const sbHtml = await sbResp.text();
+                const sbMega = sbHtml.match(/<iframe[^>]+src="([^"]*megaplay\.buzz[^"]*)"/i);
+                if (sbMega) megaUrl = sbMega[1].replace(/&amp;/g, '&');
+            } catch (e) {
+                console.log("sbv2 error:", e.message);
+            }
+        }
+
+        if (megaUrl) {
+            try {
+                const megaResp = await fetchv2(megaUrl, defaultHeaders);
+                const megaHtml = await megaResp.text();
+                const idMatch = megaHtml.match(/id="megaplay-player"[^>]*data-id="(\d+)"/) || megaHtml.match(/data-id="(\d+)"/);
+                if (idMatch) {
+                    const srcResp = await fetchv2('https://megaplay.buzz/stream/getSources?id=' + idMatch[1] + '&platform=OTHER', defaultHeaders);
+                    const srcData = await srcResp.json();
+                    if (srcData && srcData.enc) {
+                        const decrypted = _mpDecryptSources(srcData.enc);
+                        const file = decrypted.file || (decrypted.sources && decrypted.sources[0] && decrypted.sources[0].file);
+                        if (file) {
+                            const streams = [{
+                                title: "MegaPlay HLS",
+                                streamUrl: file,
+                                headers: {
+                                    "Referer": "https://megaplay.buzz/",
+                                    "Origin": "https://megaplay.buzz"
+                                }
+                            }];
+                            const subs = [];
+                            (srcData.tracks || []).forEach(t => {
+                                if (t.file && (t.kind === 'captions' || t.kind === 'subtitles')) {
+                                    subs.push({ title: t.label || 'English', url: t.file, format: 'vtt' });
+                                }
+                            });
+                            return JSON.stringify({ streams: streams, subtitles: subs.length ? subs : "" });
+                        }
                     }
                 }
+            } catch (e) {
+                console.log("megaplay error:", e.message);
             }
         }
 
-        // Legacy path: zrpart2 -> mg-player -> getSources on the embed origin.
-        const zrpart2Match = htmlTarget.match(/var\s+zrpart2\s*=\s*'([^']+)';/);
-        if (!zrpart2Match) throw new Error("zrpart2 not found");
-        const zrpart2 = zrpart2Match[1];
+        // Hard-sub server page (/hs/<token>): Dec 2026 ships the signed HLS
+        // URL in a plain `#sources` div — no mg-player / getSources round trip.
+        if (zrpart2) {
+            try {
+                const responseHs = await fetchv2(`${origin}/hs/${zrpart2}`, defaultHeaders);
+                const htmlHs = await responseHs.text();
 
-        const originMatch = target.match(/^(https?:\/\/[^\/]+)/);
-        const origin = originMatch ? originMatch[1] : "";
+                const sourcesMatch = htmlHs.match(/id="sources"[^>]*>\s*(\{[\s\S]*?\})\s*</i);
+                if (sourcesMatch) {
+                    let sourcesData = null;
+                    try { sourcesData = JSON.parse(sourcesMatch[1]); } catch (e) { }
+                    if (sourcesData && sourcesData.sources) {
+                        return JSON.stringify({
+                            streams: [{
+                                title: "HLS",
+                                streamUrl: sourcesData.sources,
+                                headers: {
+                                    "Referer": origin + "/",
+                                    "Origin": origin
+                                }
+                            }]
+                        });
+                    }
+                }
 
-        const hsUrl = `${origin}/hs/${zrpart2}`;
-        const responseHs = await fetchv2(hsUrl, defaultHeaders);
-        const htmlHs = await responseHs.text();
-        const dataIdMatch = htmlHs.match(/id="mg-player"[^>]*data-id="([^"]+)"/);
-        if (!dataIdMatch) throw new Error("data-id not found");
-        const dataId = dataIdMatch[1];
+                // Legacy path: mg-player -> getSources on the embed origin.
+                const dataIdMatch = htmlHs.match(/id="mg-player"[^>]*data-id="([^"]+)"/);
+                if (dataIdMatch) {
+                    const sourcesUrl = `${origin}/hs/getSources?id=${dataIdMatch[1]}`;
+                    const responseSources = await fetchv2(sourcesUrl, defaultHeaders);
+                    const dataSources = await responseSources.json();
 
-        const sourcesUrl = `${origin}/hs/getSources?id=${dataId}`;
-        const responseSources = await fetchv2(sourcesUrl, defaultHeaders);
-        const dataSources = await responseSources.json();
+                    let sourcesArray = [];
+                    if (Array.isArray(dataSources)) {
+                        sourcesArray = dataSources;
+                    } else if (dataSources && Array.isArray(dataSources.sources)) {
+                        sourcesArray = dataSources.sources;
+                    } else if (dataSources && typeof dataSources.sources === "string") {
+                        sourcesArray = [{ file: dataSources.sources, label: "Auto" }];
+                    } else {
+                        console.log("Unexpected dataSources format:", JSON.stringify(dataSources));
+                    }
 
-        let sourcesArray = [];
-        if (Array.isArray(dataSources)) {
-            sourcesArray = dataSources;
-        } else if (dataSources && Array.isArray(dataSources.sources)) {
-            sourcesArray = dataSources.sources;
-        } else if (dataSources && typeof dataSources.sources === "string") {
-            sourcesArray = [{ file: dataSources.sources, label: "Auto" }];
-        } else {
-            console.log("Unexpected dataSources format:", JSON.stringify(dataSources));
+                    const streams = sourcesArray.map(source => ({
+                        title: source.label || "Auto",
+                        streamUrl: "https://stream-proxy-397vf67bnod.simplepostrequest.workers.dev/?url=" + encodeURIComponent(source.file || source.url || source.link) + "&referer=https%3A%2F%2Fplay2.echovideo.ru",
+                        headers: {
+                            "Origin": "https://play2.echovideo.ru",
+                            "Referer": "https://play2.echovideo.ru/"
+                        }
+                    }));
+
+                    if (streams.length) return JSON.stringify({ streams: streams });
+                }
+            } catch (e) {
+                console.log("hs error:", e.message);
+            }
         }
 
-        const streams = sourcesArray.map(source => ({
-            title: source.label || "Auto",
-            streamUrl: "https://stream-proxy-397vf67bnod.simplepostrequest.workers.dev/?url=" + encodeURIComponent(source.file || source.url || source.link) + "&referer=https%3A%2F%2Fplay2.echovideo.ru",
-            headers: {
-                "Origin": "https://play2.echovideo.ru",
-                "Referer": "https://play2.echovideo.ru/"
-            }
-        }));
-
-        return JSON.stringify({ streams: streams });
+        console.log("No playable stream found for", ID);
+        return JSON.stringify({ streams: [] });
     } catch (err) {
         console.log("Stream URL Error details:", err.message, err.stack);
         return JSON.stringify({ streams: [] });

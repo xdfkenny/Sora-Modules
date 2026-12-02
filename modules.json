@@ -9,9 +9,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/allmanga/allmanga.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
+      "updated": "2026-12-02",
       "needs_review": true,
-      "note": "2026-11-26: episode API is throttled again — api.mkissa.net answers NEED_CAPTCHA and api.allanime.day answers \"Too many requests\" (all hosts exhausted), so extractStreamUrl yields 0 despite 26 search hits and 1187 episodes. Keygen (build 181) is not the blocker this time; re-probe when the throttle clears."
+      "note": "2026-12-02 (v1.14.0): keygen build rotated 181 -> 194 (yearly epoch 31,536,000,000 ms, new boot prefix/masks, envXor applied as 0 in production), verified byte-for-byte against a live CDP capture. Stream extraction is still blocked upstream: the episode API returns NEED_CAPTCHA for every request from this egress and the site retries with a browser-solved Turnstile token (extensions.captcha). Search 26 / episodes 1187 work."
     },
     {
       "id": "hydrahd",
@@ -33,7 +33,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/hydrahd/hydrahd-shirox.json",
       "sampleQuery": "one piece",
-      "updated": "2026-12-02"
+      "updated": null
     },
     {
       "id": "anidb",
@@ -92,7 +92,7 @@
       "sampleQuery": "one piece",
       "needs_review": false,
       "note": "2026-10-20: module pipeline is healthy (search 40 → details → episodes → vkuser.net voice stream) but anidub.org is flaky from this egress — 3 of 4 TCP connects time out at :443, so the episode step intermittently drops (eps=undefined) and the stream step then has no source. Upstream-availability wall, not a module bug; re-test on a clean connection. 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live.",
-      "updated": "2026-11-26"
+      "updated": "2026-09-25"
     },
     {
       "id": "123anime",
@@ -102,9 +102,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/123anime/123anime.json",
       "sampleQuery": "one piece",
-      "updated": "2026-10-20",
-      "needs_review": true,
-      "note": "2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "updated": "2026-12-02",
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.0.7): embed moved to /sbv2 megaplay getSources (AES unchanged) and /hs now embeds the signed HLS in a <div id=\"sources\"> payload; One Piece S1E1 returns a playable master.m3u8 (nexabloom) verified 200."
     },
     {
       "id": "yfsp",
@@ -114,9 +114,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/yfsp/yfsp.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
+      "updated": "2026-11-10",
       "needs_review": true,
-      "note": "2026-11-10 audit ported yfsp to iyf.tv; superseded this cycle by the kubb.tv migration (v1.1.1, PRs #10/#11 from enzol5210): full pipeline verified on kubb.tv — search/details/episodes healthy (1182 eps One Piece), stream step returns signed global.dudupro.com HLS chunklists. Play-API header-wrap fix (soraFetch opts.headers) and episode param taxis→t included; v1.0.7 code-5 backoff bound retained. Earlier: stream API rate-limits intermittently (code 5 访问过量, observed 2026-10-15 ~1h+, re-confirmed 2026-10-20); module recovers automatically when the upstream throttle clears. 2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "note": "2026-12-02: the play API answers code 5 (\"traffic anomaly\") for every scripted request; the site redirects to /challenge and clears it via POST /api/home/ClearWatch with a Cloudflare Turnstile token (sitekey 0x4AAAAAACCL7s2rRZySToUJ). Search/details still work, but the stream step cannot be satisfied with fetchv2. Unfixable in-module."
     },
     {
       "id": "allmangadub",
@@ -150,8 +150,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/dessin-anime/dessin-anime.json",
       "sampleQuery": "naruto",
-      "updated": "2026-09-21",
-      "note": "player4me decrypted 100% locally (AES-128-CBC); works on Shirox after tapping Verify Cloudflare for dessinanime.cc."
+      "updated": "2026-12-02",
+      "note": "2026-12-02: search works and now falls back to the home grid for zero-hit queries, but every /tv/* page returns CF 403 \"Just a moment\" to curl/Node/headless Chromium. Works on Shirox after tapping Verify Cloudflare. Not resolvable server-side.",
+      "needs_review": true
     },
     {
       "id": "anime-nexus",
@@ -172,7 +173,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/henaojara/henaojara.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
+      "updated": "2026-11-10",
       "note": "2026-11-26: henaojara.com is NXDOMAIN and animejara.com no longer resolves. The only surviving mirror (ww1.henaojara.net) is a different app that does not expose the DooPlay/TEMPORADAS_DATA markup this module parses; henaojara.cyou/henaojara.top serve a JS shell. Marked discontinued.",
       "discontinued": true,
       "needs_review": true
@@ -185,9 +186,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/flixlatam/flixlatam.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-13",
-      "needs_review": true,
-      "note": "2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "updated": "2026-12-02",
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.3.0): /vidurl/ pages are gone; episode pages iframe embed69.org / xupalace.org directly. Same LINK_CHALLENGE/SALT AES-256-CBC scheme reused; VidHide host rotated to morencius.com with hls2 as fallback. One Piece + Deadpool streams verified."
     },
     {
       "id": "allmanga-shirox",
@@ -197,8 +198,8 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/allmanga-shirox/allmanga-shirox.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
-      "note": "2026-11-26: same upstream throttle as AllAnime (mkissa NEED_CAPTCHA + allanime.day rate limit) — 0 streams from the episode API. Re-probe when the throttle clears.",
+      "updated": "2026-12-02",
+      "note": "2026-12-02 (v1.16.0): same keygen 181 -> 194 fix as AllAnime; stream is still gated by the upstream NEED_CAPTCHA/Turnstile requirement on the episode API.",
       "needs_review": true
     },
     {
@@ -234,7 +235,7 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/comix/comix.json",
       "sampleQuery": "one piece",
       "needs_review": true,
-      "updated": "2026-11-26",
+      "updated": "2026-11-13",
       "note": "2026-11-26: the API session handshake still succeeds (kid from apicore chunk) but the signed /api/v1/manga call intermittently answers a non-JSON shell from this egress (CF/reputation), so search can read 0. Works in a clean browser context. The Eclipse copy was aligned to this build (its static token key had rotated). Re-verify with a browser session before clearing needs_review."
     },
     {
@@ -258,7 +259,7 @@
       "sampleQuery": "wonder coach",
       "needs_review": false,
       "note": "2026-11-10 rebuild v2.0.0: ported to live mirror kissasian.ng (WordPress ?s= search, Madara episodes, dramavideo.se player chain with AES-128-CBC decrypt). Verified end-to-end: search → 5 eps → decrypted HLS HTTP 200. 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live.",
-      "updated": "2026-11-26"
+      "updated": "2026-11-13"
     },
     {
       "id": "aniliberty",
@@ -317,8 +318,10 @@
       "category": "anime",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/lmanime/lmanime.json",
-      "sampleQuery": "one piece",
-      "updated": "2026-10-20"
+      "sampleQuery": "swallowed star",
+      "updated": "2026-12-02",
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.1.0): keyword was interpolated raw into the URL (?s=one piece) which curl rejected; cards moved to lazy data-src and the player iframe moved to freeplayer.xyz (Dailymotion still served on /v/3/). LMANIME is Donghua-only, so \"swallowed star\" is the sampleQuery; zero-hit queries fall back to the ongoing rail."
     },
     {
       "id": "lncrawler",
@@ -340,7 +343,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/mangadex/mangadex.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "id": "nimegami",
@@ -352,7 +355,7 @@
       "sampleQuery": "one piece",
       "needs_review": false,
       "note": "upstream nimegami.id unreachable - Cloudflare origin down (checked 2026-10) 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live.",
-      "updated": "2026-11-26"
+      "updated": "2026-11-10"
     },
     {
       "id": "nivod",
@@ -392,7 +395,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/yummyanime/yummyanime.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "id": "AnimeUnity",
@@ -447,7 +450,7 @@
       "sampleQuery": "one piece",
       "updated": "2026-11-13",
       "needs_review": true,
-      "note": "2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "note": "2026-12-02: streamdata.vaplayer.ru no longer returns data.stream_urls; it serves cast_urls pointing at Cloudflare-walled 403/522 hosts. The strdata variant returns per-request high-entropy ciphertext with no public key. Same upstream break that removed HydraHD vaplayer lane. Unfixable in-module."
     },
     {
       "id": "aksv",
@@ -459,7 +462,7 @@
       "sampleQuery": "one piece",
       "needs_review": false,
       "note": "upstream ak.sv unreachable (redirect loop/timeouts, checked 2026-09) 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live.",
-      "updated": "2026-11-26"
+      "updated": "2026-11-10"
     },
     {
       "id": "an1me",
@@ -469,9 +472,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/an1me/an1me.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
+      "updated": "2026-11-13",
       "needs_review": true,
-      "note": "2026-11-26: an1me.to now answers 403 (Cloudflare/bot rule) to scripted requests — search returns 0 from this egress. Module logic unchanged (was verified 2026-11-13); re-verify when the wall clears or in a browser context."
+      "note": "2026-12-02: an1me.to returns Cloudflare 403 \"Just a moment\" (managed challenge passes in a real browser in ~8s but needs cf_clearance/DOM, impossible with fetchv2). No alternate hosts resolve."
     },
     {
       "id": "anime-sama",
@@ -501,9 +504,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animedefenders/animedefenders.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
-      "needs_review": true,
-      "note": "Recorded 2026-10-21: upstream API dead. The whole resolver chain (search via eng.animeapps.top/api/search2.php, episodes via epeng.animeapps.top/api2.php, stream via epeng.animeapps.top/apilink.php) now returns 404 Not Found on all four endpoints, so searchResults falls to its Error fallback and there is no episode/stream source. The host eng.animeapps.top/ still serves 200, so the API files were removed/renamed upstream. In-module revival requires re-reversing the new animeapps.top API; re-probe when a live API is found. 2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "updated": "2026-12-02",
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.0.8): animeapps.top APIs are 404 and anibd.app 302s to mmani.com, whose JSON API needs the X-KF-Req token scraped from the home page. Rewritten to /ajax.php (search/single/episodes/eplink) + window.PLAYER_CONFIG. One Piece eps=1180 + HLS/subtitles verified."
     },
     {
       "id": "animeland",
@@ -514,7 +517,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animeland/animeland.json",
       "sampleQuery": "one piece",
       "updated": "2026-10-20",
-      "note": "2026-10-15 audit: revived — full pipeline works (search→episodes→stream); animesource.me cache mp4 answers HTTP 206 to plain clients (playable, no Referer needed). The 2026-10-11 field-report deadness (empty muembed.php) has been superseded."
+      "note": "2026-12-02: animeland.tv and w1-w8 mirrors return 503 \"Coming Soon\" with Retry-After: 86400 (intentional shutdown). animeland.ws/.to/.me are parked; .ru has no DNS.",
+      "needs_review": true
     },
     {
       "id": "animelib",
@@ -534,7 +538,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animenosub/animenosub.json",
       "sampleQuery": "one piece",
-      "updated": "2026-10-20"
+      "updated": "2026-10-20",
+      "needs_review": true,
+      "note": "2026-12-02: animenosub.to answers Cloudflare 526 (origin SSL invalid) for every request; the \".com\" variant is only an Official Domains landing that lists animenosub.to alone. Module logic unchanged — search returned 10 items earlier the same day, so this is a transient upstream TLS outage; re-probe later."
     },
     {
       "id": "anineko",
@@ -555,10 +561,10 @@
       "category": "anime",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/anitube/anitube.json",
-      "sampleQuery": "one piece",
-      "updated": "2026-11-26",
-      "needs_review": true,
-      "note": "2026-10-20 audit: episode list is flaky (eps=0 on sweep, 1 on re-probe) and the CDN/Dailymotion stream step resolves intermittently - upstream-availability wall, like anidub. Re-test on a clean connection. 2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "sampleQuery": "one piece dublado",
+      "updated": "2026-12-02",
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.0.3): keywords are URL-encoded; player moved to api.anivideo.net/cdn/v1.<token>, which needs Sec-Fetch-Dest: iframe + Referer; HLS CDN needs Referer https://api.anivideo.net/. Canonical host is www.anitube.zip (anitube.news 301s). Note: the \"One Piece: Heroines\" card has a dead CDN file upstream."
     },
     {
       "id": "aniwave",
@@ -638,7 +644,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/gidonline/gidonline.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
+      "updated": "2026-10-21",
       "needs_review": false,
       "note": "Hygiened 2026-10-21 (v1.0.2): removed a stray module-level extractStreamUrl() call that fired a network request at load, replaced cross-call `global.transformedStreams` state (undefined in the bare host) with a per-call local, and made both function catches return JSON envelopes instead of a raw null / bare []. Still needs_review: the resolver backend moved - api.embess.ws/embed now answers 422, and the live player is a token-gated SPA (alias-as.newplayjj.com:9443 + /build/*.js) that fetches its m3u8/mpd at runtime, so a deep reverse of the new source API is required to get a playable stream. 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live."
     },
@@ -652,7 +658,7 @@
       "sampleQuery": "one piece",
       "updated": "2026-11-13",
       "needs_review": true,
-      "note": "2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "note": "2026-12-02: search/details/episodes work, but the stream backend is the same streamdata.vaplayer.ru endpoint as Airflix, which dropped stream_urls. Unfixable until that upstream changes."
     },
     {
       "id": "mangabuddy",
@@ -662,7 +668,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/mangabuddy/mangabuddy.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "id": "mangafreak",
@@ -672,7 +678,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/mangafreak/mangafreak.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "id": "mangaworld",
@@ -706,7 +712,7 @@
       "sampleQuery": "one piece",
       "needs_review": true,
       "note": "2026-11-26: nakanime.tv (and www.) answers 404 at the root, nakanime.to is DNS-dead — the site is gone. Marked discontinued.",
-      "updated": "2026-11-26",
+      "updated": "2026-09-25",
       "discontinued": true
     },
     {
@@ -737,7 +743,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/peachify/peachify.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
+      "updated": "2026-11-13",
       "needs_review": false,
       "note": "stream backends usa.eat-peach.sbs / uwu.eat-peach.sbs DNS-dead (checked 2026-10-11); search/details/episodes via peachify.top still work — module recovers automatically if the backends return 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live."
     },
@@ -759,7 +765,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/scan-sama/scan-sama.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "id": "streamcloud",
@@ -798,10 +804,10 @@
       "category": "anime",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/videasy/videasy.json",
-      "sampleQuery": "one piece",
-      "updated": "2026-11-13",
-      "needs_review": true,
-      "note": "2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "sampleQuery": "deadpool",
+      "updated": "2026-12-02",
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.4.0): old api.wecollege.net backend is Cloudflare-walled and player.videasy.to is dead. The site is videasy.xyz, which iframes vidspark.to; the module now calls the keyless VidSpark /api/vidora API. Movies and most shows work (Deadpool, GoT verified) but the Vidora catalogue has no One Piece episodes."
     },
     {
       "id": "vidfast",
@@ -821,7 +827,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/voir-anime/voir-anime.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
+      "updated": "2026-11-13",
       "note": "2026-11-26: voiranime.buzz is up, but every route (including admin-ajax.php) now answers a ~5 KB bot shell to scripts (admin-ajax is 404), so search returns 0. Upstream script wall, not a module crash; needs a browser-context re-verify.",
       "needs_review": true
     },
@@ -833,7 +839,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/weebcentral/weebcentral.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "id": "xpass",
@@ -865,7 +871,7 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/Nakastream/Nakastream.json",
       "sampleQuery": "one piece",
       "needs_review": true,
-      "note": "site redirects to a client-side SPA the module cannot parse (checked 2026-10)",
+      "note": "2026-12-02: site closed. nakastream.tv 301s to nakastream.wiki, a private \"Naka devient un espace prive\" landing; every /api/v1/* path returns that SPA HTML instead of JSON.",
       "updated": "2026-09-25"
     },
     {
@@ -878,7 +884,7 @@
       "sampleQuery": "one piece",
       "needs_review": false,
       "note": "2026-10-20: anihq.cc (the kiranime site the module targets) answers 403 'Just a moment' (CF managed challenge) to the wp-json kiranime REST endpoint from this egress — same reputation wall as comix/moflix. The alternate anihq.com is a different non-kiranime hub (no /wp-json kiranime routes, /watch/ structure), so it is not a drop-in substitute. Not fixable in-module; clears on a clean browser context / residential egress. 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live.",
-      "updated": "2026-11-26"
+      "updated": "2026-11-13"
     },
     {
       "id": "animeheaven",
@@ -897,10 +903,10 @@
       "category": "anime",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animesdigital/animesdigital.json",
-      "sampleQuery": "one piece",
-      "updated": "2026-10-20",
-      "needs_review": true,
-      "note": "2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "sampleQuery": "aoki",
+      "updated": "2026-12-02",
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.0.4): player moved from videohls.php?d= to api.anivideo.net/cdn/v1.<token>, which needs Sec-Fetch-Dest: iframe + Referer; the CDN is Referer-locked to animesdigital.org. Aoki eps=7 + HLS verified."
     },
     {
       "id": "animesfhd",
@@ -910,9 +916,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animesfhd/animesfhd.json",
       "sampleQuery": "frieren",
-      "updated": "2026-11-26",
+      "updated": "2026-11-11",
       "needs_review": true,
-      "note": "2026-11-26 audit: animesfhd.net answers 403 (Cloudflare/bot rule) to scripted requests from this egress, so the live pipeline reads 0 results. The module's own fixture tests pass (11/11) and its contract is sound; re-verify in a browser context / clean egress before shipping as working."
+      "note": "2026-12-02: animesfhd.net returns a hard Cloudflare 403 WAF block (Playwright and an external-IP fetch also get 403). Module fixtures still pass; no mirror domains resolve."
     },
     {
       "id": "animesrbija",
@@ -922,7 +928,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animesrbija/animesrbija.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
+      "updated": "2026-11-10",
       "needs_review": false,
       "note": "Recorded 2026-10-21: Next.js App Router site. searchResults works via the RSC dehydrated query; anime detail + episode data ARE present in the RSC flight payload ([\"episodes\",<animeId>] React-Query state: {id,number,filler,...}), but episode objects carry no playable href and the site's play/watch route is unknown. The detail page embeds only an ad playerBridge (zone 11316538...) - no m3u8/source in RSC, and the client JS chunks that would reveal the route are unfetchable (Cloudflare). Stream layer is gated - in-module revival not feasible until the play route + source are identified. needs_review; re-probe after the site ships a stable client build. 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live."
     },
@@ -934,8 +940,8 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animeweek/animeweek.json",
       "sampleQuery": "원피스",
-      "updated": "2026-11-26",
-      "note": "2026-11-26: aniweek.com now answers 403 (Cloudflare/bot rule) to scripted requests; search returns 0. Module logic unchanged; re-verify when the wall clears.",
+      "updated": "2026-10-20",
+      "note": "2026-12-02: aniweek.com 301s to a101.aniweek.com, which serves a CF managed challenge (only a101 resolves). fetchv2 cannot clear it; headless Playwright passes after ~8s.",
       "needs_review": true
     },
     {
@@ -946,7 +952,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animexin/animexin.json",
       "sampleQuery": "renegade",
-      "updated": "2026-11-26",
+      "updated": "2026-11-10",
       "needs_review": false,
       "note": "Repaired 2026-10-21 (v1.0.3): the Dailymotion option-label filter was an exact list that no longer matched the live labels (which gained an \" AX\" engine suffix + an \"All Sub Player\" variant), so every option was skipped and extractStreamUrl returned []. Now matches on the \"Dailymotion\" substring and emits {title,streamUrl,headers:{Referer}} per option - verified to produce 3 cdndirector.dailymotion m3u8 objects on episode pages. Still needs_review because Dailymotion's cdndirector manifest answers 403 from this host (geo-restricted to the content's region); playable in reachable regions, not certifiable here. 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live."
     },
@@ -978,9 +984,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/catflix/catflix.json",
       "sampleQuery": "one piece",
-      "updated": "2026-09-25",
+      "updated": "2026-12-02",
       "needs_review": true,
-      "note": "2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "note": "2026-12-02: catflix.su is a parked \"domain for sale\" page, so no embed data exists. Search/details/episodes still pass via the TMDB proxy api.jm26.net, but stream is dead until a new domain appears. catflix.xyz/.app are CF-challenged; catflix.co is unrelated."
     },
     {
       "id": "doramaland",
@@ -1001,10 +1007,10 @@
       "category": "movies/shows",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/filmo/filmo.json",
-      "sampleQuery": "one piece",
-      "updated": "2026-11-26",
-      "needs_review": true,
-      "note": "Repaired 2026-10-21 (v1.0.2): fixed a scope bug in getHosters where `providerName` was declared only in the success branch but referenced in the else/catch branches (threw ReferenceError and killed the whole extractStreamUrl when any chip returned no token), and made the terminal fallbacks return the JSON envelope instead of null. search/details/episodes work; stream availability is gated on the upstream Voe/Byse CDN - the per-chip /n token POSTs intermittently return no video (CDN token rotation), so it yields a stream only when the CDN has a live token. Re-probe when the CDN is live. 2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "sampleQuery": "avatar",
+      "updated": "2026-12-02",
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.0.3): Set-Cookie is newline-joined by fetchv2, so the parser kept only one cookie and dropped XSRF, making every /n POST return 419. Cookies+XSRF are now parsed from the same page response. Avatar Voe MP4 verified."
     },
     {
       "id": "filmpalast",
@@ -1013,10 +1019,10 @@
       "category": "movies/shows",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/filmpalast/filmpalast.json",
-      "sampleQuery": "one piece",
-      "updated": "2026-11-26",
-      "needs_review": true,
-      "note": "Recorded 2026-10-21: search + episodes work (16 eps), but the episode page offers only one hoster (VOE HD) and its voe.sx video now 404s - the Voe content has rotated off the CDN (alternate Voe domains vize.so/noe.to/voe.to are unreachable from this host). The module's Voe extractor (ROT13+base64 obfuscation) is structurally sound; availability is gated on the upstream Voe CDN holding the content. Re-probe with live content or after a Voe domain rotation. 2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "sampleQuery": "avatar",
+      "updated": "2026-12-02",
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.4.1): vixeo.io now ships its media URL in a base64 data-config attribute (JSON.source, pipe-hex), so a new decoder was added alongside the legacy _0x1 path. Movies/TV verified; the old \"one piece\" S01E01 sample is upstream-deleted (sole Voe link 404), so sampleQuery moved to avatar."
     },
     {
       "id": "kaliscan",
@@ -1039,9 +1045,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/latanime/latanime.json",
       "sampleQuery": "one piece",
-      "needs_review": true,
-      "note": "upstream latanime.org returns 403 Cloudflare-block to scripts (checked 2026-09) 2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified.",
-      "updated": "2026-11-26"
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.0.5): Cloudflare needs a browser UA/Referer (403 otherwise); episode markup now uses <span> labels. Providers: mp4upload (direct MP4) first, Voe second. One Piece eps=2 verified.",
+      "updated": "2026-12-02"
     },
     {
       "id": "lightnovelworld",
@@ -1053,7 +1059,7 @@
       "sampleQuery": "solo leveling",
       "needs_review": false,
       "note": "upstream serves Cloudflare challenge to scripts (checked 2026-09) 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live.",
-      "updated": "2026-11-26"
+      "updated": "2026-11-10"
     },
     {
       "id": "luciferdonghua",
@@ -1107,7 +1113,7 @@
       "sampleQuery": "one piece",
       "updated": "2026-09-25",
       "needs_review": true,
-      "note": "upstream miruro.to returns Cloudflare 403 to scripts (checked 2026-10)"
+      "note": "2026-12-02: frontend moved to a same-origin /api/v1 (responses XOR \"miruro/catalog\" + gzip, key in /env2.js) but every /api path returns Cloudflare 403 \"Attention Required\" to scripts and Node http2. Home + static JS are 200. Unfixable without CF clearance."
     },
     {
       "id": "moflix",
@@ -1117,9 +1123,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/moflix/moflix.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-13",
+      "updated": "2026-12-02",
       "needs_review": false,
-      "note": "Rebuilt 2026-11-13 on official replacement domain moflix-stream.top (moflix-stream.xyz now fully behind CF JS challenge; whole site 403 to scripts). New API needs no cookies/XSRF. Streams via moflix-stream.click packer hls2 + FireStream token-blob resolve + streamtape."
+      "note": "2026-12-02 live fix (v1.1.1): moflix-stream.click embed host no longer resolves; added a Vidara resolver (vidara.to -> mirror -> POST /api/stream) for the vidara.* / oisauh.* mirrors. One Piece S1E1 HLS verified."
     },
     {
       "id": "movix",
@@ -1161,7 +1167,7 @@
       "sampleQuery": "leveling",
       "needs_review": false,
       "note": "chapter listing logic is correct but noveldot.com serves each /chapters page very slowly and inconsistently (~10-50s each); a 500-chapter novel needs 6 parallel page fetches that exceed the 25s harness step cap. Works on shorter novels; slow upstream, not a module bug. 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live.",
-      "updated": "2026-11-26"
+      "updated": "2026-10-20"
     },
     {
       "id": "novelfire",
@@ -1191,9 +1197,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/otakutsu/otakutsu.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
-      "needs_review": true,
-      "note": "site otakutsu.cc unreachable, search API returns no results (checked 2026-10) 2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "updated": "2026-12-02",
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.2.0): the public search feed returns [] for every query, so search now goes through AniList (/anime/al-<id> slugs); the Next.js server-action hash rotated and the module rediscovers it automatically. One Piece eps=1180 + signed playlist verified."
     },
     {
       "id": "purstream",
@@ -1285,10 +1291,10 @@
       "category": "movies/shows/anime",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/topcinema/topcinema.json",
-      "sampleQuery": "one piece",
-      "updated": "2026-11-10",
-      "note": "Revived 2026-10-20 (v1.1.2): the Server.php AJAX endpoint had moved off the hardcoded topcinema.io (now 301) — the base is now derived from the watch page's own origin (topcinema.film). The live resolvers (updown.cam/streamwish.fun/vidtube) ship an Unobtrusive while(c--) packer the classic unpacker mis-decoded, so a pure-JS Unobtrusive decoder was added and the updown branch now emits the playable mp4 (200 with the updown Referer). Full pipeline verified. 2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified.",
-      "needs_review": true
+      "sampleQuery": "interstellar",
+      "updated": "2026-12-02",
+      "note": "2026-12-02 live fix (v1.1.4): canonical host is topcinema.to (topcinemaa.vip 301s via .one); server 0 resolver moved to down.vidtube.one (packed JW Player) and is active again. VideoTube HLS + UpDown MP4 verified. Some newest one-piece episode pages 404 upstream, so the sample moved to interstellar.",
+      "needs_review": false
     },
     {
       "id": "turkish123",
@@ -1309,9 +1315,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/uaserial/uaserial.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
+      "updated": "2026-12-02",
       "needs_review": true,
-      "note": "Recorded 2026-10-21: upstream outage. search + details still work, but the streaming backend is down - every /embed/<id> page now serves a Ukrainian apology (\"ми втратили базу даних\" - we lost our database, fixing soon) with no player/source. The episode markup also changed (no more <option data-series-number> selector; the season page now links a single /embed/<id> instead of season-N/episode-N). Nothing to fix in-module while the backend is down; re-probe once the site restores its DB (then the resolver will also need to move from the old ashdi.vip + uaserial.me/embed/<show>/season-N/episode-N shape to the new single /embed/<id> shape). 2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "note": "2026-12-02 (v2.0.6): extractEpisodes rewritten for the new div[data-episode-id] table (Naruto/Boruto eps=111-52 verified) and stream accepts page/?e=N/embed URLs, but the embed backend is still serving the \"we lost our database\" apology page, so streams stay empty until it recovers."
     },
     {
       "id": "xiaoxintv",
@@ -1321,7 +1327,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/xiaoxintv/xiaoxintv.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
+      "updated": "2026-10-20",
       "needs_review": false,
       "note": "upstream xiaoxintv.cc 301-redirects to xiaoheimi.cc which is unreachable (checked 2026-10) 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live."
     },
@@ -1501,7 +1507,9 @@
       "name": "Anify",
       "category": "anime",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/anify/anify.json",
-      "updated": "2026-10-20"
+      "updated": "2026-10-20",
+      "needs_review": true,
+      "note": "2026-12-02: /watch/* pages sit behind a Cloudflare managed challenge (Cf-Mitigated: challenge) that even headless Chromium cannot clear without tripping the anti-devtools error; /anime/* still works so search/episodes pass. /redirect tokens are per-watch-page encrypted; api.anify.tv is dead. Unfixable in-module."
     },
     {
       "sourceName": "HDRezka",
@@ -1616,11 +1624,14 @@
       "softsub": true,
       "scriptURL": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animeportal/animeportal.js",
       "id": "animeportal",
-      "discontinued": true,
+      "discontinued": false,
       "name": "Anime-Portal",
       "category": "anime",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animeportal/animeportal.json",
-      "updated": "2026-11-13"
+      "updated": "2026-12-02",
+      "needs_review": false,
+      "sampleQuery": "blue lock",
+      "note": "2026-12-02 live fix (v1.0.7): extractEpisodes only parsed var videodb and threw when absent; added the var kodik translator fallback. Series verified (Blue Lock eps=38, 6 xayk.ru streams). Legacy kodik-only movie pages remain blocked by kodikplayer domain whitelisting + playertv region checks."
     },
     {
       "sourceName": "Anizone",
@@ -1713,10 +1724,10 @@
       "name": "DonghuaStream",
       "category": "anime",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/donghuastream/donghuastream.json",
-      "updated": "2026-11-13",
+      "updated": "2026-12-02",
       "sampleQuery": "battle through the heavens",
-      "needs_review": true,
-      "note": "2026-11-26 live re-test: the stream step returned 0 playable streams from this egress (search/episodes still pass); needs_review restored until a playable stream is re-verified."
+      "needs_review": false,
+      "note": "2026-12-02 live fix (v1.1.1): epl-num rows carry text like \"Part 3 Complete (4K)\" so a numeric-only regex rejected every row; numbers now come from epl-num -> epl-title -> position. Dailymotion manifest requires Origin: https://www.dailymotion.com. Note: play.streamplay.co.in embeds return HTTP 500 upstream."
     },
     {
       "sourceName": "One Piece Film Red: AmaLee Score",
@@ -1780,7 +1791,7 @@
       "manifestUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/Animepahe-DUB/Animepahe-Dub.json",
       "sampleQuery": "one piece",
       "needs_review": true,
-      "note": "external module (JayGxnzalez); search returned only Error placeholder when checked 2026-09",
+      "note": "2026-12-02: external module (JayGxnzalez); search still returns only an Error placeholder, so the upstream module needs its own fix.",
       "updated": null
     },
     {
@@ -1791,7 +1802,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/Animepahe-SUB/Animepahe-Sub.json",
       "sampleQuery": "one piece",
-      "updated": null
+      "updated": null,
+      "needs_review": true,
+      "note": "2026-12-02: external module (JayGxnzalez); search returns 0/Error, so the upstream module needs its own fix."
     },
     {
       "id": "animexdub",
@@ -1928,7 +1941,8 @@
       "sampleQuery": "one piece",
       "updated": null,
       "needs_review": true,
-      "note": "dead end: anibd.app hijacked (302 to mmani.com) and the AnimeApps API backend (eng/epeng.animeapps.top serving search3/single/api2/apilink/play2) shows its own shutdown page — site stopped, no successor domain (checked 2026-11)"
+      "note": "2026-12-02: external module; anibd.app 302s to mmani.com and the AnimeApps backend is gone. The revived equivalent lives in our animedefenders module. Marked discontinued.",
+      "discontinued": true
     },
     {
       "id": "emby",
@@ -2007,7 +2021,7 @@
       "sampleQuery": "solo leveling",
       "needs_review": false,
       "note": "upstream serves Cloudflare challenge to scripts (checked 2026-09) 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live.",
-      "updated": "2026-11-26"
+      "updated": "2026-11-10"
     },
     {
       "id": "lncrawler-eclipse",
