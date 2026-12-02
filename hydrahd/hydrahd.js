@@ -18,7 +18,7 @@ const SCS_TOKEN_XOR = [59,12,39,40,36,113,116,116,115,53,123,16,115,3,37,38,42,1
 
 // Load marker: visible in the app's logs, so we can tell which script version is
 // actually running after a re-add (raw CDN can lag behind the pushed commit).
-console.log('[HydraHD] module script loaded v2.6.0 (OneSRC Hydra1 lane, VapLayer removed)');
+console.log('[HydraHD] module script loaded v2.6.1 (OneSRC movie+tv lane, VixSrc h=1 fix)');
 
 // The app's JavaScriptCore may predate ES2020: polyfill Promise.allSettled so a
 // single rejected worker can never abort the whole stream extraction.
@@ -729,9 +729,10 @@ async function extractStreamUrl(url) {
         function scheduleProbe(st) {
             try {
                 if (!st || st.isLangVariant || !st.streamUrl) return;
-                // VixSrc masters end in /playlist/{id} with no extension —
-                // match both shapes or Hydra2 goes unlabeled.
-                if (!/\.m3u8|\/playlist\//i.test(st.streamUrl)) return;
+                // VixSrc masters end in /playlist/{id} with no extension, and
+                // 1src's streamflix mirrors use /hls/<token> — match all three
+                // shapes or those lanes go unlabeled.
+                if (!/\.m3u8|\/playlist\/|\/hls\//i.test(st.streamUrl)) return;
                 const key = String(st.streamUrl).split('?')[0];
                 if (probedPaths[key] || probePromises.length >= 8) return;
                 probedPaths[key] = true;
@@ -1082,7 +1083,7 @@ async function extractStreamUrl(url) {
         // entirely when the deadline is close — never delay the return.
         try {
             const primaryHls = streams.length > 0 ? streams[0].streamUrl : null;
-            if (primaryHls && /\.m3u8|playlist/i.test(primaryHls) && timeLeft() > 7000) {
+            if (primaryHls && /\.m3u8|playlist|\/hls\//i.test(primaryHls) && timeLeft() > 7000) {
                 // The probe already downloaded this master — reuse its text
                 // instead of paying a second round trip on the return path.
                 const playlistTracks = await softRace(
@@ -1460,7 +1461,10 @@ async function resolveVixsrcLink(ctx) {
     const pl = html.match(/https:\/\/vixsrc\.to\/playlist\/\d+(?:\?b=1)?/);
     if (!tok || !exp || !pl) return null;
     const sep = pl[0].includes('?') ? '&' : '?';
-    const masterUrl = `${pl[0]}${sep}token=${tok[1]}&expires=${exp[1]}&h=1&lang=en`;
+    // NOTE: no `h=1` here. vixsrc.to now answers 403 Forbidden to playlists
+    // carrying h=1 (or b=1); the bare token+expires URL serves the master
+    // with real variants and segments. Lang stays so English is DEFAULT=YES.
+    const masterUrl = `${pl[0]}${sep}token=${tok[1]}&expires=${exp[1]}&lang=en`;
     // Fetch the master once to discover every audio language this title
     // offers. VixSrc's ?lang= param flips which rendition is DEFAULT=YES in
     // the served manifest (verified live: lang=en -> eng default, lang=it ->
@@ -1538,44 +1542,89 @@ async function resolveXpassLink(ctx) {
 // endpoint returns READY-RESOLVED JSON master playlists aggregated from
 // xpass/febbox/7reels/cineruv/nekowatch proxies — no token scheme, no
 // decryption. Playlists probe 200 with a plain www.1src.org Referer.
-// Movies are NOT covered: movieplayer.php is an obfuscated page with no
-// equivalent JSON endpoint (verified 2026-11, movie 122655 → "bad provider").
+// Movies use the 2026-11 movieplayer shell (the site's "HydraVip" button):
+// movieplayer.php?action=sources&provider=<id>&tmdb=<id> with the provider
+// list baked into that page (febbox, xpass, 7reels, cineruv). xpass/7reels
+// currently answer PROVIDER_DISABLED / NO_SOURCES; febbox and cineruv return
+// real playlists (verified 200 + MPEG-TS segments). The Referer host MUST
+// match the request host (1src rejects www-referer on the bare host).
 const ONESRC_ORIGIN = 'https://www.1src.org';
+const ONESRC_MOVIE_ORIGIN = 'https://1src.org';
+const ONESRC_MOVIE_PROVIDERS = ['febbox', 'cineruv'];
 async function resolveOnesrcLink(ctx) {
-    if (!ctx || !ctx.tmdbId || ctx.isMovie) return null;
+    if (!ctx || !ctx.tmdbId) return null;
     try {
-        const apiUrl = ONESRC_ORIGIN + '/players/tvplayer.php?action=sources&provider=all'
-            + '&tmdb=' + encodeURIComponent(String(ctx.tmdbId))
-            + '&s=' + encodeURIComponent(String(ctx.season || 1))
-            + '&e=' + encodeURIComponent(String(ctx.episode || 1));
-        const r = await soraFetchTimed(apiUrl, {
-            headers: { 'Referer': ONESRC_ORIGIN + '/', 'Accept': 'application/json' }
-        }, 10000);
-        if (!r) return null;
-        const data = await r.json().catch(function() { return null; });
-        const sources = Array.isArray(data && data.sources) ? data.sources : [];
-        const headers = { 'Referer': ONESRC_ORIGIN + '/' };
-        const seenKeys = {};
         const found = [];
-        for (let i = 0; i < sources.length && found.length < 5; i++) {
-            const s = sources[i];
-            const file = s && s.file ? String(s.file) : '';
-            if (!/^https?:\/\/.+\.m3u8/i.test(file)) continue;
-            const key = file.split('?')[0];
-            if (seenKeys[key]) continue;
-            seenKeys[key] = true;
-            const prov = String((s && s.provider) || '').trim();
-            const lab = String((s && s.label) || '').trim();
-            const qm = lab.match(/(\d{3,4})p/i);
-            found.push({
-                label: 'Hydra1' + (prov ? ' • ' + prov : '') + (lab ? ' • ' + lab : ''),
-                streamUrl: file,
-                headers: headers,
-                estCls: qm ? qm[1] + 'p' : ''
-            });
+        const seenKeys = {};
+        // AUTO/ORG carry no numeral; 4K/UHD map to the UHD class, NNNp passes
+        // through as-is so the sort/probe logic sees a real class immediately.
+        function estClassFromLabel(label) {
+            const lab = String(label || '').trim().toUpperCase();
+            const qm = lab.match(/(\d{3,4})\s*P/);
+            if (qm) return qm[1] + 'p';
+            if (lab === '4K' || lab === 'UHD' || lab === '2160P') return '4K';
+            if (lab === '2K' || lab === '1440P') return '1440p';
+            return '';
+        }
+        function absorbSources(sources, namePrefix, headers) {
+            for (let i = 0; i < sources.length && found.length < 6; i++) {
+                const s = sources[i];
+                const file = s && s.file ? String(s.file) : '';
+                // 1src mixes extension-less HLS paths (partner.streamflix.one/hls/<token>)
+                // with classic .m3u8 URLs; the declared type disambiguates them
+                // from direct MP4/MKV files (e.g. febbox ORG .mkv).
+                const declaredType = String((s && s.type) || '').toLowerCase();
+                const isHls = /\.m3u8/i.test(file) || /mpegurl/i.test(declaredType) || /\/hls\//i.test(file);
+                if (!/^https?:\/\//i.test(file) || !isHls) continue;
+                const key = file.split('?')[0];
+                if (seenKeys[key]) continue;
+                seenKeys[key] = true;
+                const prov = String((s && s.provider) || '').trim();
+                const lab = String((s && s.label) || '').trim();
+                found.push({
+                    label: namePrefix + (prov ? ' • ' + prov : '') + (lab ? ' • ' + lab : ''),
+                    streamUrl: file,
+                    headers: headers,
+                    estCls: estClassFromLabel(lab)
+                });
+            }
+        }
+        if (ctx.isMovie) {
+            // One page-api call per provider, in parallel. A provider that is
+            // disabled/empty answers an error object — skip it silently.
+            const movieHeaders = { 'Referer': ONESRC_MOVIE_ORIGIN + '/' };
+            await Promise.all(ONESRC_MOVIE_PROVIDERS.map(async function(prov) {
+                try {
+                    const apiUrl = ONESRC_MOVIE_ORIGIN + '/players/movieplayer.php?action=sources&provider='
+                        + encodeURIComponent(prov) + '&tmdb=' + encodeURIComponent(String(ctx.tmdbId));
+                    const r = await soraFetchTimed(apiUrl, {
+                        headers: {
+                            'Referer': ONESRC_MOVIE_ORIGIN + '/players/movieplayer.php?tmdb=' + encodeURIComponent(String(ctx.tmdbId)),
+                            'Accept': 'application/json'
+                        }
+                    }, 10000);
+                    if (!r) return;
+                    const data = await r.json().catch(function() { return null; });
+                    const sources = Array.isArray(data && data.sources) ? data.sources
+                        : (data && data.data && Array.isArray(data.data.sources) ? data.data.sources : []);
+                    if (sources.length) absorbSources(sources, 'HydraVip', movieHeaders);
+                } catch (e) { /* try next provider */ }
+            }));
+        } else {
+            const apiUrl = ONESRC_ORIGIN + '/players/tvplayer.php?action=sources&provider=all'
+                + '&tmdb=' + encodeURIComponent(String(ctx.tmdbId))
+                + '&s=' + encodeURIComponent(String(ctx.season || 1))
+                + '&e=' + encodeURIComponent(String(ctx.episode || 1));
+            const r = await soraFetchTimed(apiUrl, {
+                headers: { 'Referer': ONESRC_ORIGIN + '/', 'Accept': 'application/json' }
+            }, 10000);
+            if (!r) return null;
+            const data = await r.json().catch(function() { return null; });
+            const sources = Array.isArray(data && data.sources) ? data.sources : [];
+            absorbSources(sources, 'Hydra1', { 'Referer': ONESRC_ORIGIN + '/' });
         }
         if (!found.length) return null;
-        console.log('[HydraHD] OneSRC sources=' + found.length);
+        console.log('[HydraHD] OneSRC sources=' + found.length + ' type=' + (ctx.isMovie ? 'movie' : 'tv'));
         return found;
     } catch (e) {
         console.error('[HydraHD] OneSRC error:', e && e.message ? e.message : e);
@@ -2052,11 +2101,14 @@ async function resolveVidfast(imdbId, isMovie = true, season = null, episode = n
     } else {
         baseUrl = `https://vidfast.vc/tv/${imdbId}/${season}/${episode}`;
     }
+    // 2026-11: vidfast.vc answers 403 to the bare page when the Referer is the
+    // page itself and/or X-Requested-With is present. A root-origin Referer
+    // with no XHR header returns the normal page (with the encrypted "en"
+    // payload) and keeps the downstream enc-dec calls working.
     const headers = {
         "Accept": "*/*",
         "User-Agent": USER_AGENT,
-        "Referer": baseUrl,
-        "X-Requested-With": "XMLHttpRequest"
+        "Referer": "https://vidfast.vc/"
     };
     const pageResponse = await soraFetch(baseUrl, { headers });
     const pageText = await pageResponse.text();

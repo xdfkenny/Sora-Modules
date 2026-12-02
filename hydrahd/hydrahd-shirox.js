@@ -673,7 +673,8 @@ async function resolveVixsrcLink(ctx) {
     const pl = html.match(/https:\/\/vixsrc\.to\/playlist\/\d+(?:\?b=1)?/);
     if (!tok || !exp || !pl) return null;
     const sep = pl[0].includes('?') ? '&' : '?';
-    const masterUrl = `${pl[0]}${sep}token=${tok[1]}&expires=${exp[1]}&h=1&lang=en`;
+    // No `h=1`/`b=1`: vixsrc.to 403s playlists carrying those params (2026-12).
+    const masterUrl = `${pl[0]}${sep}token=${tok[1]}&expires=${exp[1]}&lang=en`;
     return { streamUrl: masterUrl, subtitle: '' };
 }
 
