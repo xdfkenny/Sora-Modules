@@ -175,6 +175,11 @@ async function extractStreamUrl(url) {
         }
       } else if (/moflix-stream\.click/i.test(src)) {
         providers[src] = 'packer-mirror1';
+      } else if (/vidara\.(to|so)|vidaraa\.|oisauh\./i.test(src)) {
+        // Vidara/JWPlayer family: embed may bounce through a `MIRROR` redirect,
+        // then POSTs its filecode to /api/stream for a signed HLS URL.
+        const vidaraUrl = await extractVidaraStream(src);
+        if (vidaraUrl) providers[vidaraUrl] = 'direct-Vidara';
       } else if (/streamtape/i.test(src)) {
         providers[src] = 'streamtape';
       }
@@ -234,6 +239,49 @@ async function extractFireStream(embedUrl) {
     console.log('FireStream error: ' + error);
   }
   return out;
+}
+
+/** Vidara (vidara.to / oisauh.co ...) resolver.
+ * The embed is a JWPlayer page that POSTs {filecode} to /api/stream and
+ * receives a signed HLS URL. Embed hosts may first bounce through a
+ * `var MIRROR = 'https://...'` redirect, so follow it once.
+ */
+async function extractVidaraStream(embedUrl) {
+  try {
+    const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36';
+    const codeMatch = String(embedUrl).match(/\/(?:e|embed)\/([A-Za-z0-9_-]+)/);
+    if (!codeMatch) return null;
+    const filecode = codeMatch[1];
+    let pageUrl = embedUrl;
+    let origin = (pageUrl.match(/^https?:\/\/[^\/]+/) || [''])[0];
+
+    let response = await fetchv2(pageUrl, { 'User-Agent': UA, 'Referer': MOFLIX_BASE + '/' }, 'GET', null);
+    let html = response && response.text ? await response.text() : (response || '');
+
+    const mirrorMatch = String(html).match(/var\s+MIRROR\s*=\s*['"]([^'"]+)['"]/);
+    if (mirrorMatch && mirrorMatch[1]) {
+      pageUrl = mirrorMatch[1];
+      origin = (pageUrl.match(/^https?:\/\/[^\/]+/) || [origin])[0];
+      response = await fetchv2(pageUrl, { 'User-Agent': UA, 'Referer': embedUrl }, 'GET', null);
+      html = response && response.text ? await response.text() : (response || '');
+    }
+
+    const apiResponse = await fetchv2(origin + '/api/stream', {
+      'User-Agent': UA,
+      'Content-Type': 'application/json',
+      'Referer': pageUrl,
+      'Origin': origin
+    }, 'POST', JSON.stringify({ filecode: filecode, device: 'web', codecs: [] }));
+    const text = apiResponse && apiResponse.text ? await apiResponse.text() : (apiResponse || '');
+    const data = JSON.parse(text);
+    if (data && data.streaming_url) {
+      console.log('Vidara resolved stream for ' + embedUrl);
+      return data.streaming_url;
+    }
+  } catch (error) {
+    console.log('Vidara error: ' + error);
+  }
+  return null;
 }
 
 // ⚠️ DO NOT EDIT BELOW THIS LINE ⚠️

@@ -85,20 +85,57 @@ async function extractEpisodes(url) {
     }
 }
 
+// 2026-12: player moved from anivideo/videohls.php?d=<m3u8> to a signed
+// api.anivideo.net/cdn/v1.<token> iframe. That endpoint returns 403
+// (x-ad-hls-block-reason: NOT_IFRAME) unless the request looks like an iframe
+// navigation, so we send Sec-Fetch-Dest: iframe + a Referer. The iframe page
+// then embeds the real m3u8 in a JW Player `sources: [{ file: "..." }]` block.
+// The CDN is Referer-locked: m3u8 + every segment 403 without
+// Referer: https://animesdigital.org/, so expose that header to the player.
+const AD_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const AD_STREAM_HEADERS = {
+    'User-Agent': AD_UA,
+    'Referer': 'https://animesdigital.org/'
+};
+
+function adUnescapeStream(s) {
+    return String(s).replace(/\\\//g, '/').replace(/&amp;/g, '&');
+}
+
 async function extractStreamUrl(url) {
     try {
-        const response = await fetchv2(url);
+        const pageHeaders = {
+            'User-Agent': AD_UA,
+            'Referer': url
+        };
+        const response = await fetchv2(url, pageHeaders);
         const html = await response.text();
 
-        // Current player: <iframe src="https://api.anivideo.net/videohls.php?d=https://.../index.m3u8&nocache=...">
-        // The m3u8 is passed directly via the `d` query param (HLS; segments play without Referer).
-        const dRegex = /anivideo\.net\/videohls\.php\?d=([^&"'\s]+)/i;
-        const dMatch = html.match(dRegex);
+        // New player: <iframe src="https://api.anivideo.net/cdn/v1.<token>?i=...">
+        const cdnMatch = html.match(/https:\/\/api\.anivideo\.net\/cdn\/v1\.[^"'\s<>]+/i);
+        if (cdnMatch) {
+            const cdnUrl = adUnescapeStream(cdnMatch[0]);
+            const cdnRes = await fetchv2(cdnUrl, {
+                'User-Agent': AD_UA,
+                'Referer': url,
+                'Sec-Fetch-Dest': 'iframe',
+                'Sec-Fetch-Site': 'cross-site',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+            });
+            const cdnHtml = await cdnRes.text();
+            const fileMatch = cdnHtml.match(/file\s*:\s*["']([^"']*?\.m3u8[^"']*)["']/i);
+            if (fileMatch) {
+                const streamUrl = adUnescapeStream(fileMatch[1]);
+                return JSON.stringify({ streams: [{ title: "AnimesDigital", streamUrl: streamUrl, headers: AD_STREAM_HEADERS }] });
+            }
+        }
 
+        // Legacy player: anivideo.net/videohls.php?d=<url-encoded m3u8>
+        const dMatch = html.match(/anivideo\.net\/videohls\.php\?d=([^&"'\s]+)/i);
         if (dMatch && dMatch[1]) {
-            const streamUrl = decodeURIComponent(dMatch[1]);
+            const streamUrl = decodeURIComponent(adUnescapeStream(dMatch[1]));
             if (streamUrl.indexOf(".m3u8") !== -1) {
-                return JSON.stringify({ streams: [{ title: "AnimesDigital", streamUrl: streamUrl, headers: {} }] });
+                return JSON.stringify({ streams: [{ title: "AnimesDigital", streamUrl: streamUrl, headers: AD_STREAM_HEADERS }] });
             }
         }
 

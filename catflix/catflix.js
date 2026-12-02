@@ -57,7 +57,7 @@ async function searchResults(keyword) {
 
     // this is my own api, it may be a pit slow, as it fetches data from tmdb, but i dont want to share the api key
     const response = await soraFetch(
-      `https://api.jm26.net/sora-modules/tmdb-api/?type=search&query=${keyword}&page=1`
+      `https://api.jm26.net/sora-modules/tmdb-api/?type=search&query=${encodeURIComponent(keyword)}&page=1`
     );
     let data = await response.json();
 
@@ -228,7 +228,7 @@ async function extractStreamUrl(url) {
     console.log("embedUrl:", embedUrl);
     } catch(e) {
         console.log("CATFLIX HOSTER NOT FOUND! I will add more soon");
-        return null;
+        return JSON.stringify({ stream: null, streams: [], subtitles: null });
     }
     
 
@@ -264,7 +264,7 @@ async function extractStreamUrl(url) {
 
   } catch (error) {
       console.log('Extraction failed:' + error);
-      return JSON.stringify({ stream: null, subtitles: null });
+      return JSON.stringify({ stream: null, streams: [], subtitles: null });
   }
 }
 
