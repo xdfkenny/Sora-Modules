@@ -74,18 +74,35 @@ async function extractEpisodes(url) {
         const response = await fetchv2(url);
         const html = await response.text();
 
-        // Anchor on the epl-num container; do not let .*? cross a closing </a>
-        // (old regex matched the facebook sharer link instead of the episode).
-        const regex = /<a[^>]+href="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*?<div class="epl-num">\s*(\d+)[\s\S]*?<\/a>/g;
+        // Episode rows are <a href="..."><div class="epl-num">N</div>
+        // <div class="epl-title">...</div><div class="epl-date">...</div></a>.
+        // Most rows use a bare number, but movie/special rows use text such as
+        // "Part 3 Complete ✅ (Good Sub)(4K)+(Download Link)", so parse the
+        // first integer from epl-num and fall back to epl-title before giving
+        // each row a positional number.
+        const anchorRe = /<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
         const seen = {};
         let match;
+        let fallback = 0;
 
-        while ((match = regex.exec(html)) !== null) {
+        while ((match = anchorRe.exec(html)) !== null) {
+            const block = match[2];
+            const numBlock = block.match(/<div class="epl-num">([\s\S]*?)<\/div>/i);
+            if (!numBlock) continue;
+
             const href = match[1].trim();
-            const num = parseInt(match[2], 10);
-            if (!href || !num || seen[href]) continue;
+            if (!href || /#|comment|feed\/?$|\/contact-us\/|\/dmca\//i.test(href) || seen[href]) continue;
+
+            const numText = dsUnescape(numBlock[1].replace(/<[^>]+>/g, ' '));
+            const titleBlock = block.match(/<div class="epl-title">([\s\S]*?)<\/div>/i);
+            const titleText = titleBlock ? dsUnescape(titleBlock[1].replace(/<[^>]+>/g, ' ')) : '';
+
+            let numMatch = numText.match(/(\d+(?:\.\d+)?)/) || titleText.match(/(\d+(?:\.\d+)?)/);
+            let number = numMatch ? Math.round(parseFloat(numMatch[1])) : 0;
+            if (!number) number = ++fallback;
+
             seen[href] = true;
-            results.push({ href: href, number: num });
+            results.push({ href: href, number: number });
         }
 
         results.sort((a, b) => a.number - b.number);
@@ -95,12 +112,15 @@ async function extractEpisodes(url) {
     }
 }
 
-// DailyMotion's CDN (cdndirector) rejects requests without a browser UA +
-// Referer (403). Send them on every HLS fetch and expose them on the stream
-// entry so the consumer player can do the same.
+// DailyMotion's CDN rejects the master manifest with 403 unless the request
+// carries a browser UA and Origin: https://www.dailymotion.com (Referer alone
+// is not enough). Variant/segment playlists are open, but send the same
+// headers on every HLS fetch and expose them on the stream entry so the
+// consumer player can do the same.
 const DS_HLS_HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36',
-    'Referer': 'https://www.dailymotion.com/'
+    'Referer': 'https://www.dailymotion.com/',
+    'Origin': 'https://www.dailymotion.com'
 };
 
 async function extractStreamUrl(url) {

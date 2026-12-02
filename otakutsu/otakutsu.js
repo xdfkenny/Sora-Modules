@@ -1,25 +1,58 @@
+// 2026-12: otakutsu's own /api/feed/search is alive but returns an empty
+// results array for every query (upstream index empty). The catalogue is
+// AniList-mapped: /anime/al-<anilistId> works, so we search AniList directly
+// and URL the matching site pages. The site feed is still tried first in case
+// it recovers.
 async function searchResults(keyword) {
     try {
-        const url = `https://otakutsu.cc/api/feed/search?query=${encodeURIComponent(keyword)}`;
+        const url = `https://otakutsu.cc/api/feed/search?query=${encodeURIComponent(keyword)}&sort=popularity&page=1&per_page=30`;
         const headers = {
             "Referer": "https://otakutsu.cc/browse",
             "Accept": "application/json"
         };
         const response = await soraFetch(url, { headers });
-        if (!response) return JSON.stringify([]);
-
-        const text = typeof response.text === 'function' ? await response.text() : response;
-        const data = JSON.parse(text);
-        const results = [];
-        if (data && data.results) {
-            for (const item of data.results) {
-                if (item.id) {
-                    const title = (item.title && (item.title.english || item.title.romaji || item.title.native)) || "Unknown";
-                    const image = (item.cover_image && item.cover_image.large) || "";
-                    const href = `https://otakutsu.cc/anime/${item.id}`;
-                    results.push({ title, image, href });
+        if (response) {
+            const text = typeof response.text === 'function' ? await response.text() : response;
+            try {
+                const data = JSON.parse(text);
+                const results = [];
+                if (data && data.results) {
+                    for (const item of data.results) {
+                        if (item.id) {
+                            const title = (item.title && (item.title.english || item.title.romaji || item.title.native)) || "Unknown";
+                            const image = (item.cover_image && item.cover_image.large) || "";
+                            const href = `https://otakutsu.cc/anime/${item.id}`;
+                            results.push({ title, image, href });
+                        }
+                    }
                 }
-            }
+                if (results.length > 0) return JSON.stringify(results);
+            } catch (e) { }
+        }
+
+        const query = 'query ($search: String) { Page(perPage: 30) { media(search: $search, type: ANIME, isAdult: false, sort: POPULARITY_DESC) { id title { romaji english native } coverImage { large medium } isAdult genres } } }';
+        const apiResponse = await soraFetch("https://graphql.anilist.co", {
+            method: 'POST',
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({ query: query, variables: { search: keyword } })
+        });
+        if (!apiResponse) return JSON.stringify([]);
+        const apiText = typeof apiResponse.text === 'function' ? await apiResponse.text() : apiResponse;
+        const apiData = JSON.parse(apiText);
+        const media = apiData && apiData.data && apiData.data.Page && apiData.data.Page.media;
+        if (!Array.isArray(media)) return JSON.stringify([]);
+
+        const results = [];
+        for (const item of media) {
+            if (!item || !item.id) continue;
+            if (item.isAdult === true) continue;
+            if (item.genres && item.genres.indexOf("Hentai") !== -1) continue;
+            const title = (item.title && (item.title.english || item.title.romaji || item.title.native)) || "Unknown";
+            const image = (item.coverImage && (item.coverImage.large || item.coverImage.medium)) || "";
+            results.push({ title: title, image: image, href: `https://otakutsu.cc/anime/al-${item.id}` });
         }
         return JSON.stringify(results);
     } catch (err) {
@@ -34,17 +67,27 @@ async function extractDetails(url) {
         if (!response) return JSON.stringify([]);
         const html = await response.text();
 
-        // Extract description
-        const descriptionRegex = /\\"className\\":\\"text-\[var\(--text-muted\)\\][^\\"]*\\",\\"style\\":\{[^}]+\},\\"children\\":\\"([^\\"]+)\\"/i;
-        const descMatch = html.match(descriptionRegex);
-        let description = descMatch ? descMatch[1] : '';
+        // Extract description: the anime page embeds a full plain-JSON
+        // description island alongside the short <meta> teaser. Take the
+        // longest unescaped match.
+        let description = '';
+        const descRe = /"description":"([^"]{40,6000})"/g;
+        let descMatch;
+        while ((descMatch = descRe.exec(html)) !== null) {
+            const candidate = descMatch[1];
+            if (candidate.length > description.length) description = candidate;
+        }
         description = description.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-        
-        // Extract aliases
-        const aliasesRegex = /\\"className\\":\\"text-sm text-\[var\(--text-faint\)\\][^\\"]*\\",\\"children\\":\\"([^\\"]+)\\"/i;
-        const aliasesMatch = html.match(aliasesRegex);
-        let aliases = aliasesMatch ? aliasesMatch[1] : 'N/A';
-        aliases = aliases.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+
+        // Extract aliases: genres are the closest thing the page exposes.
+        let aliases = 'N/A';
+        const keywordsMatch = html.match(/<meta name="keywords" content="([^"]+)"/i);
+        if (keywordsMatch) {
+            const parts = keywordsMatch[1].split(',').map(function (s) { return s.trim(); }).filter(function (s) {
+                return s && s.toLowerCase().indexOf("watch anime online") === -1;
+            });
+            if (parts.length > 1) aliases = parts.slice(1).join(', ');
+        }
 
         let airdate = 'N/A';
         const epStart = html.indexOf('\\"episodes\\":[');
@@ -149,6 +192,65 @@ function otakutsuCookieHeader() {
     return keys.map(k => k + "=" + otakutsuCookies[k]).join("; ");
 }
 
+// Next.js server-action ids are build hashes and rotate on every deploy.
+// Known-good id first; if it 404s we rediscover it from the route chunk
+// (createServerReference("<40-hex>", ..., "loadStreamSourcesAction")).
+let otakutsuActionId = "780c3476fa9d95692f01515d3b67e16f5cf9d72153";
+
+async function otakutsuDiscoverActionId(html) {
+    try {
+        if (!html) return "";
+        const chunks = [];
+        const re = /\/_next\/static\/chunks\/[A-Za-z0-9_.-]+\.js/g;
+        let m;
+        while ((m = re.exec(html)) !== null) {
+            if (chunks.indexOf(m[0]) === -1) chunks.push(m[0]);
+        }
+        for (let i = 0; i < chunks.length; i++) {
+            const res = await soraFetch("https://otakutsu.cc" + chunks[i], { headers: { "Referer": "https://otakutsu.cc/" } });
+            if (!res) continue;
+            const js = typeof res.text === 'function' ? await res.text() : res;
+            const idx = js.indexOf("loadStreamSourcesAction");
+            if (idx === -1) continue;
+            const idm = js.slice(Math.max(0, idx - 500), idx).match(/([0-9a-f]{40})/);
+            if (idm) return idm[1];
+        }
+    } catch (e) { }
+    return "";
+}
+
+async function otakutsuPostAction(actionId, watchUrl, body, OT_UA) {
+    const headers = {
+        "Content-Type": "text/plain;charset=UTF-8",
+        "Accept": "text/x-component",
+        "Next-Action": actionId,
+        "Referer": watchUrl,
+        "Origin": "https://otakutsu.cc",
+        "Sec-Fetch-Site": "same-origin",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Dest": "empty",
+        "User-Agent": OT_UA
+    };
+    const jarCookie = otakutsuCookieHeader();
+    if (jarCookie) headers["Cookie"] = jarCookie;
+    return await soraFetch(watchUrl, { method: 'POST', headers, body });
+}
+
+function otakutsuParseAction(text) {
+    if (!text) return null;
+    const lines = String(text).split('\n');
+    for (let i = 0; i < lines.length; i++) {
+        const match = lines[i].match(/^\d+:(.*)/);
+        if (match) {
+            try {
+                const obj = JSON.parse(match[1]);
+                if (obj && (obj.sources || obj.streams)) return obj;
+            } catch (e) { }
+        }
+    }
+    return null;
+}
+
 async function extractStreamUrl(url) {
     try {
         const epMatch = url.match(/ep=(\d+)/);
@@ -161,10 +263,12 @@ async function extractStreamUrl(url) {
         const OT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36";
         const watchUrl = `https://otakutsu.cc/watch/${animeId}?ep=${epNum}`;
 
-        // 1) Warm up: fetch the watch page to collect the site cookie.
+        // 1) Warm up: fetch the watch page to collect the site cookie and the
+        //    script list we can scan for the current server-action id.
+        let watchHtml = '';
         const warm = await soraFetch(watchUrl, { headers: { "User-Agent": OT_UA, "Referer": "https://otakutsu.cc/" } });
         if (warm) otakutsuStoreCookies(warm);
-        if (warm && typeof warm.text === 'function') { try { await warm.text(); } catch (e) { } }
+        if (warm && typeof warm.text === 'function') { try { watchHtml = await warm.text(); } catch (e) { } }
 
         const jarCookie = otakutsuCookieHeader();
         // The media API 404s unless the request looks like an in-browser same-origin call.
@@ -211,41 +315,25 @@ async function extractStreamUrl(url) {
 
         // 4) Server action loadStreamSourcesAction -> flight payload with sources.
         const body = JSON.stringify([animeId, epNum, token, {}]);
-        const headers = {
-            "Content-Type": "text/plain;charset=UTF-8",
-            "Next-Action": "78c18f62af3a5c99d524289cc5d7cf28165c92559c",
-            "Referer": watchUrl,
-            "Origin": "https://otakutsu.cc",
-            "Sec-Fetch-Site": "same-origin",
-            "Sec-Fetch-Mode": "cors",
-            "Sec-Fetch-Dest": "empty",
-            "User-Agent": OT_UA
-        };
-        const jarCookie3 = otakutsuCookieHeader();
-        if (jarCookie3) headers["Cookie"] = jarCookie3;
 
-        const postResponse = await soraFetch(watchUrl, {
-            method: 'POST',
-            headers,
-            body
-        });
+        let postResponse = await otakutsuPostAction(otakutsuActionId, watchUrl, body, OT_UA);
         if (!postResponse) return JSON.stringify({ streams: [], subtitles: "" });
+        let text = typeof postResponse.text === 'function' ? await postResponse.text() : postResponse;
+        let data = otakutsuParseAction(text);
 
-        const text = typeof postResponse.text === 'function' ? await postResponse.text() : postResponse;
-        let data = null;
-        const lines = text.split('\n');
-        for (const line of lines) {
-            const match = line.match(/^\d+:(.*)/);
-            if (match) {
-                try {
-                    const obj = JSON.parse(match[1]);
-                    if (obj && (obj.sources || obj.streams)) {
-                        data = obj;
-                        break;
-                    }
-                } catch (e) { }
+        // Stale build hash -> rediscover the action id from the route chunk.
+        if (!data && (String(text).indexOf("Server action not found") !== -1 || (postResponse && postResponse.status === 404))) {
+            const freshId = await otakutsuDiscoverActionId(watchHtml);
+            if (freshId && freshId !== otakutsuActionId) {
+                otakutsuActionId = freshId;
+                postResponse = await otakutsuPostAction(otakutsuActionId, watchUrl, body, OT_UA);
+                if (postResponse) {
+                    text = typeof postResponse.text === 'function' ? await postResponse.text() : postResponse;
+                    data = otakutsuParseAction(text);
+                }
             }
         }
+        if (!postResponse) return JSON.stringify({ streams: [], subtitles: "" });
 
         const streamObjects = [];
         let subtitleUrl = "";
