@@ -451,7 +451,10 @@ async function runMediaTest(entry, keyword) {
   }
   try {
     const streams = await withTimeout(mod.extractStreamUrl(streamSource), 40000, 'stream');
-    const arr = normalizeStreams(streams);
+    // Some modules answer a placeholder object ({type:"none"}) instead of an
+    // empty list. Count only entries that actually carry a URL so "ok" means
+    // the app can hand the player something playable.
+    const arr = normalizeStreams(streams).filter(s => s && (s.url || s.streamUrl));
     out.stream = {
       ok: true,
       count: arr.length,
