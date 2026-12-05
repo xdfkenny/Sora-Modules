@@ -77,7 +77,7 @@ const CDN_BASES = [
 
 let aaKeyCache = { keys: null, ts: 0 };
 
-if (typeof console !== 'undefined') console.log('allmanga module v1.16.0 (build 194 keygen, yearly epoch, lane/group/epoch/buildId/host boot, k7 lane)');
+if (typeof console !== 'undefined') console.log('allmanga module v1.17.0 (build 194 keygen, yearly epoch, lane/group/epoch/buildId/host boot, k7 lane)');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
@@ -663,7 +663,7 @@ async function aaResolveSources(parsed, tt) {
     });
 
     const orderedCdn = aaOrderByPreference(cdn, SOURCE_PRIORITY);
-    const orderedIframes = aaOrderByPreference(iframes, ['Mp4', 'Ok', 'S-Mp4', 'Luf-Mp4', 'Uv-mp4', 'Default', 'Ak', 'Yt-mp4']).slice(0, 4);
+    const orderedIframes = aaOrderByPreference(iframes, ['Ok', 'Mp4', 'Yt-mp4', 'Uni', 'Fm-Hls', 'Vn-Hls', 'Ss-Hls', 'Sl-mp4', 'S-Mp4', 'Luf-Mp4', 'Uv-mp4', 'Default', 'Ak']).slice(0, 6);
 
     // Clock endpoints can hang; collect all with timeout and prefer a result that has subtitles.
     const clockResults = await Promise.all(orderedCdn.map(src =>
@@ -673,7 +673,7 @@ async function aaResolveSources(parsed, tt) {
     let bestClock = clockResults.find(r => r.streams.length && r.subtitle) || clockResults.find(r => r.streams.length);
     if (bestClock) {
         // If we have a clock result with subs, return it immediately (don't wait for iframes)
-        if (bestClock.subtitle) return bestClock;
+        if (bestClock.subtitle) return mediaOnly(bestClock);
         // Otherwise keep it as candidate but also race iframes
     }
     const iframeResults = await Promise.all(orderedIframes.map(src =>
@@ -689,10 +689,17 @@ async function aaResolveSources(parsed, tt) {
     ));
     let bestIframe = iframeResults.find(r => r.streams.length && r.subtitle) || iframeResults.find(r => r.streams.length);
     // Return the best with subs, else the first with streams, else empty
-    if (bestClock && bestClock.streams.length && bestClock.subtitle) return bestClock;
-    if (bestIframe && bestIframe.streams.length && bestIframe.subtitle) return bestIframe;
-    if (bestClock && bestClock.streams.length) return bestClock;
-    if (bestIframe && bestIframe.streams.length) return bestIframe;
+    // Drop non-media placeholders (dead API JSON, embed-host roots) so the
+    // app never receives an unplayable "stream".
+    function mediaOnly(result) {
+        if (!result) return result;
+        result.streams = (result.streams || []).filter(s => s && isValidMediaUrl(s.streamUrl));
+        return result.streams.length ? result : { streams: [], subtitle: '' };
+    }
+    if (bestClock && bestClock.streams.length && bestClock.subtitle) return mediaOnly(bestClock);
+    if (bestIframe && bestIframe.streams.length && bestIframe.subtitle) return mediaOnly(bestIframe);
+    if (bestClock && bestClock.streams.length) return mediaOnly(bestClock);
+    if (bestIframe && bestIframe.streams.length) return mediaOnly(bestIframe);
     return { streams: [], subtitle: '' };
 }
 
@@ -759,6 +766,10 @@ async function aaFetchClockSource(src, tt) {
 
         links.forEach(l => {
             if (!l || !l.link) return;
+            if (!isValidMediaUrl(l.link)) {
+                console.log('Clock link is not media: ' + String(l.link).slice(0, 90));
+                return;
+            }
             const res = l.resolution || (l.hls ? 'HLS' : 'MP4');
             out.streams.push({
                 title: tt.toUpperCase() + ' ' + (src.sourceName || 'Source') + (res ? ' ' + res : ''),
@@ -843,10 +854,14 @@ async function resolveMp4Upload(embedUrl, sourceName, tt) {
     });
     if (!resp) return null;
     const html = await resp.text();
+    if (/video removed|has left the building|This video has/i.test(html)) {
+        console.log('Mp4Upload source removed: ' + embedUrl);
+        return null;
+    }
     let m = html.match(/src\s*:\s*["'](https?:\/\/[^"']+\.mp4[^"']*)["']/i)
         || html.match(/["']?file["']?\s*[:=]\s*["'](https?:\/\/[^"']+\.mp4[^"']*)["']/i)
-        || html.match(/(https?:\/\/[^\s"'<>]+\.mp4[^\s"'<>]*)/i);
-    if (!m) return null;
+        || html.match(/(https?:\/\/[^\s"'<>]+\/[^\s"'<>]*\.mp4[^\s"'<>]*)/i);
+    if (!m || !isValidMediaUrl(m[1])) return null;
     return {
         title: tt.toUpperCase() + ' ' + (sourceName || 'Mp4Upload'),
         streamUrl: m[1],
@@ -894,7 +909,8 @@ function isValidMediaUrl(url) {
     if (!/^https?:\/\//i.test(url)) return false;
     if (/[\s"'<>]/.test(url)) return false;
     if (/&quot;|&amp;lt;|%22/i.test(url)) return false;
-    return /\.(m3u8|mp4)(\?|#|$)/i.test(url);
+    // Extension must be on the path (hostnames like www.mp4upload.com match ".mp4").
+    return /^https?:\/\/[^/]+\/[^\s"'<>]*\.(m3u8|mp4)([?#]|$)/i.test(url);
 }
 
 function extractDirectMediaUrl(url) {
