@@ -8,10 +8,10 @@
       "category": "anime",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/allmanga/allmanga.json",
-      "sampleQuery": "one piece",
-      "updated": "2026-12-02",
-      "needs_review": true,
-      "note": "2026-12-02 (v1.14.0): keygen build rotated 181 -> 194 (yearly epoch 31,536,000,000 ms, new boot prefix/masks, envXor applied as 0 in production), verified byte-for-byte against a live CDP capture. Stream extraction is still blocked upstream: the episode API returns NEED_CAPTCHA for every request from this egress and the site retries with a browser-solved Turnstile token (extensions.captcha). Search 26 / episodes 1187 work."
+      "sampleQuery": "frieren",
+      "updated": "2026-12-05",
+      "needs_review": false,
+      "note": "2026-12-05 (v1.15.0): playing an episode in a real Chrome session exposed the live GraphQL persisted-query hash as 670bbf38…, while the module still posted 7641f193… — that mismatch is what the API returned as NEED_CAPTCHA. EPISODE_QUERY now carries the site's full current document (the same text allmanga-shirox already had; hash verified byte-for-byte) and the resolver prefers Ok.ru, rejects mp4upload \"video removed\" shells and drops non-media clock links. Frieren ep1 returns a playable MP4 (HTTP 200, video bytes). One Piece ep1 has every provider dead upstream (mp4upload removed, wixmp 404, ok.ru error), so it stays 0 by content, not by module failure."
     },
     {
       "id": "hydrahd",
@@ -197,10 +197,10 @@
       "category": "anime",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/allmanga-shirox/allmanga-shirox.json",
-      "sampleQuery": "one piece",
-      "updated": "2026-12-02",
-      "note": "2026-12-02 (v1.16.0): same keygen 181 -> 194 fix as AllAnime; stream is still gated by the upstream NEED_CAPTCHA/Turnstile requirement on the episode API.",
-      "needs_review": true
+      "sampleQuery": "frieren",
+      "updated": "2026-12-05",
+      "note": "2026-12-05 (v1.17.0): same resolver fixes as AllAnime — prefer Ok.ru, reject mp4upload \"video removed\" shells, and drop non-media clock links. The persisted-query text here was already the live one (hash 670bbf38…), so once the dead-source filtering landed Frieren ep1 returns a playable MP4 (HTTP 200).",
+      "needs_review": false
     },
     {
       "id": "allmanga-novels",

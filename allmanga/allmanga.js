@@ -11,7 +11,11 @@ const KEYGEN_URLS = [
     'https://raw.githubusercontent.com/sdaqo/anipy-cli/key-gen/scripts/keygen/keygen.json'
 ];
 
-const EPISODE_QUERY = 'query($showId: String!$translationType: VaildTranslationTypeEnumType!$episodeString: String!) {episode(showId: $showId translationType: $translationType episodeString: $episodeString) {episodeString uploadDate sourceUrls thumbnail notes show{_id name englishName nativeName slugTime thumbnail tbObj {u sm md ts} lastEpisodeInfo lastEpisodeDate type season score airedStart availableEpisodes episodeDuration episodeCount lastUpdateEnd characterCount description broadcastInterval banner characters availableEpisodesDetail nameOnlyString characters isAdult relatedShows relatedMangas altNames disqusIds}pageStatus{_id notes pageId showId views likesCount commentCount dislikesCount boostsCount reviewCount userScoreCount userScoreTotalValue userScoreAverValue viewers{firstViewers{viewCount lastWatchedDate user{_id username displayName createdAt picture reputation roleLevel followerCount followingCount hideMe brief}}recViewers{viewCount lastWatchedDate user{_id username displayName createdAt picture reputation roleLevel followerCount followingCount hideMe brief}}}}episodeInfo{notes thumbnails tbObj {u sm md ts} vidInforssub uploadDates vidInforsdub vidInforsraw description}versionFix}}';
+// Live AllAnime episode query is a persisted GraphQL document; its SHA-256 is
+// the persistedQuery hash the API expects. Keep this text byte-for-byte in
+// sync with the site (verified 2026-12-05: hash 670bbf38...). A stale string
+// here is what makes the episode API answer NEED_CAPTCHA.
+const EPISODE_QUERY = "\nquery(\n$showId: String!\n$translationType: VaildTranslationTypeEnumType!\n$episodeString: String!\n) {\nepisode(\nshowId: $showId\ntranslationType: $translationType\nepisodeString: $episodeString\n) {\nepisodeString\nuploadDate\nsourceUrls\nthumbnail\nnotes\nshow{\n\n\n_id\nname\nenglishName\nnativeName\nslugTime\n\nthumbnail\n\ntbObj {\n  u\n  sm\n  md\n  ts\n}\n\nlastEpisodeInfo\nlastEpisodeDate\ntype\nseason\nscore\nairedStart\navailableEpisodes\nepisodeDuration\nepisodeCount\n# lastUpdateStart\nlastUpdateEnd\ncharacterCount\nplaylistCount\ntierListCount\nworldMapCount\ncaseFileCount\nisAdult\nadultAssetsHidden\n\nsiteRanks {\n  entries {\n    key\n    label\n    position\n    delta\n    sortOrder\n    score\n    windowDays\n  }\n  weekly { score windowDays }\n  monthly { score windowDays }\n  overall { score windowDays }\n  bookmarked { score windowDays }\n  bookmarkedOverall { score windowDays }\n  boostedMonthly { score windowDays }\n  boosted { score windowDays }\n}\n\n\ndescription\nbroadcastInterval\nbanner\ncharacters\navailableEpisodesDetail\nnameOnlyString\ncharacters\nisAdult\nrelatedShows\nrelatedMangas\naltNames\ndisqusIds\n}\npageStatus{\n_id\nnotes\npageId\nshowId\n\n# ranks:[Object]\nviews\nlikesCount\ncommentCount\ndislikesCount\nboostsCount\nreviewCount\nuserScoreCount\nuserScoreTotalValue\nuserScoreAverValue\nviewers{\nfirstViewers{\nviewCount\nlastWatchedDate\nuser{\n\n  \n  \n  _id\n  username\n  displayName\n  createdAt\n  picture\n  reputation\n  roleLevel\n\n  \n  brief\n  followerCount\n  followingCount\n  pDec\n  equippedBadgeKey\n  equippedBadge {\n    \n  key\n  name\n  rank\n  iconPath\n  date\n  \n  badgeUi {\n    markKind\n    tone\n    shine\n    shineRate\n  }\n\n\n  }\n  personaTags\n  \n  ugcContributorStats {\n    mediaEditReviewSubmitCount\n    mediaEditApprovedCount\n    mediaEditRejectedCount\n    mediaEditAppliedCount\n    mediaEditContributionPoints\n    mediaEditModContributionPoints\n  }\n\n\n  hideMe\n\n}\n}\nrecViewers{\nviewCount\nlastWatchedDate\nuser{\n\n  \n  \n  _id\n  username\n  displayName\n  createdAt\n  picture\n  reputation\n  roleLevel\n\n  \n  brief\n  followerCount\n  followingCount\n  pDec\n  equippedBadgeKey\n  equippedBadge {\n    \n  key\n  name\n  rank\n  iconPath\n  date\n  \n  badgeUi {\n    markKind\n    tone\n    shine\n    shineRate\n  }\n\n\n  }\n  personaTags\n  \n  ugcContributorStats {\n    mediaEditReviewSubmitCount\n    mediaEditApprovedCount\n    mediaEditRejectedCount\n    mediaEditAppliedCount\n    mediaEditContributionPoints\n    mediaEditModContributionPoints\n  }\n\n\n  hideMe\n\n}\n}\n}\n\n}\nepisodeInfo{\nnotes\nthumbnails\n\ntbObj {\n  u\n  sm\n  md\n  ts\n}\n\nvidInforssub\nuploadDates\nvidInforsdub\nvidInforsraw\ndescription\n}\nversionFix\n}\n}\n";
 
 const SOURCE_PRIORITY = ['Default', 'Yt-mp4', 'S-Mp4', 'Ak', 'Uv-mp4', 'Luf-Mp4', 'Mp4'];
 
@@ -75,7 +79,7 @@ const CDN_BASES = [
 
 let aaKeyCache = { keys: null, ts: 0 };
 
-if (typeof console !== 'undefined') console.log('allmanga module v1.14.0 (build 194 keygen, yearly epoch, k7 episode lane)');
+if (typeof console !== 'undefined') console.log('allmanga module v1.15.0 (build 194 keygen, yearly epoch, k7 episode lane)');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
@@ -665,7 +669,7 @@ async function aaResolveSources(parsed, tt) {
     });
 
     const orderedCdn = aaOrderByPreference(cdn, SOURCE_PRIORITY);
-    const orderedIframes = aaOrderByPreference(iframes, ['Mp4', 'Ok', 'S-Mp4', 'Luf-Mp4', 'Uv-mp4', 'Default', 'Ak', 'Yt-mp4']).slice(0, 4);
+    const orderedIframes = aaOrderByPreference(iframes, ['Ok', 'Mp4', 'Yt-mp4', 'Uni', 'Fm-Hls', 'Vn-Hls', 'Ss-Hls', 'Sl-mp4', 'S-Mp4', 'Luf-Mp4', 'Uv-mp4', 'Default', 'Ak']).slice(0, 6);
 
     // Clock endpoints can hang; collect all with timeout and prefer a result that has subtitles.
     const clockResults = await Promise.all(orderedCdn.map(src =>
@@ -675,7 +679,7 @@ async function aaResolveSources(parsed, tt) {
     let bestClock = clockResults.find(r => r.streams.length && r.subtitle) || clockResults.find(r => r.streams.length);
     if (bestClock) {
         // If we have a clock result with subs, return it immediately (don't wait for iframes)
-        if (bestClock.subtitle) return bestClock;
+        if (bestClock.subtitle) return mediaOnly(bestClock);
         // Otherwise keep it as candidate but also race iframes
     }
     const iframeResults = await Promise.all(orderedIframes.map(src =>
@@ -691,10 +695,17 @@ async function aaResolveSources(parsed, tt) {
     ));
     let bestIframe = iframeResults.find(r => r.streams.length && r.subtitle) || iframeResults.find(r => r.streams.length);
     // Return the best with subs, else the first with streams, else empty
-    if (bestClock && bestClock.streams.length && bestClock.subtitle) return bestClock;
-    if (bestIframe && bestIframe.streams.length && bestIframe.subtitle) return bestIframe;
-    if (bestClock && bestClock.streams.length) return bestClock;
-    if (bestIframe && bestIframe.streams.length) return bestIframe;
+    // Drop non-media placeholders (e.g. dead /apiak/sk.json JSON endpoints or
+    // embed-host root URLs) so the app never receives an unplayable "stream".
+    function mediaOnly(result) {
+        if (!result) return result;
+        result.streams = (result.streams || []).filter(s => s && isValidMediaUrl(s.streamUrl));
+        return result.streams.length ? result : { streams: [], subtitle: '' };
+    }
+    if (bestClock && bestClock.streams.length && bestClock.subtitle) return mediaOnly(bestClock);
+    if (bestIframe && bestIframe.streams.length && bestIframe.subtitle) return mediaOnly(bestIframe);
+    if (bestClock && bestClock.streams.length) return mediaOnly(bestClock);
+    if (bestIframe && bestIframe.streams.length) return mediaOnly(bestIframe);
     return { streams: [], subtitle: '' };
 }
 
@@ -760,6 +771,12 @@ async function aaFetchClockSource(src, tt) {
 
         links.forEach(l => {
             if (!l || !l.link) return;
+            // The clock API sometimes returns a dead API endpoint (e.g.
+            // /apiak/sk.json?sr=...) instead of media; keep only real files.
+            if (!isValidMediaUrl(l.link)) {
+                console.log('Clock link is not media: ' + String(l.link).slice(0, 90));
+                return;
+            }
             const res = l.resolution || (l.hls ? 'HLS' : 'MP4');
             out.streams.push({
                 title: tt.toUpperCase() + ' ' + (src.sourceName || 'Source') + (res ? ' ' + res : ''),
@@ -842,10 +859,14 @@ async function resolveMp4Upload(embedUrl, sourceName, tt) {
     });
     if (!resp) return null;
     const html = await resp.text();
+    if (/video removed|has left the building|This video has/i.test(html)) {
+        console.log('Mp4Upload source removed: ' + embedUrl);
+        return null;
+    }
     let m = html.match(/src\s*:\s*["'](https?:\/\/[^"']+\.mp4[^"']*)["']/i)
         || html.match(/["']?file["']?\s*[:=]\s*["'](https?:\/\/[^"']+\.mp4[^"']*)["']/i)
-        || html.match(/(https?:\/\/[^\s"'<>]+\.mp4[^\s"'<>]*)/i);
-    if (!m) return null;
+        || html.match(/(https?:\/\/[^\s"'<>]+\/[^\s"'<>]*\.mp4[^\s"'<>]*)/i);
+    if (!m || !isValidMediaUrl(m[1])) return null;
     return {
         title: tt.toUpperCase() + ' ' + (sourceName || 'Mp4Upload'),
         streamUrl: m[1],
@@ -892,7 +913,9 @@ function isValidMediaUrl(url) {
     if (!/^https?:\/\//i.test(url)) return false;
     if (/[\s"'<>]/.test(url)) return false;
     if (/&quot;|&amp;lt;|%22/i.test(url)) return false;
-    return /\.(m3u8|mp4)(\?|#|$)/i.test(url);
+    // Require a path segment ending in the extension. Without the slash
+    // requirement a hostname such as www.mp4upload.com matched ".mp4".
+    return /^https?:\/\/[^/]+\/[^\s"'<>]*\.(m3u8|mp4)([?#]|$)/i.test(url);
 }
 
 function extractDirectMediaUrl(url) {
