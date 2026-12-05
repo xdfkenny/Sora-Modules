@@ -41,16 +41,37 @@ async function searchResults(keyword) {
             const typeMatch = li.match(/class="text-lg\/6 font-semibold">([^<]+)</);
             const type = typeMatch ? typeMatch[1].trim() : '';
 
+            const want = !keyword ||
+                keyword.toLowerCase() === 'all' ||
+                keyword.toLowerCase() === 'everything';
+            const typeLabel = /cc/i.test(type) ? 'DUB w/ CC' : (/dub/i.test(type) ? 'DUB' : 'SUB');
+
+            // Legacy markup linked pixeldrain directly. 2026-12: the site now
+            // routes quality buttons through /go/<arc>?lang=&type=&res=, which
+            // 302s to the pixeldrain list, so accept both shapes.
             const linkRe = /href="(https:\/\/pixeldrain\.net\/l\/[^"]+)"[\s\S]*?<span class="font-semibold underline[^>]*>(\d+p)<\/span>/g;
             let lm;
             while ((lm = linkRe.exec(li)) !== null) {
-                const title = `${arcTitle}, ${type}, ${lm[2]}`;
-                if (!keyword || title.toLowerCase().includes(keyword.toLowerCase()) ||
-                    keyword.toLowerCase() === 'all' ||
-                    keyword.toLowerCase() === 'everything') {
+                const title = `${arcTitle}, ${typeLabel}, ${lm[2]}`;
+                if (want || title.toLowerCase().includes(keyword.toLowerCase())) {
                     results.push({
                         title: title,
                         href: lm[1],
+                        image: arcImage
+                    });
+                }
+            }
+
+            const goRe = /href="(\/go\/[^"]+)"/g;
+            let gm;
+            while ((gm = goRe.exec(li)) !== null) {
+                const hrefRaw = gm[1].replace(/&amp;/g, '&');
+                const resMatch = hrefRaw.match(/[?&]res=(\d+)/);
+                const title = `${arcTitle}, ${typeLabel}, ${resMatch ? resMatch[1] + 'p' : 'auto'}`;
+                if (want || title.toLowerCase().includes(keyword.toLowerCase())) {
+                    results.push({
+                        title: title,
+                        href: 'https://onepace.net' + hrefRaw,
                         image: arcImage
                     });
                 }
@@ -953,11 +974,31 @@ async function extractDetails(url) {
     return JSON.stringify(transformedResults);
 }
 
+// Resolve any of our search href shapes to a pixeldrain list id:
+//   https://pixeldrain.net/l/<id>        (legacy direct link)
+//   https://onepace.net/go/<arc>?...    (current quality button; 302 -> /l/<id>)
+async function onepaceListId(url) {
+    const direct = String(url || '').match(/pixeldrain\.(?:net|com)\/l\/([A-Za-z0-9]+)/);
+    if (direct) return direct[1];
+
+    if (/onepace\.net\/go\//.test(url)) {
+        const res = await soraFetch(url);
+        if (res) {
+            const html = await res.text();
+            // pixeldrain list pages embed the API payload:
+            //   window.viewer_data = {"type":"list","api_response":{"id":"...",...}}
+            const idm = html.match(/"api_response":\{"id":"([A-Za-z0-9]+)"/) ||
+                html.match(/pixeldrain\.(?:net|com)\/l\/([A-Za-z0-9]+)/) ||
+                (res.url ? String(res.url).match(/\/l\/([A-Za-z0-9]+)/) : null);
+            if (idm) return idm[1];
+        }
+    }
+    return null;
+}
+
 async function extractEpisodes(url) {
-    const match = url.match(/https:\/\/pixeldrain\.net\/l\/([^\/]+)/);
-    if (!match) throw new Error("Invalid URL format");
-            
-    const arcId = match[1];
+    const arcId = await onepaceListId(url);
+    if (!arcId) throw new Error("Invalid URL format");
 
     const response = await soraFetch(`https://pixeldrain.net/api/list/${arcId}`);
     const data = await response.json();
@@ -978,9 +1019,28 @@ async function extractEpisodes(url) {
 // extractEpisodes("https://pixeldrain.net/l/sT25hhHR");
 
 async function extractStreamUrl(url) {
-    return JSON.stringify({
-        streams: [{ title: "Pixeldrain", streamUrl: `https://pixeldrain.net/api/file/${url}?download`, headers: {} }]
-    });
+    // extractEpisodes hands us a bare pixeldrain file id.
+    if (/^[A-Za-z0-9]+$/.test(String(url || ''))) {
+        return JSON.stringify({
+            streams: [{ title: "Pixeldrain", streamUrl: `https://pixeldrain.net/api/file/${url}?download`, headers: {} }]
+        });
+    }
+
+    // Direct use of a list / /go URL: expand the list into per-file streams.
+    const arcId = await onepaceListId(url);
+    if (!arcId) return JSON.stringify({ streams: [] });
+
+    const res = await soraFetch(`https://pixeldrain.net/api/list/${arcId}`);
+    if (!res) return JSON.stringify({ streams: [] });
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    const files = (data && Array.isArray(data.files)) ? data.files : [];
+    const streams = files.filter(f => f && f.id).map(f => ({
+        title: f.name || "Pixeldrain",
+        streamUrl: `https://pixeldrain.net/api/file/${f.id}?download`,
+        headers: {}
+    }));
+    return JSON.stringify({ streams: streams });
 }
 
 async function soraFetch(url, options = { headers: {}, method: 'GET', body: null }) {

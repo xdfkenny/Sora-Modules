@@ -151,7 +151,7 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/dessin-anime/dessin-anime.json",
       "sampleQuery": "naruto",
       "updated": "2026-12-02",
-      "note": "2026-12-02: search works and now falls back to the home grid for zero-hit queries, but every /tv/* page returns CF 403 \"Just a moment\" to curl/Node/headless Chromium. Works on Shirox after tapping Verify Cloudflare. Not resolvable server-side.",
+      "note": "2026-12-05: re-confirmed — /tv/* still returns a CF managed challenge to curl/Node/headless Chromium. A real Chrome tab clears it and exposes an abysscdn iframe, which fetchv2 cannot reproduce; server-side stream extraction stays blocked.",
       "needs_review": true
     },
     {
@@ -354,8 +354,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/nimegami/nimegami.json",
       "sampleQuery": "one piece",
       "needs_review": false,
-      "note": "upstream nimegami.id unreachable - Cloudflare origin down (checked 2026-10) 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live.",
-      "updated": "2026-11-10"
+      "note": "2026-12-05 (v2.0.1): the stream used to be the nimegami download interstitial, which lands on a berkasdrive HTML page (not playable). extractStreamUrl now parses the /public/download/<id> link from that page; it 302s directly to video/mp4 (One Piece ep1 verified, content-type video/mp4).",
+      "updated": "2026-12-05"
     },
     {
       "id": "nivod",
@@ -472,9 +472,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/an1me/an1me.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-13",
+      "updated": "2026-12-05",
       "needs_review": true,
-      "note": "2026-12-02: an1me.to returns Cloudflare 403 \"Just a moment\" (managed challenge passes in a real browser in ~8s but needs cf_clearance/DOM, impossible with fetchv2). No alternate hosts resolve."
+      "note": "2026-12-05 (v1.0.7): the WP REST search is reachable again but very slow (~15-20 s TTFB); switched to _embed=wp:featuredmedia with per_page=20 and episodes now read the page's own /watch/ links instead of the extra admin-ajax round-trip. Playback is still behind the /kr-video Cloudflare Turnstile POST gate (sitekey 0x4AAAAAAEDBBvMJK6CGDCQs), so extractStreamUrl honestly returns [] (it previously returned a literal \"...\" URL)."
     },
     {
       "id": "anime-sama",
@@ -539,8 +539,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animenosub/animenosub.json",
       "sampleQuery": "one piece",
       "updated": "2026-10-20",
-      "needs_review": true,
-      "note": "2026-12-02: animenosub.to answers Cloudflare 526 (origin SSL invalid) for every request; the \".com\" variant is only an Official Domains landing that lists animenosub.to alone. Module logic unchanged — search returned 10 items earlier the same day, so this is a transient upstream TLS outage; re-probe later."
+      "needs_review": false,
+      "note": "2026-12-05: re-probed live — search 10, episodes 2, vmpx HLS master HTTP 200 (application/vnd.apple.mpegurl). The 526 origin-TLS outage is over; needs_review cleared."
     },
     {
       "id": "anineko",
@@ -806,8 +806,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/videasy/videasy.json",
       "sampleQuery": "deadpool",
       "updated": "2026-12-02",
-      "needs_review": false,
-      "note": "2026-12-02 live fix (v1.4.0): old api.wecollege.net backend is Cloudflare-walled and player.videasy.to is dead. The site is videasy.xyz, which iframes vidspark.to; the module now calls the keyless VidSpark /api/vidora API. Movies and most shows work (Deadpool, GoT verified) but the Vidora catalogue has no One Piece episodes."
+      "needs_review": true,
+      "note": "2026-12-05: videasy.xyz still iframes vidspark.to, but vidspark.to now has no A/AAAA records (NXDOMAIN from Google and Cloudflare DoH), so the Vidora API is unreachable and the stream step returns 0. Upstream death; no replacement vidspark domain found."
     },
     {
       "id": "vidfast",
@@ -828,8 +828,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/voir-anime/voir-anime.json",
       "sampleQuery": "one piece",
       "updated": "2026-11-13",
-      "note": "2026-11-26: voiranime.buzz is up, but every route (including admin-ajax.php) now answers a ~5 KB bot shell to scripts (admin-ajax is 404), so search returns 0. Upstream script wall, not a module crash; needs a browser-context re-verify.",
-      "needs_review": true
+      "note": "2026-12-05: re-probed live — search 16, episodes 1, VOE HLS master HTTP 200 (application/vnd.apple.mpegurl) without a Referer. The earlier bot-shell wall is gone; needs_review cleared.",
+      "needs_review": false
     },
     {
       "id": "weebcentral",
@@ -1187,7 +1187,8 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/onepace/onepace.json",
       "sampleQuery": "romance dawn",
-      "updated": "2026-10-20"
+      "updated": "2026-12-05",
+      "note": "2026-12-05 (v2.0.12): the quality buttons moved from direct pixeldrain links to /go/<arc>?lang&type&res redirects. Search now parses both shapes, and extractEpisodes/extractStreamUrl resolve /go through the pixeldrain list page (window.viewer_data) to /api/file/<id>?download. Romance Dawn: 49 results, 4-file list, mp4 HTTP 200."
     },
     {
       "id": "otakutsu",
@@ -1197,9 +1198,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/otakutsu/otakutsu.json",
       "sampleQuery": "one piece",
-      "updated": "2026-12-02",
+      "updated": "2026-12-05",
       "needs_review": false,
-      "note": "2026-12-02 live fix (v1.2.0): the public search feed returns [] for every query, so search now goes through AniList (/anime/al-<id> slugs); the Next.js server-action hash rotated and the module rediscovers it automatically. One Piece eps=1180 + signed playlist verified."
+      "note": "2026-12-05 (v1.2.1): the Next.js server-action id grew from 40 to 42 hex, so discovery truncated it and every POST answered \"Server action not found\" (0 streams). Discovery now reads the full createServerReference id and the fallback constant is refreshed. One Piece ep1 returns 5 streams (Otakutsu Prime + HD-1 sub/dub); all three unique URLs answered HTTP 200 with the module headers."
     },
     {
       "id": "purstream",
@@ -1238,8 +1239,10 @@
       "category": "anime",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/ristoanime/ristoanime.json",
-      "sampleQuery": "one piece",
-      "updated": "2026-10-20"
+      "sampleQuery": "naruto",
+      "updated": "2026-10-20",
+      "note": "2026-12-05 (v2.0.7): module healthy. sampleQuery moved to naruto because every One Piece ep1 hoster (vidmoly, sibnet, sendvid, uqload, listeamed, mp4upload) is dead upstream. Naruto ep1 resolves a vidmoly m3u8 (HTTP 200).",
+      "needs_review": false
     },
     {
       "id": "rumanhua1",
@@ -1317,7 +1320,7 @@
       "sampleQuery": "one piece",
       "updated": "2026-12-02",
       "needs_review": true,
-      "note": "2026-12-02 (v2.0.6): extractEpisodes rewritten for the new div[data-episode-id] table (Naruto/Boruto eps=111-52 verified) and stream accepts page/?e=N/embed URLs, but the embed backend is still serving the \"we lost our database\" apology page, so streams stay empty until it recovers."
+      "note": "2026-12-05: the play page is geo-blocked from this egress — the player is replaced by \"На жаль, цей контент недоступний у вашій країні\" and ?e=N is 301-stripped, so extractStreamUrl correctly returns 0. Not a module bug."
     },
     {
       "id": "xiaoxintv",
@@ -1892,8 +1895,8 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/onepacedub/onepacedub.json",
       "sampleQuery": "wano",
-      "updated": "2026-11-26",
-      "note": "2026-11-26: onepace.net added a dub_type field between sub and dub in the RSC payload, so the release regex no longer matched (0 results). Regex now allows the optional dub_type and the href:'' placeholder was removed; search/details/episodes/stream verified (Wano, 112 releases).",
+      "updated": "2026-12-05",
+      "note": "2026-12-05 (v2.0.2): same onepace.net change as the main module — RSC playlist items now carry {href:\"/go/...\"} instead of {id}. parseItems accepts both, and /go URLs are resolved through the pixeldrain list. Romance Dawn dub: 30 results / 4 files, mp4 HTTP 200.",
       "needs_review": false
     },
     {
