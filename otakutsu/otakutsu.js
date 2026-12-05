@@ -194,8 +194,11 @@ function otakutsuCookieHeader() {
 
 // Next.js server-action ids are build hashes and rotate on every deploy.
 // Known-good id first; if it 404s we rediscover it from the route chunk
-// (createServerReference("<40-hex>", ..., "loadStreamSourcesAction")).
-let otakutsuActionId = "780c3476fa9d95692f01515d3b67e16f5cf9d72153";
+// (createServerReference("<hex>", ..., "loadStreamSourcesAction")).
+// 2026-12-05: ids are no longer always 40 hex — the live build uses 42
+// ("78bf5d75d358e153704ad1489c178bcf95a745a3a0"), so the old {40} capture
+// truncated it and every POST answered "Server action not found".
+let otakutsuActionId = "78bf5d75d358e153704ad1489c178bcf95a745a3a0";
 
 async function otakutsuDiscoverActionId(html) {
     try {
@@ -210,10 +213,15 @@ async function otakutsuDiscoverActionId(html) {
             const res = await soraFetch("https://otakutsu.cc" + chunks[i], { headers: { "Referer": "https://otakutsu.cc/" } });
             if (!res) continue;
             const js = typeof res.text === 'function' ? await res.text() : res;
-            const idx = js.indexOf("loadStreamSourcesAction");
-            if (idx === -1) continue;
-            const idm = js.slice(Math.max(0, idx - 500), idx).match(/([0-9a-f]{40})/);
-            if (idm) return idm[1];
+            if (js.indexOf("loadStreamSourcesAction") === -1) continue;
+            // Read the first argument of the createServerReference call that
+            // carries the loadStreamSourcesAction name (any hex length).
+            const refRe = /createServerReference\(["']([0-9a-f]{32,})["']/g;
+            let rm;
+            while ((rm = refRe.exec(js)) !== null) {
+                const tail = js.slice(rm.index, rm.index + 300);
+                if (tail.indexOf("loadStreamSourcesAction") !== -1) return rm[1];
+            }
         }
     } catch (e) { }
     return "";

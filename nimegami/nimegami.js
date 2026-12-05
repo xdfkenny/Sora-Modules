@@ -143,17 +143,37 @@ async function extractEpisodes(url) {
 
 async function extractStreamUrl(url) {
     try {
-        // url is a nimegami download interstitial that 302s to the file host
-        // (files.im / berkasdrive). Verify it resolves, then hand the app the
-        // interstitial URL — players follow the redirect to the mp4.
+        // url is a nimegami download interstitial that 302s to a file-host
+        // HTML page (berkasdrive). Returning that interstitial gave the
+        // player an HTML document. The page it lands on exposes a
+        // /public/download/<id>?name=... link that 302s straight to a
+        // video/mp4, so resolve one hop further and hand the player that URL.
         const response = await nimegamiFetch(url);
         const status = response && response.status ? response.status : 0;
+
+        let playableUrl = url;
+        if (response && status >= 200 && status < 400) {
+            let html = "";
+            try { html = await response.text(); } catch (e) { html = ""; }
+            // The file-host page prints the link absolute; fall back to a
+            // relative match + the response's own origin if it is ever relative.
+            const absolute = html.match(/https?:\/\/[^"'\s<>]*\/public\/download\/[^"'\s<>]+/);
+            if (absolute) {
+                playableUrl = absolute[0].replace(/&amp;/g, "&");
+            } else {
+                const rel = html.match(/\/public\/download\/[^"'\s<>]+/);
+                if (rel) {
+                    const base = (response.url || "").match(/^https?:\/\/[^/]+/);
+                    playableUrl = (base ? base[0] : "https://vsys-srv.berkasdrive.com") + rel[0].replace(/&amp;/g, "&");
+                }
+            }
+        }
 
         const streams = [];
         if (status >= 200 && status < 400) {
             streams.push({
                 title: "Nimegami Download",
-                streamUrl: url,
+                streamUrl: playableUrl,
                 headers: {}
             });
         }
