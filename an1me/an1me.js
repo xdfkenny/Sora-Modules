@@ -25,7 +25,11 @@ async function searchResults(keyword) {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
             "Accept": "application/json"
         };
-        const apiUrl = "https://an1me.to/wp-json/wp/v2/anime?search=" + encodeURIComponent(keyword) + "&per_page=30&_embed=1";
+        // 2026-12: the WP REST index is slow (~15-20 s TTFB). The full
+        // &_embed=1 payload pushed search past the harness/app timeout;
+        // embedding only the featured media keeps the cover image while
+        // staying well under it.
+        const apiUrl = "https://an1me.to/wp-json/wp/v2/anime?search=" + encodeURIComponent(keyword) + "&per_page=20&_embed=wp:featuredmedia";
         const res = await fetchv2(apiUrl, headers);
         const body = await res.text();
         let data;
@@ -92,7 +96,22 @@ async function extractEpisodes(url) {
         };
         const response = await fetchv2(url, headers);
         const html = await response.text();
-        
+
+        // The anime page lists its watch entries directly. Use them before
+        // the admin-ajax round-trip: the page is already ~20 s and the AJAX
+        // call another ~18 s, which together blow the 25 s episode budget.
+        const watchRe = /href="(https:\/\/an1me\.to\/watch\/[^"#?]+)"/gi;
+        let wm;
+        const watchSeen = new Set();
+        while ((wm = watchRe.exec(html)) !== null) {
+            const href = wm[1].trim();
+            if (!watchSeen.has(href)) {
+                watchSeen.add(href);
+                results.push({ href: href, number: results.length + 1 });
+            }
+        }
+        if (results.length > 0) return JSON.stringify(results);
+
         const postIdMatch = html.match(/postid-(\d+)/) || 
                           html.match(/post_id['"]\s*,\s*['"](\d+)['"]/) ||
                           html.match(/anime_id['"]\s*:\s*(\d+)/);
@@ -150,7 +169,16 @@ async function extractStreamUrl(url) {
         const response = await fetchv2(url, headers);
         const html = await response.text();
         
-        const iframeMatch = html.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+        // 2026-12: the real player sits behind a Cloudflare Turnstile gate
+        // (an1me.to/kr-video/... renders a token form; a valid
+        // cf-turnstile-response POST is required). fetchv2 cannot solve it,
+        // and the page no longer embeds a playable iframe src (it is a
+        // placeholder "..."). Return no streams rather than a bogus URL.
+        if (/data-kira-src|challenges\.cloudflare\.com\/turnstile/i.test(html)) {
+            return JSON.stringify({ streams: [], subtitle: "" });
+        }
+
+        const iframeMatch = html.match(/<iframe[^>]+src=["'](https?:[^"']+)["']/i);
         if (iframeMatch) {
             let iframeUrl = iframeMatch[1].replace(/&#038;/g, '&').replace(/&amp;/g, '&');
             return JSON.stringify({
@@ -158,11 +186,8 @@ async function extractStreamUrl(url) {
                 subtitle: ""
             });
         }
-        
-        return JSON.stringify({
-            streams: [{ title: "An1me Player", streamUrl: url, headers: { Referer: "https://an1me.to/" } }],
-            subtitle: ""
-        });
+
+        return JSON.stringify({ streams: [], subtitle: "" });
     } catch (err) {
         return JSON.stringify({
             streams: [{ title: "An1me Player", streamUrl: url, headers: { Referer: "https://an1me.to/" } }],

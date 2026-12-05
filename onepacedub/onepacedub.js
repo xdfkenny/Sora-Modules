@@ -1,4 +1,4 @@
-// One Pace (DUB) — v2.0.0
+// One Pace (DUB) — v2.0.2
 // Rebuilt for the current onepace.net/en/watch Next.js page.
 // The old <h2>/<span class="flex-1"> markup is gone; the page now ships its
 // catalog as a React Server Component flight payload containing escaped JSON
@@ -9,7 +9,7 @@
 var ONEPACE_WATCH_URL = 'https://onepace.net/en/watch';
 var PIXELDRAIN_LIST_API = 'https://pixeldrain.net/api/list/';
 var PIXELDRAIN_FILE_API = 'https://pixeldrain.net/api/file/';
-var MODULE_TAG = '[OnePaceDub v2.0.0]';
+var MODULE_TAG = '[OnePaceDub v2.0.2]';
 
 function soraFetch(url, options) {
     options = options || {};
@@ -95,10 +95,19 @@ function releaseToDescriptor(rel) {
 
 function parseItems(itemsRaw) {
     var out = [];
+    // Legacy payload: {"id":"<pixeldrainFile>","resolution":480}
     var itemRe = /\{\\"id\\":\\"([A-Za-z0-9]+)\\",\\"resolution\\":(\d+)\}/g;
     var m;
     while ((m = itemRe.exec(itemsRaw)) !== null) {
         out.push({ id: m[1], res: m[2] });
+    }
+    // 2026-12 payload: {"href":"/go/<arc>?lang=..&type=..&res=..","resolution":480}
+    // non-greedy: current hrefs contain \u0026 escapes, which a [^\\] class
+    // would truncate at the first backslash.
+    var hrefRe = /\{\\"href\\":\\"(.*?)\\",\\"resolution\\":(\d+)\}/g;
+    while ((m = hrefRe.exec(itemsRaw)) !== null) {
+        var href = m[1].replace(/\\u0026/g, '&').replace(/\\\//g, '/').replace(/&amp;/g, '&');
+        out.push({ href: 'https://onepace.net' + href, res: m[2] });
     }
     // keep a stable 480 -> 720 -> 1080 order
     out.sort(function (a, b) { return parseInt(a.res, 10) - parseInt(b.res, 10); });
@@ -128,7 +137,7 @@ async function searchResults(keyword) {
                     if (!matchAll && title.toLowerCase().indexOf(kw) === -1) continue;
                     results.push({
                         title: title,
-                        href: 'https://pixeldrain.net/l/' + items[k].id,
+                        href: items[k].href || ('https://pixeldrain.net/l/' + items[k].id),
                         image: arc.image
                     });
                 }
@@ -140,6 +149,26 @@ async function searchResults(keyword) {
         console.log(MODULE_TAG + ' searchResults error: ' + e);
         return JSON.stringify([]);
     }
+}
+
+// searchResults hrefs can be a pixeldrain /l/ list (legacy) or an onepace
+// /go/ quality button (current). Resolve either shape to a list id.
+async function resolveListId(url) {
+    var direct = String(url || '').match(/pixeldrain\.(?:net|com)\/l\/([^\/?#]+)/);
+    if (direct) return direct[1];
+    var bare = String(url || '').match(/^[A-Za-z0-9]+$/);
+    if (bare) return url;
+    if (/onepace\.net\/go\//.test(String(url || ''))) {
+        var res = await soraFetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+        if (res) {
+            var html = await res.text();
+            var idm = html.match(/"api_response":\{"id":"([A-Za-z0-9]+)"/) ||
+                html.match(/pixeldrain\.(?:net|com)\/l\/([A-Za-z0-9]+)/) ||
+                (res.url ? String(res.url).match(/\/l\/([A-Za-z0-9]+)/) : null);
+            if (idm) return idm[1];
+        }
+    }
+    return null;
 }
 
 function extractListData(listId) {
@@ -155,11 +184,11 @@ function extractListData(listId) {
 
 async function extractDetails(url) {
     try {
-        var match = String(url || '').match(/pixeldrain\.net\/l\/([^\/?#]+)/);
-        if (!match) {
-            return JSON.stringify([{ description: 'Invalid One Pace pixeldrain URL', aliases: '', airdate: '' }]);
+        var listId = await resolveListId(url);
+        if (!listId) {
+            return JSON.stringify([{ description: 'Invalid One Pace URL', aliases: '', airdate: '' }]);
         }
-        var data = await extractListData(match[1]);
+        var data = await extractListData(listId);
         if (!data) {
             return JSON.stringify([{ description: 'Pixeldrain list unavailable for ' + match[1], aliases: '', airdate: '' }]);
         }
@@ -173,15 +202,15 @@ async function extractDetails(url) {
 
 async function extractEpisodes(url) {
     try {
-        var match = String(url || '').match(/pixeldrain\.net\/l\/([^\/?#]+)/);
-        if (!match) return JSON.stringify([]);
-        var data = await extractListData(match[1]);
+        var listId = await resolveListId(url);
+        if (!listId) return JSON.stringify([]);
+        var data = await extractListData(listId);
         if (!data) return JSON.stringify([]);
         var episodes = [];
         for (var i = 0; i < data.files.length; i++) {
             episodes.push({ href: data.files[i].id, number: i + 1 });
         }
-        console.log(MODULE_TAG + ' extractEpisodes(' + match[1] + '): ' + episodes.length + ' files');
+        console.log(MODULE_TAG + ' extractEpisodes(' + listId + '): ' + episodes.length + ' files');
         return JSON.stringify(episodes);
     } catch (e) {
         console.log(MODULE_TAG + ' extractEpisodes error: ' + e);
@@ -191,11 +220,25 @@ async function extractEpisodes(url) {
 
 async function extractStreamUrl(url) {
     try {
-        var fileId = String(url || '').replace(/[^A-Za-z0-9]/g, '');
-        if (!fileId) return JSON.stringify({ streams: [] });
-        return JSON.stringify({
-            streams: [{ title: 'Pixeldrain', streamUrl: PIXELDRAIN_FILE_API + fileId + '?download' }]
-        });
+        // extractEpisodes hands us a bare pixeldrain file id.
+        if (/^[A-Za-z0-9]+$/.test(String(url || ''))) {
+            return JSON.stringify({
+                streams: [{ title: 'Pixeldrain', streamUrl: PIXELDRAIN_FILE_API + url + '?download' }]
+            });
+        }
+        // Direct list / /go URL: expand the list into per-file streams.
+        var listId = await resolveListId(url);
+        if (!listId) return JSON.stringify({ streams: [] });
+        var data = await extractListData(listId);
+        if (!data) return JSON.stringify({ streams: [] });
+        var streams = [];
+        for (var i = 0; i < data.files.length; i++) {
+            streams.push({
+                title: data.files[i].name || 'Pixeldrain',
+                streamUrl: PIXELDRAIN_FILE_API + data.files[i].id + '?download'
+            });
+        }
+        return JSON.stringify({ streams: streams });
     } catch (e) {
         console.log(MODULE_TAG + ' extractStreamUrl error: ' + e);
         return JSON.stringify({ streams: [] });
