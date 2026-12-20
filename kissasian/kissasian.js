@@ -1,4 +1,4 @@
-const KISS_BASE = 'https://kissasian.ng';
+const KISS_BASE = 'https://ww1.kissasian.ng';
 const KISS_WATCH = 'https://dramavideo.se/watch?v=';
 const KISS_PLAYER = 'https://player.dramavideo.se/';
 const KISS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36';
@@ -19,7 +19,7 @@ async function searchResults(keyword) {
         const html = await res.text();
         const results = [];
         const seen = new Set();
-        const regex = /href="(https:\/\/kissasian\.ng\/(?:series|movie|drama)\/[^"]+)"[^>]*title="([^"]*)"[\s\S]*?<img[^>]+src="([^"]+)"/g;
+        const regex = /href="(https:\/\/[^"]*kissasian\.ng\/(?:series|movie|drama)\/[^"]+)"[^>]*title="([^"]*)"[\s\S]*?<img[^>]+src="([^"]+)"/g;
         let m;
         while ((m = regex.exec(html)) !== null) {
             const href = m[1];

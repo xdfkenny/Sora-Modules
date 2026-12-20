@@ -1,3 +1,28 @@
+const TC_BASE = "https://www.1tamilcrow.com";
+const TC_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9"
+};
+
+// The .com host gates every request behind a tiny JS redirect page
+// (window.location.replace('...?ch=1&js=<jwt>&sid=...')). The redirected URL
+// sets a session cookie and serves the real WordPress HTML; the fetcher's
+// cookie jar replays it. Follow the JS redirect explicitly.
+async function tcGetText(url, opts) {
+    const options = opts || {};
+    let current = url;
+    for (let hop = 0; hop < 3; hop++) {
+        const res = await fetchv2(current, Object.assign({}, TC_HEADERS, options.headers || {}), options.method || "GET", options.body || null);
+        if (!res) return "";
+        const text = await res.text();
+        const m = text.match(/window\.location\.replace\('([^']+)'\)/);
+        if (!m) return text;
+        current = m[1].replace(/&amp;/g, "&");
+    }
+    return "";
+}
+
 async function searchResults(keyword) {
     const results = [];
 
@@ -6,8 +31,7 @@ async function searchResults(keyword) {
     const linkRegex = /<a[^>]*class="post-listing-title"[^>]*href="([^"]+)"[^>]*title="[^"]*">([^<]+)<\/a>/;
 
     try {
-        const response = await fetchv2("https://www.1tamilcrow.net/?s=" + keyword);
-        const html = await response.text();
+        const html = await tcGetText(TC_BASE + "/?s=" + encodeURIComponent(keyword));
 
         let match;
         while ((match = articleRegex.exec(html)) !== null) {
@@ -63,8 +87,7 @@ async function extractDetails(url) {
 async function extractEpisodes(url) {
     const results = [];
     try {
-        const response = await fetchv2(url);
-        const html = await response.text();
+        const html = await tcGetText(url);
 
         const regex = /<iframe[^>]*src=["']([^"']+)["'][^>]*>/gi;
         let match;

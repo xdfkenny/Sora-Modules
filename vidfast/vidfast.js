@@ -192,18 +192,21 @@ async function extractEpisodes(url) {
 
 async function extractStreamUrl(ID) {
     const startTime = Date.now();
-    let isMovie = ID.includes('movie');
+    const cleanId = String(ID || '').replace(/^\/+/, '');
+    const parts = cleanId.split('/');
+    let isMovie = parts[0] === 'movie' || cleanId.includes('movie');
     let tmdbID, seasonNumber = "1", episodeNumber = "1";
     let isSeries = false;
 
-    if (isMovie) {
-        tmdbID = ID.replace('/movie/', '').replace('/', '');
-    } else if (ID.includes('tv')) {
-        const parts = ID.split('/');
-        tmdbID = parts[2];
-        seasonNumber = parts[3];
-        episodeNumber = parts[4];
+    if (parts[0] === 'movie') {
+        tmdbID = parts[1];
+    } else if (parts[0] === 'tv') {
+        tmdbID = parts[1];
+        seasonNumber = parts[2] || '1';
+        episodeNumber = parts[3] || '1';
         isSeries = true;
+    } else if (isMovie) {
+        tmdbID = cleanId.replace('movie/', '').split('/')[0];
     } else {
         return JSON.stringify({ streams: [] });
     }
@@ -348,15 +351,15 @@ async function ilovefeet(imdbId, isSeries = false, season = null, episode = null
         baseUrl = `https://vidfast.vc/movie/${imdbId}`;
     }
 
-    const headers = {
+    const pageHeaders = {
         "Accept": "*/*",
         "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36",
-        "Referer": baseUrl,
-        "X-Requested-With": "XMLHttpRequest"
+        "Referer": baseUrl
     };
+    const headers = Object.assign({ "X-Requested-With": "XMLHttpRequest" }, pageHeaders);
 
     console.log(`Requesting Base URL: ${baseUrl}`);
-    const pageResponse = await fetchv2(baseUrl, headers);
+    const pageResponse = await fetchv2(baseUrl, pageHeaders);
     const pageText = await pageResponse.text();
 
     let match = pageText.match(/\\"(?:en|token)\\":\\"([^"]+)\\"/) ||
@@ -370,33 +373,50 @@ async function ilovefeet(imdbId, isSeries = false, season = null, episode = null
     const rawData = match[1];
     console.log("Raw Data extracted:", rawData);
 
-    const apiUrl = `https://enc-dec.app/api/enc-vidfast?text=${encodeURIComponent(rawData)}&version=1`;
-    console.log(`Requesting Decrypt API: ${apiUrl}`);
-    const apiResponse = await soraFetch(apiUrl);
-    const apiData = await apiResponse.json();
-    console.log("API Data from enc-dec.app:", JSON.stringify(apiData));
-
-    if (apiData.status !== 200 || !apiData.result) {
+    // enc-dec.app now requires the two-stage flow (samples/vidfast.py):
+    // stage=1 returns {stage1, token}; POST stage1 -> stage=2 -> {servers, stream, token}.
+    const stage1Url = `https://enc-dec.app/api/enc-vidfast?text=${encodeURIComponent(rawData)}&stage=1`;
+    console.log(`Requesting Decrypt API: ${stage1Url}`);
+    const stage1Res = await soraFetch(stage1Url);
+    if (!stage1Res) throw new Error('Failed to call enc-vidfast stage 1');
+    const stage1Json = await stage1Res.json();
+    if (stage1Json.status !== 200 || !stage1Json.result || !stage1Json.result.stage1) {
         throw new Error('Failed to decrypt data via enc-dec.app API');
     }
+    const stage1 = stage1Json.result;
+    headers["X-CSRF-Token"] = stage1.token;
+    const stage1Headers = Object.assign({}, headers);
 
-    const apiServers = apiData.result.servers;
-    const streamBase = apiData.result.stream;
-    const csrfToken = apiData.result.token;
+    const stage1Post = await fetchv2(stage1.stage1, stage1Headers, "POST", null);
+    const stage1Text = await stage1Post.text();
+
+    const stage2Url = `https://enc-dec.app/api/enc-vidfast?text=${encodeURIComponent(stage1Text)}&stage=2`;
+    const stage2Res = await soraFetch(stage2Url);
+    if (!stage2Res) throw new Error('Failed to call enc-vidfast stage 2');
+    const stage2Json = await stage2Res.json();
+    const stage2 = stage2Json.result;
+    if (stage2Json.status !== 200 || !stage2 || !stage2.servers) {
+        throw new Error('Failed to decrypt servers token via enc-dec.app API');
+    }
+
+    const apiServers = stage2.servers;
+    const streamBase = stage2.stream;
+    const csrfToken = stage2.token;
 
     if (csrfToken) {
         headers["X-CSRF-Token"] = csrfToken;
     }
 
     console.log(`Requesting Servers URL: ${apiServers}`);
-    const serversResponse = await soraFetch(apiServers, { method: 'POST', headers: headers });
-    const serversEncrypted = await serversResponse.text();
+    const serversPost = await fetchv2(apiServers, headers, "POST", null);
+    const serversEncrypted = await serversPost.text();
 
     const decServersResponse = await soraFetch('https://enc-dec.app/api/dec-vidfast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: serversEncrypted, version: "1" })
+        body: JSON.stringify({ text: serversEncrypted })
     });
+    if (!decServersResponse) throw new Error('Failed to decrypt servers data via enc-dec.app API');
     const decServersData = await decServersResponse.json();
 
     if (decServersData.status !== 200 || !decServersData.result) {
@@ -425,7 +445,7 @@ async function ilovefeet(imdbId, isSeries = false, season = null, episode = null
             const decStreamResponse = await soraFetch('https://enc-dec.app/api/dec-vidfast', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: streamEncrypted, version: "1" })
+                body: JSON.stringify({ text: streamEncrypted })
             });
             if (!decStreamResponse) return null;
             const decStreamData = await decStreamResponse.json();

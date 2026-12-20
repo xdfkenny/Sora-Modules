@@ -36,48 +36,50 @@ const KEYGEN_URLS = [
     'https://raw.githubusercontent.com/sdaqo/anipy-cli/key-gen/scripts/keygen/keygen.json'
 ];
 
-// Key = partB XOR mask(181); mask blocks/consts extracted from the mkissa.to
-// crypto chunk Cs-j4hUW.js (build 181, verified 2026-10-22: boot token
-// reproduces the app's live token byte-for-byte; k9 bootstrap -> 200).
-// Boot token algorithm (two-stage HMAC, build 181):
+// Key = partB XOR mask(194); mask blocks/consts extracted from the live
+// mkissa.to crypto chunk _fndRr3w.js (build 194, verified 2026-12-02:
+// boot token reproduces the app's live x-aa-boot byte-for-byte; bootstrap 200).
+// Boot token algorithm (two-stage HMAC, build 194):
 //   f    = HMAC(mask, AA_BOOT_PREFIX + build_id)
-//   boot = hex(HMAC(f, buildId:group:host:epoch:lane))   // ":" -joined
+//   boot = hex(HMAC(f, lane/group/epoch/buildId/host))   // "/" -joined
+// Epochs changed in build 194: yearly, floor(now/315360000000).
 // Note: content lanes are routed per persisted query — chapterPages runs on
 // k9, episode on k7, music on k2 (the app's lane router). This module
 // only calls chapterPages, so the fallback lane is k9.
 const FALLBACK_KEYGEN = {
-    build_id: '181',
-    epoch: 2963,
+    build_id: '194',
+    epoch: 5,
     lane: 'k9',
-    key: 'f6cc481680075000c08a014becec0e4612a7d27cb995e58e1fee6e8400f2a058',
+    key: '0b15a379d221e17ec2a93b49c8e9d424382e549138820adb938c42626fc18f7c',
     static_key: 'Xot36i3lK3:v1'
 };
 
-// Self-bootstrap inputs (extracted from the mkissa.to crypto chunk, build 181).
+// Self-bootstrap inputs (extracted from the mkissa.to crypto chunk, build 194).
 // The client derives its own AES key without any secret server round-trip:
 //   embed[i]   = concat(base64decode(mask blocks))          [32 bytes]
 //   salt[i]    = (buildId.charCodeAt(i % len) || 0)
 //                ^ ((i * AA_SALT_MUL + AA_SALT_ADD) & 255)
 //   linear[i]  = ((i >> 3) * AA_FRAG_MUL + (i % 8) * AA_FRAG_ADD) & 255
 //   mask[i]    = embed[i] ^ salt[i] ^ linear[i]
-// The chunk's Df config also carries envXor:82, but the PRODUCTION runtime
-// applies envXor=0 (verified 2026-10-22: matching the live x-aa-boot required
-// ^0; ^82/^165 rejected). If a future build rejects tokens, sweep
-// envXor 0..255 before assuming the blocks changed.
+// The chunk's Df config carries envXor:237, but PRODUCTION applies envXor=0
+// (verified 2026-12-02: live x-aa-boot reproduced with the raw mask; ^237 is
+// rejected). If a future build rejects tokens, sweep envXor 0..255 before
+// assuming the blocks changed.
 //   hmacKey    = HMAC-SHA256(mask, AA_BOOT_PREFIX + buildId)
-//   bootTok    = hex(HMAC-SHA256(hmacKey, `${buildId}:${group}:${host}:${epoch}:${lane}`))
+//   bootTok    = hex(HMAC-SHA256(hmacKey, `${lane}/${group}/${epoch}/${buildId}/${host}`))
 //   GET {AA_BOOTSTRAP_URL}?buildId=<id>&k=<lane>  (x-build-id / x-aa-boot headers)
 //   key        = first32(base64decode(partB)) XOR mask
-// Epochs are 7-day (floor(now/604800000)); during the first day of an epoch the
-// previous one is still accepted. group is "mkissa" for the public hosts, and
-// the boot message uses the FULL host (with TLD, lowercased, www. stripped).
-const AA_MASK_BLOCKS = ['Yh7GkKY7p1E=', 'GhmFaOUHEGk=', 'prExpp5kt+4=', 'FSm6Hdvb+S4='];
-const AA_SALT_MUL = 60;
-const AA_SALT_ADD = 175;
-const AA_FRAG_MUL = 44;
-const AA_FRAG_ADD = 1;
-const AA_BOOT_PREFIX = 'UZQjku7:';
-const AA_WEEK_MS = 604800000;
+// Epochs are YEARLY from build 194: floor(now/315360000000); during the first
+// day of an epoch the previous one is still accepted. group is "mkissa" for the
+// public hosts, and the boot message uses the FULL host (with TLD, lowercased,
+// www. stripped).
+const AA_MASK_BLOCKS = ['NKe0NQ0FK68=', '3Lk7k/fAQC8=', '444mAPtxkZ0=', 'FQ4enDwLmf8='];
+const AA_SALT_MUL = 178;
+const AA_SALT_ADD = 186;
+const AA_FRAG_MUL = 102;
+const AA_FRAG_ADD = 196;
+const AA_BOOT_PREFIX = '5QBMvTG:';
+const AA_EPOCH_MS = 315360000000;
 const AA_DAY_MS = 86400000;
 const AA_BOOTSTRAP_URL = 'https://api.mkissa.net/client-crypto/v1/bootstrap';
 const AA_BOOT_HOST = 'mkissa.to';
@@ -91,7 +93,7 @@ const DEFAULT_CHAPTER_HEAD = 'https://aln.youtube-anime.com/';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
-console.log('[AllMangaNovels] module script loaded v1.5.0 (build 181 keygen, k9 chapterPages lane + self-bootstrap, kanzen-env safe)');
+console.log('[AllMangaNovels] module script loaded v1.6.0 (build 194 keygen, k9 chapterPages lane + self-bootstrap, kanzen-env safe)');
 
 /* ---- fetch bridge --------------------------------------------------------- */
 
@@ -647,18 +649,26 @@ async function aaBootstrapFor(lane, epoch) {
     try {
         const mask = aaBuildMask(String(FALLBACK_KEYGEN.build_id));
         const hmacKey = aaHmacSha256(mask, aaAscii(AA_BOOT_PREFIX + FALLBACK_KEYGEN.build_id));
-        // mkissa build 181: message is buildId:group:host:epoch:lane joined by ":"
-        // (verified live 2026-10-22: "181:mkissa:mkissa.to:2963:k9" -> 200).
-        // Build 179 used buildId|group|lane|epoch|host; 175 used
-        // buildId|group|host|epoch|lane; 166/141 used group:lane:epoch:host:buildId
-        // — tried in order on rejection.
+        // mkissa build 194: message is lane/group/epoch/buildId/host joined by "/"
+        // (verified live 2026-12-02: "k9/mkissa/5/194/mkissa.to" -> 200).
+        // Build 189 used epoch|lane|group|host|buildId with "|"; 181 used
+        // buildId:group:host:epoch:lane; 179 buildId|group|lane|epoch|host;
+        // 175 buildId|group|host|epoch|lane — tried in order on rejection.
+        const msg194 = [lane, AA_BOOT_GROUP, String(epoch), FALLBACK_KEYGEN.build_id, AA_BOOT_HOST].join('/');
+        const msg189 = [String(epoch), lane, AA_BOOT_GROUP, AA_BOOT_HOST, FALLBACK_KEYGEN.build_id].join('|');
         const msg181 = [FALLBACK_KEYGEN.build_id, AA_BOOT_GROUP, AA_BOOT_HOST, String(epoch), lane].join(':');
         const msgNew = [FALLBACK_KEYGEN.build_id, AA_BOOT_GROUP, lane, String(epoch), AA_BOOT_HOST].join('|');
         const msg175 = [FALLBACK_KEYGEN.build_id, AA_BOOT_GROUP, AA_BOOT_HOST, String(epoch), lane].join('|');
         const msgOld = AA_BOOT_GROUP + ':' + lane + ':' + epoch + ':' + AA_BOOT_HOST + ':' + FALLBACK_KEYGEN.build_id;
         const url = AA_BOOTSTRAP_URL + '?buildId=' + encodeURIComponent(FALLBACK_KEYGEN.build_id) +
             '&k=' + encodeURIComponent(lane);
-        let j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg181))));
+        let j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg194))));
+        if (!j) {
+            j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg189))));
+        }
+        if (!j) {
+            j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg181))));
+        }
         if (!j) {
             j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msgNew))));
         }
@@ -692,8 +702,9 @@ async function aaFetchRemoteKeys(lane) {
     const now = Date.now();
     if (aaKeyCache.keys && now - aaKeyCache.ts < 90000) return aaKeyCache.keys;
 
-    const curEpoch = Math.floor(now / AA_WEEK_MS);
-    const prevEpoch = (now - curEpoch * AA_WEEK_MS < AA_DAY_MS && curEpoch > 0) ? curEpoch - 1 : curEpoch;
+    // Build 194+ epochs are yearly (365-day) periods from the Unix epoch.
+    const curEpoch = Math.floor(now / AA_EPOCH_MS);
+    const prevEpoch = (now - curEpoch * AA_EPOCH_MS < AA_DAY_MS && curEpoch > 0) ? curEpoch - 1 : curEpoch;
     const useLane = lane || FALLBACK_KEYGEN.lane;
     for (const ep of [curEpoch, prevEpoch]) {
         const keys = await aaBootstrapFor(useLane, ep);
@@ -800,6 +811,25 @@ async function apiQuery(variables, hash, options) {
     return null;
 }
 
+// Direct GraphQL POST (no persisted-query hash). The APQ entry for HASH_MANGA
+// on the live API returns an empty availableChaptersDetail while the same
+// fields via an ordinary query return the full chapter list, so the chapter
+// step falls back to this plain query whenever the persisted response is empty.
+async function apiRawQuery(queryText, variables, options) {
+    const opts = options || {};
+    const headers = apiHeaders(Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {}));
+    const payload = { query: queryText, variables: variables || {} };
+    if (opts.extensions) payload.extensions = opts.extensions;
+    const body = JSON.stringify(payload);
+    for (let i = 0; i < API_URLS.length; i++) {
+        const resp = await soraFetchTimed(API_URLS[i], { method: 'POST', headers: headers, body: body }, opts.timeout || 12000);
+        if (!resp) continue;
+        const json = await jsonSafe(resp);
+        if (json) return json;
+    }
+    return null;
+}
+
 async function mangaSearch(keyword) {
     const variables = {
         search: { query: String(keyword || ''), isManga: true },
@@ -820,17 +850,89 @@ async function mangaDetail(mangaId) {
 
 // chapterPages is gated by the aaReq token; on AA_CRYPTO_STALE/MISSING the
 // keygen is refreshed and the call retried once (same as the anime module).
+function chapterPagesHasPictures(parsed) {
+    const edges = (parsed && parsed.chapterPages && parsed.chapterPages.edges) || [];
+    return edges.some(function(e) { return e && Array.isArray(e.pictureUrls) && e.pictureUrls.length; });
+}
+
+// Direct GraphQL POST (query text, no persisted hash) for chapterPages. The
+// live APQ entry for HASH_CHAPTER_PAGES currently returns a single null-filled
+// edge while the same query sent normally with the aaReq token decrypts to the
+// real server edges.
+async function mangaChapterPagesDirect(keys, mangaId, chapterString, translationType) {
+    const variables = {
+        mangaId: mangaId,
+        translationType: translationType || 'sub',
+        chapterString: String(chapterString),
+        page: 1,
+        limit: 500,
+        offset: 0
+    };
+    const ts = Math.floor(Date.now() / 300000) * 300000;
+    const qh = aaHex(aaSha256(aaAscii(MANGA_CHAPTER_QUERY)));
+    const token = aaBuildToken(keys, qh, ts);
+    const json = await apiRawQuery(MANGA_CHAPTER_QUERY, variables, {
+        headers: {
+            'x-build-id': keys.build_id,
+            'Origin': 'https://mkissa.to',
+            'Referer': 'https://mkissa.to'
+        },
+        extensions: { persistedQuery: { version: 1, sha256Hash: HASH_CHAPTER_PAGES }, aaReq: token, k: keys.lane },
+        timeout: 15000
+    });
+    if (!json) return null;
+    const msg = (json.errors && json.errors[0] && json.errors[0].message) || '';
+    if (msg) console.log('[AllMangaNovels] direct chapterPages error: ' + msg.slice(0, 80));
+    if (msg.indexOf('PersistedQueryNotFound') === 0) {
+        // Plain POST must not hit APQ; try again without extensions.k.
+        return null;
+    }
+    return (json.data && json.data.tobeparsed) ? aaDecrypt(keys, json.data.tobeparsed) : null;
+}
+
+// Unauthenticated read query for chapter page images. The live API exposes
+// chaptersForRead (same ChaptersConnection shape as chapterPages) and answers
+// it without the aaReq token; chapterPages now returns null-filled edges for
+// old persisted hashes. Verified 2026-12-20: 57 page images for One Piece ch1.
+const CHAPTERS_FOR_READ_QUERY = "query($mangaId:String!,$translationType:VaildTranslationTypeMangaEnumType!,$chapterString:String!,$page:Int,$limit:Int!,$offset:Int){chaptersForRead(mangaId:$mangaId,translationType:$translationType,chapterString:$chapterString,page:$page,limit:$limit,offset:$offset){edges{pictureUrls pictureServers pictureUrlHead sourceName sourceUrl notes}}}";
+
+async function mangaChaptersForRead(mangaId, chapterString, translationType) {
+    try {
+        const variables = {
+            mangaId: mangaId,
+            translationType: translationType || 'sub',
+            chapterString: String(chapterString),
+            page: 1,
+            limit: 500,
+            offset: 0
+        };
+        const json = await apiRawQuery(CHAPTERS_FOR_READ_QUERY, variables, { timeout: 15000 });
+        if (!json || !json.data || !json.data.chaptersForRead) return null;
+        const conn = json.data.chaptersForRead;
+        const edges = conn.edges || [];
+        if (!edges.some(function(e) { return e && Array.isArray(e.pictureUrls) && e.pictureUrls.length; })) return null;
+        return { chapterPages: conn };
+    } catch (e) {
+        return null;
+    }
+}
+
 async function mangaChapterPages(mangaId, chapterString, translationType) {
+    const directRead = await mangaChaptersForRead(mangaId, chapterString, translationType);
+    if (directRead) return directRead;
     let keys = aaGetKeys();
     let parsed = await mangaChapterPagesOnce(keys, mangaId, chapterString, translationType);
-    if (!parsed) {
-        console.log('[AllMangaNovels] chapterPages failed on bundled keys; refreshing keygen');
-        const fresh = await aaFetchRemoteKeys();
-        if (fresh) {
-            keys = fresh;
-            parsed = await mangaChapterPagesOnce(keys, mangaId, chapterString, translationType);
-        } else {
-            console.log('[AllMangaNovels] keygen refresh unavailable; chapterPages aborted');
+    if (!chapterPagesHasPictures(parsed)) {
+        console.log('[AllMangaNovels] persisted chapterPages gave no pictures; trying refresh/direct query');
+        let fresh = await aaFetchRemoteKeys();
+        if (fresh) keys = fresh;
+        if (!chapterPagesHasPictures(parsed)) {
+            const direct = await mangaChapterPagesDirect(keys, mangaId, chapterString, translationType);
+            if (direct) parsed = direct;
+        }
+        if (!chapterPagesHasPictures(parsed) && fresh) {
+            const direct2 = await mangaChapterPagesDirect(fresh, mangaId, chapterString, translationType);
+            if (direct2) parsed = direct2;
         }
     }
     if (!parsed) console.log('[AllMangaNovels] chapterPages gave no data for ' + mangaId + ' ch ' + chapterString);
@@ -1006,7 +1108,16 @@ async function extractChapters(url) {
         if (cached) return cached;
 
         const manga = await mangaDetail(mangaId);
-        const list = (manga && manga.availableChaptersDetail && manga.availableChaptersDetail.sub) || [];
+        let list = (manga && manga.availableChaptersDetail && manga.availableChaptersDetail.sub) || [];
+        if (!list.length) {
+            const direct = await apiRawQuery(
+                'query($mangaId: String!) { manga(_id: $mangaId) { availableChaptersDetail } }',
+                { mangaId: mangaId },
+                { timeout: 10000 }
+            );
+            list = (direct && direct.data && direct.data.manga && direct.data.manga.availableChaptersDetail && direct.data.manga.availableChaptersDetail.sub) || [];
+            if (!list.length) console.log('[AllMangaNovels] direct chapters query -> ' + (direct ? JSON.stringify(direct).slice(0, 140) : 'null'));
+        }
         if (!list.length) return { en: [] };
 
         // The API returns chapters newest-first; present them ascending.
@@ -1051,9 +1162,10 @@ async function extractImages(chapterUrl) {
         const result = await mangaChapterPages(parsed.mangaId, parsed.chapterString, parsed.translationType);
         const pages = (result && result.chapterPages && result.chapterPages.edges) || [];
         if (!pages.length) {
-            console.log('[AllMangaNovels] chapterPages payload carried no server edges');
+            console.log('[AllMangaNovels] chapterPages payload carried no server edges: ' + JSON.stringify(result).slice(0, 240));
             return [];
         }
+        console.log('[AllMangaNovels] chapterPages edges=' + pages.length + ' first=' + JSON.stringify(pages[0]).slice(0, 220));
 
         // Pick the first server with picture pages; prefer one with a head URL.
         let edge = null;

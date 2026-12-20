@@ -21,7 +21,8 @@ async function searchResults(keyword) {
                 const hlsEndings = [".m3u8", ".m3u", ".m3u?", ".m3u8?", ".m3u#", ".m3u8#"];
                 const urlLower = streamUrl.toLowerCase();
                 const isHls = hlsEndings.some(ending => urlLower.endsWith(ending));
-                if (fullName.toLowerCase().includes(keyword.toLowerCase()) && isHls) {
+                const isPlaceholder = /^https?:\/\/error\/?$/i.test(streamUrl) || !/^https?:\/\//i.test(streamUrl);
+                if (!isPlaceholder && fullName.toLowerCase().includes(keyword.toLowerCase()) && isHls) {
                     results.push({
                         title: fullName,
                         image: logo,
@@ -33,11 +34,7 @@ async function searchResults(keyword) {
 
         return JSON.stringify(results);
     } catch (err) {
-        return JSON.stringify([{
-            title: "Error",
-            image: "Error",
-            href: "Error"
-        }]);
+        return JSON.stringify([]);
     }
 }
 
@@ -69,10 +66,7 @@ async function extractEpisodes(url) {
 
         return JSON.stringify(results);
     } catch (err) {
-        return JSON.stringify([{
-            href: "Error",
-            number: "Error"
-        }]);
+        return JSON.stringify([]);
     }
 }
 
@@ -89,6 +83,6 @@ async function extractStreamUrl(url) {
             "subtitle": ""
             });
     } catch (err) {
-        return "https://error.org/";
+        return JSON.stringify({ streams: [], subtitle: "" });
     }
 }

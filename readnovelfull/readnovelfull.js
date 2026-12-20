@@ -1,3 +1,44 @@
+// ReadNovelFull's origin (readnovelfull.com) intermittently answers
+// Cloudflare 521 and readnovelfull.net now redirects to NovelBuddy. Keep it
+// as primary and fall back to the Novel Phoenix catalogue (same novel
+// network) when the primary returns nothing; Phoenix URLs are handled by
+// the extract* functions below too.
+const RNF_PHOENIX_BASE = 'https://novelphoenix.com';
+
+function rnfStrip(html) {
+    return String(html || '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#0?39;|&apos;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/\s*\n\s*/g, '\n')
+        .trim();
+}
+
+async function rnfPhoenixSearch(keyword) {
+    const response = await soraFetch(`${RNF_PHOENIX_BASE}/search?keyword=${encodeURIComponent(keyword)}`);
+    if (!response) return [];
+    const html = await response.text();
+    const results = [];
+    const seen = {};
+    const re = /<li class="novel-item">[\s\S]*?<a href="([^"]+)"[\s\S]*?<img[^>]+src="([^"]+)"[\s\S]*?<h4 class="novel-title[^>]*>([^<]+)<\/h4>/g;
+    let match;
+    while ((match = re.exec(html)) !== null) {
+        const href = match[1].startsWith('http') ? match[1] : RNF_PHOENIX_BASE + match[1];
+        if (seen[href]) continue;
+        seen[href] = true;
+        let image = match[2].trim();
+        if (image && !image.startsWith('http')) image = RNF_PHOENIX_BASE + image;
+        results.push({ title: rnfStrip(match[3]), href: href, image: image });
+    }
+    return results;
+}
+
 async function searchResults(keyword) {
     try {
         const encodedKeyword = encodeURIComponent(keyword);
@@ -35,37 +76,43 @@ async function searchResults(keyword) {
         }
 
         // Fallback: ajax lightweight search (HTML anchor list, no images) — fetch each page for the cover
-        const ajaxUrl = `https://readnovelfull.com/ajax/search-novel?keyword=${encodedKeyword}`;
-        const ajaxResponse = await soraFetch(ajaxUrl);
-        const ajaxHtml = await ajaxResponse ? await ajaxResponse.text() : '';
-        const anchorRegex = /<a\s+href="(\/[^"]+\.html)"\s+class="list-group-item"\s+title="([^"]+)"/g;
-        const seen = {};
-        const pages = [];
-        let anchorMatch;
-        while ((anchorMatch = anchorRegex.exec(ajaxHtml)) !== null) {
-            const href = "https://readnovelfull.com" + anchorMatch[1];
-            if (!seen[href]) {
-                seen[href] = true;
-                pages.push({ title: decodeHtmlEntities(anchorMatch[2]), href });
+        try {
+            const ajaxUrl = `https://readnovelfull.com/ajax/search-novel?keyword=${encodedKeyword}`;
+            const ajaxResponse = await soraFetch(ajaxUrl);
+            const ajaxHtml = ajaxResponse ? await ajaxResponse.text() : '';
+            const anchorRegex = /<a\s+href="(\/[^"]+\.html)"\s+class="list-group-item"\s+title="([^"]+)"/g;
+            const seen = {};
+            const pages = [];
+            let anchorMatch;
+            while ((anchorMatch = anchorRegex.exec(ajaxHtml)) !== null) {
+                const href = "https://readnovelfull.com" + anchorMatch[1];
+                if (!seen[href]) {
+                    seen[href] = true;
+                    pages.push({ title: decodeHtmlEntities(anchorMatch[2]), href });
+                }
             }
+
+            const results = [];
+            const coverJobs = pages.slice(0, 10).map(p =>
+                fetchCover(p.href).then(image => ({ ...p, image: image || "" }))
+            );
+            const settled = await Promise.all(coverJobs);
+            for (const r of settled) results.push(r);
+            if (results.length > 0) {
+                console.log(JSON.stringify(results));
+                return JSON.stringify(results);
+            }
+        } catch (e) {
+            console.error("Ajax search failed, trying Novel Phoenix: " + e);
         }
 
-        const results = [];
-        const coverJobs = pages.slice(0, 10).map(p =>
-            fetchCover(p.href).then(image => ({ ...p, image: image || "" }))
-        );
-        const settled = await Promise.all(coverJobs);
-        for (const r of settled) results.push(r);
-
-        console.log(JSON.stringify(results));
-        return JSON.stringify(results);
+        // Final fallback: Novel Phoenix (live mirror of the same network).
+        const phoenix = await rnfPhoenixSearch(keyword);
+        console.log(JSON.stringify(phoenix));
+        return JSON.stringify(phoenix);
     } catch (error) {
         console.error("Error fetching or parsing: " + error);
-        return JSON.stringify([{
-            title: "Error",
-            href: "",
-            image: ""
-        }]);
+        return JSON.stringify([]);
     }
 }
 
@@ -92,18 +139,22 @@ async function extractDetails(url) {
     const response = await soraFetch(url);
     const htmlText = await response.text();
 
-    const descMatch = htmlText.match(/<div class="desc-text"[^>]*itemprop="description"[^>]*>([\s\S]*?)<\/div>/i);
-
-    let description = descMatch
-      ? descMatch[1]
-          .replace(/<p[^>]*>/gi, '')
-          .replace(/<\/p>/gi, '')
-          .replace(/\s+/g, ' ')
-          .trim()
-      : "No description available";
-
-    const aliases = 'N/A';
-    const airdate = 'N/A';
+    let description = "No description available";
+    let aliases = 'N/A';
+    let airdate = 'N/A';
+    if (/novelphoenix\.com/i.test(String(url))) {
+      const summaryMatch = htmlText.match(/<div class="summary">[\s\S]*?<div class="content[^"]*">([\s\S]*?)<\/div>/i);
+      if (summaryMatch) description = rnfStrip(summaryMatch[1]) || description;
+    } else {
+      const descMatch = htmlText.match(/<div class="desc-text"[^>]*itemprop="description"[^>]*>([\s\S]*?)<\/div>/i);
+      description = descMatch
+        ? descMatch[1]
+            .replace(/<p[^>]*>/gi, '')
+            .replace(/<\/p>/gi, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        : "No description available";
+    }
 
     const transformedResults = [{
       description,
@@ -128,6 +179,20 @@ async function extractChapters(url) {
   try {
     const response = await soraFetch(url);
     const htmlText = await response.text();
+
+    if (/novelphoenix\.com/i.test(String(url))) {
+      const countMatch = htmlText.match(/(\d+)\s*<\/strong>\s*<small>\s*Chapters/i);
+      const total = countMatch ? parseInt(countMatch[1], 10) : 0;
+      const phoenixChapters = [];
+      for (let i = 1; i <= total; i++) {
+        phoenixChapters.push({
+          title: `Chapter ${i}`,
+          href: `${String(url).replace(/\/+$/, '')}/chapter-${i}`,
+          number: i
+        });
+      }
+      return JSON.stringify(phoenixChapters);
+    }
 
     const novelIdMatch = htmlText.match(/<div id="rating"[^>]*data-novel-id="([^"]+)"[^>]*>/i);
     if (!novelIdMatch) {
@@ -180,6 +245,18 @@ async function extractText(url) {
     const response = await soraFetch(url);
     let htmlText = await response.text();
 
+    if (/novelphoenix\.com/i.test(String(url))) {
+      const phoenixMatch = htmlText.match(/<div id="content"[^>]*>([\s\S]*)<\/div>/i);
+      if (!phoenixMatch) throw new Error("Content block not found");
+      let phoenixContent = phoenixMatch[1];
+      phoenixContent = phoenixContent.replace(/<div id="pf-\d+-\d+"[^>]*>[\s\S]*?<\/div>/gi, '');
+      phoenixContent = phoenixContent.replace(/<script[\s\S]*?<\/script>/gi, '');
+      phoenixContent = phoenixContent.replace(/<div class="text-center ads-holder[^>]*>[\s\S]*?<\/div>/gi, '');
+      phoenixContent = phoenixContent.replace(/<div class="ads-holder[^>]*>[\s\S]*?<\/div>/gi, '');
+      const paragraphs = [...phoenixContent.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map(m => m[0].trim());
+      return paragraphs.join('\n');
+    }
+
     const startPattern = /<div id="chr-content"[^>]*>/;
     const endPattern = /<\/div><hr class="chr-end">\s*<div class="chr-nav" id="chr-nav-bottom">/;
 
@@ -217,11 +294,15 @@ async function soraFetch(url, options = {
     method: 'GET',
     body: null
 }) {
+    const headers = Object.assign({
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    }, options.headers ?? {});
     try {
-        return await fetchv2(url, options.headers ?? {}, options.method ?? 'GET', options.body ?? null);
+        return await fetchv2(url, headers, options.method ?? 'GET', options.body ?? null);
     } catch (e) {
         try {
-            return await fetch(url, options);
+            return await fetch(url, Object.assign({}, options, { headers }));
         } catch (error) {
             return null;
         }

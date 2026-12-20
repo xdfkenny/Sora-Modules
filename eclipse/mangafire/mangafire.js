@@ -187,7 +187,8 @@ function parseSearchResults(html) {
         if (seen[href]) continue;
         seen[href] = true;
         const title = (m[2] || m[4] || href.replace('/manga/', '')).trim();
-        results.push({ title, image: m[3].trim(), href });
+        const image = m[3].trim();
+        results.push({ id: href, title, imageURL: image, image, href });
         if (results.length >= 40) break;
     }
     return results;
@@ -248,7 +249,7 @@ async function extractDetails(url) {
 async function extractChapters(url) {
     try {
         const slug = slugFromUrl(url);
-        if (!slug) return [];
+        if (!slug) return { en: [] };
         const chapters = [];
         // /manga/<slug>/chapters serves 200 chapters per page; paginate via offset
         for (let offset = 0; offset < 3000; offset += 200) {
@@ -261,16 +262,27 @@ async function extractChapters(url) {
             while ((m = chRe.exec(html)) !== null) {
                 const num = parseFloat(m[1]);
                 const title = (m[3] || m[4] || '').replace(/<[^>]*>/g, '').trim() || ('Chapter ' + m[1]);
-                chapters.push({ href: m[2], number: num, title });
+                chapters.push({ id: m[2], href: m[2], number: num, title });
                 added++;
             }
             if (added === 0) break;
             if (!/data-has-more="true"/.test(html)) break;
         }
         chapters.sort((a, b) => a.number - b.number);
-        return chapters;
+        // Mangas contract: { lang: [ [chapterStr, [chapterItem...]], ... ] }
+        return {
+            en: chapters.map(function(ch) {
+                return [String(ch.number), [{
+                    id: ch.id,
+                    href: ch.href,
+                    title: ch.title,
+                    chapter: ch.number,
+                    scanlation_group: ''
+                }]];
+            })
+        };
     } catch (e) {
-        return [];
+        return { en: [] };
     }
 }
 

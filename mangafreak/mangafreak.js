@@ -1,7 +1,7 @@
 async function searchResults(keyword, page = 0) {
     const results = [];
     try {
-        const url = "https://ww2.mangafreak.me/Find/" + encodeURIComponent(keyword);
+        const url = "https://ww3.mangafreak.me/Find/" + encodeURIComponent(keyword);
         const response = await soraFetch(url);
         if (!response) return [];
         const html = await response.text();
@@ -11,7 +11,7 @@ async function searchResults(keyword, page = 0) {
         const seen = new Set();
         while ((match = regex.exec(html)) !== null) {
             const rawHref = match[1].trim();
-            const href = rawHref.startsWith("http") ? rawHref : "https://ww2.mangafreak.me" + rawHref;
+            const href = rawHref.startsWith("http") ? rawHref : "https://ww3.mangafreak.me" + rawHref;
             if (!seen.has(href)) {
                 seen.add(href);
                 const image = match[2].trim();
@@ -34,7 +34,7 @@ async function searchResults(keyword, page = 0) {
 
 async function extractDetails(url) {
     try {
-        const targetUrl = url.startsWith("http") ? url : "https://ww2.mangafreak.me" + url;
+        const targetUrl = url.startsWith("http") ? url : "https://ww3.mangafreak.me" + url;
         const response = await soraFetch(targetUrl);
         if (!response) return { description: "", tags: [] };
         const html = await response.text();
@@ -70,7 +70,7 @@ async function extractDetails(url) {
 async function extractChapters(url) {
     const results = [];
     try {
-        const targetUrl = url.startsWith("http") ? url : "https://ww2.mangafreak.me" + url;
+        const targetUrl = url.startsWith("http") ? url : "https://ww3.mangafreak.me" + url;
         const response = await soraFetch(targetUrl);
         if (!response) return { en: [] };
         const html = await response.text();
@@ -82,7 +82,7 @@ async function extractChapters(url) {
         
         while ((match = regex.exec(html)) !== null) {
             const rawHref = match[1].trim();
-            const href = rawHref.startsWith("http") ? rawHref : "https://ww2.mangafreak.me" + rawHref;
+            const href = rawHref.startsWith("http") ? rawHref : "https://ww3.mangafreak.me" + rawHref;
             if (!seen.has(href)) {
                 seen.add(href);
                 const titleText = match[2].replace(/<[^>]+>/g, '').trim();
@@ -114,7 +114,7 @@ async function extractChapters(url) {
 async function extractImages(url) {
     const results = [];
     try {
-        const targetUrl = url.startsWith("http") ? url : "https://ww2.mangafreak.me" + url;
+        const targetUrl = url.startsWith("http") ? url : "https://ww3.mangafreak.me" + url;
         const response = await soraFetch(targetUrl);
         if (!response) return [];
         const html = await response.text();

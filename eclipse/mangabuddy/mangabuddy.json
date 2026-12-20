@@ -1,6 +1,6 @@
 {
   "sourceName": "MangaBuddy (Eclipse)",
-  "version": "2.1-e2",
+  "version": "2.2-e2",
   "language": "English",
   "languageType": [
     "Translated"
@@ -8,8 +8,8 @@
   "streamType": "mangas",
   "type": "mangas",
   "quality": "N/A",
-  "baseUrl": "https://mangak.io/",
-  "searchBaseUrl": "https://mangak.io/?keyword=%s",
+  "baseUrl": "https://comizy.io/",
+  "searchBaseUrl": "https://comizy.io/?keyword=%s",
   "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangabuddy/mangabuddy.js",
   "scriptURL": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangabuddy/mangabuddy.js",
   "iconURL": "https://mangabuddy.com/static/sites/mangabuddy/icons/apple-touch-icon.png",

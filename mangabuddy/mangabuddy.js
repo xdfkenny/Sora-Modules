@@ -1,7 +1,7 @@
 async function searchResults(keyword, page = 0) {
     const results = [];
     try {
-        const response = await fetch("https://mangak.io/search?q=" + encodeURIComponent(keyword));
+        const response = await fetch("https://comizy.io/search?q=" + encodeURIComponent(keyword));
         const html = await response.text();
 
         const jsonRegex = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/;
@@ -12,8 +12,8 @@ async function searchResults(keyword, page = 0) {
             for (const item of items) {
                 if (item.url && item.name && item.id) {
                     results.push({
-                        id: "https://mangak.io" + item.url.trim() + " | " + item.id.trim(),
-                        imageURL: "https://passthrough-worker.simplepostrequest.workers.dev/?simple=" + (item.cover || "").trim() + "&referer=https://mangabuddy.com",
+                        id: "https://comizy.io" + item.url.trim() + " | " + item.id.trim(),
+                        imageURL: (item.cover || "").trim(),
                         title: item.name.trim()
                     });
                 }
@@ -53,7 +53,7 @@ async function extractChapters(url) {
         const [, titleId] = url.split(" | ");
         if (!titleId) return { en: [] };
 
-        const chapUrl = `https://api.mangak.io/titles/${titleId.trim()}/chapters`;
+        const chapUrl = `https://api.comizy.io/titles/${titleId.trim()}/chapters`;
         const chapResponse = await fetch(chapUrl);
         const chapJson = await chapResponse.json();
 
@@ -69,7 +69,7 @@ async function extractChapters(url) {
             results.push([
                 String(chapterNum),
                 [{
-                    id: "https://mangak.io" + chapter.url,
+                    id: "https://comizy.io" + chapter.url,
                     chapter: parseFloat(chapterNum) || 0,
                     scanlation_group: chapter.name || `Chapter ${chapterNum}`
                 }]
@@ -94,15 +94,19 @@ async function extractImages(url) {
         const match = jsonRegex.exec(html);
         if (match) {
             const data = JSON.parse(match[1]);
-            const images = data.props?.pageProps?.initialChapter?.images || [];
-            const processedImages = images.map(img => "https://passthrough-worker.simplepostrequest.workers.dev/?simple=" + img.trim() + "&referer=https://mangabuddy.com");
+            const ch = data.props?.pageProps?.initialChapter || {};
+            const images = ch.pages || ch.images || [];
+            const processedImages = images.map(img => {
+                const u = (typeof img === "string") ? img : (img && (img.url || img.src)) || "";
+                return u ? "https://passthrough-worker.simplepostrequest.workers.dev/?simple=" + u.trim() + "&referer=https://comizy.io" : "";
+            }).filter(Boolean);
             results.push(...processedImages);
         } else {
             const regex = /var chapImages = '([^']*)'/;
             const legacyMatch = regex.exec(html);
             if (legacyMatch) {
                 const images = legacyMatch[1].split(',');
-                const processedImages = images.map(img => "https://passthrough-worker.simplepostrequest.workers.dev/?simple=" + img.trim() + "&referer=https://mangabuddy.com");
+                const processedImages = images.map(img => "https://passthrough-worker.simplepostrequest.workers.dev/?simple=" + img.trim() + "&referer=https://comizy.io");
                 results.push(...processedImages);
             }
         }
