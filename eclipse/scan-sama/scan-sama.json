@@ -1,6 +1,6 @@
 {
   "sourceName": "Scan Sama (Eclipse)",
-  "version": "1.2.4-e2",
+  "version": "1.3.0-e2",
   "language": "French",
   "languageType": [
     "Translated"
@@ -8,8 +8,8 @@
   "streamType": "mangas",
   "type": "mangas",
   "quality": "N/A",
-  "baseUrl": "https://anime-sama.to/",
-  "searchBaseUrl": "https://anime-sama.to/?keyword=%s",
+  "baseUrl": "https://anime-sama.tv/",
+  "searchBaseUrl": "https://anime-sama.tv/?keyword=%s",
   "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/scan-sama/scan-sama.js",
   "scriptURL": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/scan-sama/scan-sama.js",
   "iconURL": "https://raw.githubusercontent.com/Anime-Sama/IMG/img/autres/logo.png",
@@ -20,7 +20,7 @@
     "url": "https://github.com/xdfkenny"
   },
   "asyncJS": true,
-  "baseURL": "https://anime-sama.to/",
-  "searchBaseURL": "https://anime-sama.to/catalogue/",
+  "baseURL": "https://anime-sama.tv/",
+  "searchBaseURL": "https://anime-sama.tv/catalogue/",
   "supportsEclipse": true
 }

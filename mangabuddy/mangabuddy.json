@@ -1,7 +1,7 @@
 {
   "sourceName": "MangaBuddy",
   "iconURL": "https://mangabuddy.com/static/sites/mangabuddy/icons/apple-touch-icon.png",
-  "version": "2.2",
+  "version": "2.3",
   "language": "English",
   "languageType": [
     "Translated"
@@ -23,6 +23,6 @@
   "streamType": "mangas",
   "quality": "N/A",
   "asyncJS": true,
-  "baseUrl": "https://mangak.io/",
-  "searchBaseUrl": "https://mangak.io/search?q=%s"
+  "baseUrl": "https://comizy.io/",
+  "searchBaseUrl": "https://comizy.io/search?q=%s"
 }

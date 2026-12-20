@@ -133,37 +133,63 @@
     }
 })();
 
+// NovelFire's reader network moved to Novel Phoenix (novelphoenix.com);
+// novelfire.net is behind a Cloudflare challenge / dead origin from most
+// egresses. Novel Phoenix serves the same catalogue and page markup.
+const NF_BASE = 'https://novelphoenix.com';
+
+function nfStrip(html) {
+    return String(html || '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#0?39;|&apos;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/\s*\n\s*/g, '\n')
+        .trim();
+}
+
 async function searchResults(keyword) {
     try {
         const encodedKeyword = encodeURIComponent(keyword);
-        const responseText = await soraFetch(`https://novelfire.net/ajax/searchLive?keyword=${encodedKeyword}&type=title`);
-        const data = await responseText.json();
-
-        // const html = data.html;
-        // const results = [];
-
-        // const regex = /<a href="([^"]+)">[\s\S]*?<img src="([^"]+)">[\s\S]*?<h4 class="novel-title[^>]*">([^<]+)<\/h4>/g;
-
-        // let match;
-        // while ((match = regex.exec(html)) !== null) {
-        //     results.push({
-        //         title: match[3].trim(),
-        //         image: match[2].trim(),
-        //         href: match[1].trim()
-        //     });
-        // }
-
-        const results = data.data.map(item => ({
-            title: item.title,
-            image: `https://novelfire.net/${item.image}`,
-            href: `https://novelfire.net/book/${item.slug}`,
-        }));
-
+        const response = await soraFetch(`${NF_BASE}/search?keyword=${encodedKeyword}`);
+        if (!response) throw new Error('no response');
+        const html = await response.text();
+        const results = [];
+        const seen = {};
+        const re = /<li class="novel-item">[\s\S]*?<a href="([^"]+)"[\s\S]*?<img[^>]+src="([^"]+)"[\s\S]*?<h4 class="novel-title[^>]*>([^<]+)<\/h4>/g;
+        let match;
+        while ((match = re.exec(html)) !== null) {
+            const href = match[1].startsWith('http') ? match[1] : NF_BASE + match[1];
+            if (seen[href]) continue;
+            seen[href] = true;
+            let image = match[2].trim();
+            if (image && !image.startsWith('http')) image = NF_BASE + image;
+            results.push({
+                title: nfStrip(match[3]),
+                image: image,
+                href: href
+            });
+        }
+        if (!results.length) {
+            // Legacy JSON autocomplete (still answers on some mirrors).
+            const responseText = await soraFetch(`https://novelfire.net/ajax/searchLive?keyword=${encodedKeyword}&type=title`);
+            const data = await responseText.json();
+            (data && data.data || []).forEach(item => results.push({
+                title: item.title,
+                image: item.image ? `https://novelfire.net/${item.image}` : '',
+                href: `${NF_BASE}/novel/${item.slug}`
+            }));
+        }
         console.log(results);
         return JSON.stringify(results);
     } catch (error) {
         console.log('Fetch error in searchResults: ' + error);
-        return JSON.stringify([{ title: 'Error', image: '', href: '' }]);
+        return JSON.stringify([]);
     }
 }
 
@@ -172,9 +198,15 @@ async function extractDetails(url) {
         const response = await soraFetch(url);
         const htmlText = await response.text();
 
-        // Extract description
-        const descriptionMatch = htmlText.match(/<p class="description">([\s\S]*?)<\/p>/);
-        const description = descriptionMatch ? descriptionMatch[1].trim() : 'No description available';
+        // Extract description (Novel Phoenix: .summary > .content.expand-wrapper)
+        let description = 'No description available';
+        const summaryMatch = htmlText.match(/<div class="summary">[\s\S]*?<div class="content[^"]*">([\s\S]*?)<\/div>/i);
+        if (summaryMatch) {
+            description = nfStrip(summaryMatch[1]) || description;
+        } else {
+            const descriptionMatch = htmlText.match(/<p class="description">([\s\S]*?)<\/p>/);
+            if (descriptionMatch) description = nfStrip(descriptionMatch[1]);
+        }
 
         // Author(s)
         const authorMatch = htmlText.match(/<div class="author">[\s\S]*?<span>Author:<\/span>([\s\S]*?)<\/div>/);
@@ -198,7 +230,7 @@ async function extractDetails(url) {
         const rating = ratingMatch ? ratingMatch[1] : 'Unknown';
 
         // Chapters
-        const chaptersMatch = htmlText.match(/<i class="icon-book-open"><\/i>\s*(\d+)\s*<\/strong><small>Chapters<\/small>/);
+        const chaptersMatch = htmlText.match(/(\d+)\s*<\/strong>\s*<small>\s*Chapters/i);
         const chapters = chaptersMatch ? chaptersMatch[1] : 'Unknown';
 
         // Views
@@ -255,8 +287,9 @@ async function extractChapters(url) {
         const response = await soraFetch(url);
         const htmlText = await response.text();
 
-        const chaptersMatch = htmlText.match(/<i class="icon-book-open"><\/i>\s*(\d+)\s*<\/strong><small>Chapters<\/small>/);
-        const chaptersNumber = chaptersMatch ? chaptersMatch[1] : 'Unknown';
+        // Novel Phoenix: <strong><i class="icon-book-open"></i> 635</strong><small>Chapters</small>
+        const chaptersMatch = htmlText.match(/(\d+)\s*<\/strong>\s*<small>\s*Chapters/i);
+        const chaptersNumber = chaptersMatch ? parseInt(chaptersMatch[1], 10) : 0;
 
         let chapters = [];
 

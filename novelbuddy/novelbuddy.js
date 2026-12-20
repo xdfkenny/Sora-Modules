@@ -1,9 +1,9 @@
-const BASE_URL = "https://novelbuddy.com";
+const BASE_URL = "https://novelbuddy.me";
 const API_URL = "https://api.novelbuddy.me";
 
 async function searchResults(keyword) {
     try {
-        const responseText = await soraFetch(`https://novelbuddy.com/search?q=${encodeURIComponent(keyword)}`);
+        const responseText = await soraFetch(`${BASE_URL}/search?q=${encodeURIComponent(keyword)}`);
         const html = await responseText.text();
         const items = extractNextData(html, "ssrItems");
         const results = [];

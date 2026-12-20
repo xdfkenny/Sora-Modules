@@ -1,10 +1,10 @@
 /* MangaBall — Shirox manga source module
  * Author: Jay
- * Site: https://mangaball.com   API: https://api.mangaball.com/api/v1
+ * Site: https://mangaball.net   API: https://api.mangaball.net/api/v1
  */
 
-const SITE = "https://mangaball.com";
-const API = "https://api.mangaball.com/api/v1";
+const SITE = "https://mangaball.net";
+const API = "https://api.mangaball.net/api/v1";
 const COVER_CDN = "https://bulbasaur.poke-black-and-white.net/covers/";
 
 /* Hide adult / hentai titles from search results. */
@@ -21,8 +21,10 @@ const COVER_THUMB_SIZE = 512;
  * set to [] to pull every language MangaBall has (slow on big series). */
 const CHAPTER_LANGUAGES = ["en"];
 
-const CHAPTER_LIMIT = 500;
-const MAX_CHAPTER_PAGES = 4;
+// The API's edge now Cloudflare-403s limit >= 500; 200 is accepted and keeps
+// long series (One Piece, 1200+ chapters) to a handful of pages.
+const CHAPTER_LIMIT = 200;
+const MAX_CHAPTER_PAGES = 10;
 const MAX_VARIANTS_PER_CHAPTER = 10;
 
 /* Upstream source quality. MangaBall mirrors other sites and labels each
@@ -84,6 +86,7 @@ async function soraFetch(url, options) {
     if (!options) options = {};
     const headers = options.headers || {};
     if (!headers["Accept"]) headers["Accept"] = "application/json, text/plain, */*";
+    if (!headers["User-Agent"]) headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36";
     if (!headers["Origin"]) headers["Origin"] = SITE;
     if (!headers["Referer"]) headers["Referer"] = SITE + "/";
     try {
@@ -395,31 +398,8 @@ async function extractChapters(url) {
 
         for (let w = 0; w < wanted.length; w++) {
             const code = wanted[w];
-            let page = 1;
-            let totalPages = 1;
-
-            while (page <= totalPages && page <= MAX_CHAPTER_PAGES) {
-                let listUrl = API + "/title/chapter-listing"
-                    + "?title_id=" + titleId
-                    + "&page=" + page
-                    + "&limit=" + CHAPTER_LIMIT
-                    + "&sort_order=desc";
-                if (code) listUrl += "&lang=" + encodeURIComponent(code);
-
-                const response = await soraFetch(listUrl, { method: "GET" });
-                if (!response) break;
-
-                let json = null;
-                try { json = await response.json(); } catch (e) { json = null; }
-                const data = json && Array.isArray(json.data) ? json.data : [];
-                for (let i = 0; i < data.length; i++) raw.push(data[i]);
-
-                if (json && json.pagination && json.pagination.total_pages) {
-                    totalPages = parseInt(json.pagination.total_pages, 10) || 1;
-                }
-                if (data.length === 0) break;
-                page++;
-            }
+            const rows = await fetchListingAll(titleId, code);
+            for (let i = 0; i < rows.length; i++) raw.push(rows[i]);
         }
 
         console.log("extractChapters uploads: " + raw.length);
@@ -525,7 +505,7 @@ async function extractChapters(url) {
 /* Page-image CDN gate. The manga reader attaches only the manifest
  * baseUrl as Referer to image loads (module JS cannot set image headers),
  * and the Pokemon-named storage hosts differ in what they demand:
- *   - *.red-and-blue.net  : Referer https://mangaball.com/ alone is enough
+ *   - *.red-and-blue.net  : Referer https://mangaball.net/ alone is enough
  *   - *.poke-black-and-white.net : also needs a full browser User-Agent,
  *     which the reader's image loader does not send -> reader shows 403s
  * So before handing URLs back we probe page 1 with a ranged GET carrying
@@ -533,7 +513,7 @@ async function extractChapters(url) {
  * the same chapter number (variant list from extractChapters) until we
  * find one hosted on a reader-compatible CDN. */
 
-const IMAGE_PROBE_REFERER = "https://mangaball.com/";
+const IMAGE_PROBE_REFERER = "https://mangaball.net/";
 
 /* True when the reader (Referer-only image requests) can load this URL. */
 async function readerCanLoad(url) {
@@ -575,6 +555,43 @@ async function fetchChapterDetail(chapterId, chapterNum) {
     return null;
 }
 
+async function fetchListingPage(titleId, code, page) {
+    let listUrl = API + "/title/chapter-listing"
+        + "?title_id=" + titleId
+        + "&page=" + page
+        + "&limit=" + CHAPTER_LIMIT
+        + "&sort_order=desc";
+    if (code) listUrl += "&lang=" + encodeURIComponent(code);
+    const response = await soraFetch(listUrl, { method: "GET" });
+    if (!response) return { data: [], totalPages: 1 };
+    let json = null;
+    try { json = await response.json(); } catch (e) { json = null; }
+    const data = json && Array.isArray(json.data) ? json.data : [];
+    let totalPages = 1;
+    if (json && json.pagination && json.pagination.total_pages) {
+        totalPages = parseInt(json.pagination.total_pages, 10) || 1;
+    }
+    return { data: data, totalPages: totalPages };
+}
+
+/* All listing pages for one language. Page 1 reveals total_pages; the rest
+ * are fetched in parallel (One Piece is 7x200 chapters and sequential pages
+ * blew the app's chapter budget). */
+async function fetchListingAll(titleId, code) {
+    const first = await fetchListingPage(titleId, code, 1);
+    const out = first.data.slice();
+    const total = Math.min(first.totalPages || 1, MAX_CHAPTER_PAGES);
+    if (total > 1) {
+        const jobs = [];
+        for (let p = 2; p <= total; p++) jobs.push(fetchListingPage(titleId, code, p));
+        const rest = await Promise.all(jobs);
+        for (let i = 0; i < rest.length; i++) {
+            for (let j = 0; j < rest[i].data.length; j++) out.push(rest[i].data[j]);
+        }
+    }
+    return out;
+}
+
 /* All uploads (reader's preferred language) of one chapter number, best
  * scan first — the same ranking extractChapters uses. */
 async function variantUploads(titleId, number) {
@@ -583,27 +600,8 @@ async function variantUploads(titleId, number) {
     const raw = [];
     for (let w = 0; w < wanted.length; w++) {
         const code = wanted[w];
-        let page = 1;
-        let totalPages = 1;
-        while (page <= totalPages && page <= MAX_CHAPTER_PAGES) {
-            let listUrl = API + "/title/chapter-listing"
-                + "?title_id=" + titleId
-                + "&page=" + page
-                + "&limit=" + CHAPTER_LIMIT
-                + "&sort_order=desc";
-            if (code) listUrl += "&lang=" + encodeURIComponent(code);
-            const response = await soraFetch(listUrl, { method: "GET" });
-            if (!response) break;
-            let json = null;
-            try { json = await response.json(); } catch (e) { json = null; }
-            const data = json && Array.isArray(json.data) ? json.data : [];
-            for (let i = 0; i < data.length; i++) raw.push(data[i]);
-            if (json && json.pagination && json.pagination.total_pages) {
-                totalPages = parseInt(json.pagination.total_pages, 10) || 1;
-            }
-            if (data.length === 0) break;
-            page++;
-        }
+        const rows = await fetchListingAll(titleId, code);
+        for (let i = 0; i < rows.length; i++) raw.push(rows[i]);
     }
 
     const buckets = {};
@@ -748,8 +746,8 @@ async function extractImages(url) {
 /* Compatibility aliases: older Luna/Shirox builds call the legacy names
  * (searchContent/getContentData/getChapters/getChapterImages); current
  * builds call the names above. Page-image URLs need the platform Referer
- * (manifest baseUrl = https://mangaball.com/) — the poke-black-and-white /
- * red-and-blue CDN 403s any request without a mangaball.com Referer. */
+ * (manifest baseUrl = https://mangaball.net/) — the poke-black-and-white /
+ * red-and-blue CDN 403s any request without a mangaball.net Referer. */
 async function searchContent(input, page) { return searchResults(input, page); }
 async function getContentData(input) { return extractDetails(input); }
 async function getChapters(input) { return extractChapters(input); }

@@ -95,12 +95,29 @@ async function searchResults(keyword) {
 
         sendLog("Total cards found:", cards.length);
 
+        // Rank exact/prefix title matches first and prefer the shortest
+        // matching title: "one piece" returns 14 results with spin-offs
+        // ("LEGO ONE PIECE Latino", movies) ahead of the main series.
+        const q = String(keyword || "").trim().toLowerCase();
+        cards.sort(function(a, b) {
+            function rank(t) {
+                const s = String(t || "").trim().toLowerCase();
+                if (s === q) return 0;
+                if (s.indexOf(q) === 0) return 1;
+                if (s.indexOf(q) !== -1) return 2;
+                return 3;
+            }
+            const ra = rank(a.title), rb = rank(b.title);
+            if (ra !== rb) return ra - rb;
+            return String(a.title).length - String(b.title).length;
+        });
+
         return cards.length > 0
             ? JSON.stringify(cards)
-            : JSON.stringify([{ title: "No results found", image: "", href: "" }]);
+            : JSON.stringify([]);
     } catch (error) {
         sendLog("Error:", error);
-        return JSON.stringify([{ title: "Error", image: "", href: "" }]);
+        return JSON.stringify([]);
     }
 }
 
@@ -182,7 +199,7 @@ async function extractEpisodes(url) {
     sendLog("Total episodes found:", episodes.length);
     sendLog(episodes);
     if (episodes.length === 0) {
-      return JSON.stringify([{ href: "", number: "" }]);
+      return JSON.stringify([]);
     }
 
 
@@ -217,6 +234,16 @@ try {
   // Prefer stable direct-host mirrors (mp4upload) over short-lived signed
   // Voe download URLs when both are present.
   streams.sort((a, b) => (/mp4/i.test(b.title) ? 1 : 0) - (/mp4/i.test(a.title) ? 1 : 0));
+  // Voe's latencywriter-uplink CDN rejects desktop/VLC user agents with a
+  // 403 text/html shell and serves the MP4 to mobile browser UAs (verified
+  // live 2026-12-20). Attach the headers so the player's request plays.
+  streams = streams.map(function(s) {
+    s.headers = Object.assign({
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36",
+      "Referer": "https://latanime.org/"
+    }, s.headers || {});
+    return s;
+  });
   let returnedStreams = {
     streams: streams,
   }

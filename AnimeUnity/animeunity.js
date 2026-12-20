@@ -2,7 +2,7 @@
  * + vixcloud embed (stream).
  *
  * Domain history: animeunity.so (2026-10, NXDOMAIN) → animeunity.to →
- * animeunity.co (2026-11-09 rotation) → animeunity.cx (2026-11-26, .co now
+ * animeunity.co (2026-11-09 rotation) → animeunity.cv (2026-11-26, .co now
  * 301s here). The site was also rebuilt as a Laravel + Inertia (Vue) app:
  *
  *   GET /api/archive?query=<kw>          → paginated {data:[{id,slug,title,
@@ -22,7 +22,7 @@
  * markup is gone; that is why search returned 0 after the domain rotation).
  */
 
-const AU_BASE = "https://animeunity.cx";
+const AU_BASE = "https://animeunity.cv";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +

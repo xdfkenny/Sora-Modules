@@ -171,52 +171,50 @@ const KEYGEN_URLS = [
     'https://raw.githubusercontent.com/sdaqo/anipy-cli/key-gen/scripts/keygen/keygen.json'
 ];
 
-// Key = partB XOR mask(189); mask blocks/consts extracted from the mkissa.to
-// crypto chunk DmW2_MRj.js (site moved to a SvelteKit build; decoded the
-// obfuscated string table + rotator IIFE). Verified live 2026-11-12: k9/k7/k2
-// bootstrap -> 200; chapterPages decrypts.
-// Boot token algorithm (two-stage HMAC, build 189):
+// Key = partB XOR mask(194); mask blocks/consts extracted from the live
+// mkissa.to crypto chunk _fndRr3w.js (build 194, verified 2026-12-02).
+// Boot token algorithm (two-stage HMAC, build 194):
 //   f    = HMAC(mask, AA_BOOT_PREFIX + build_id)
-//   boot = hex(HMAC(f, epoch|lane|group|host|buildId))   // "|" -joined
+//   boot = hex(HMAC(f, lane/group/epoch/buildId/host))   // "/" -joined
+// Epochs changed in build 194: yearly, floor(now/315360000000).
 // Note: content lanes are routed per persisted query — chapterPages runs on
 // k9, episode on k7, music on k2 (the app's lane router). This module
 // only calls chapterPages, so the fallback lane is k9.
 const FALLBACK_KEYGEN = {
-    build_id: '189',
-    epoch: 2967,
+    build_id: '194',
+    epoch: 5,
     lane: 'k9',
-    key: 'c4e1d78dd3ad5068792872565dd2a42edf2297b9a6edbebcea9abf2d72fe6726',
+    key: '0b15a379d221e17ec2a93b49c8e9d424382e549138820adb938c42626fc18f7c',
     static_key: 'Xot36i3lK3:v1'
 };
 
-// Self-bootstrap inputs (extracted from the mkissa.to crypto chunk DmW2_MRj.js,
-// build 189 — decoded via the chunk's string table + push/shift rotator).
+// Self-bootstrap inputs (extracted from the live mkissa.to crypto chunk
+// _fndRr3w.js, build 194 — verified 2026-12-02).
 // The client derives its own AES key without any secret server round-trip:
 //   embed[i]   = concat(base64decode(mask blocks))          [32 bytes]
 //   salt[i]    = (buildId.charCodeAt(i % len) || 0)
 //                ^ ((i * AA_SALT_MUL + AA_SALT_ADD) & 255)
 //   linear[i]  = ((i >> 3) * AA_FRAG_MUL + (i % 8) * AA_FRAG_ADD) & 255
 //   mask[i]    = embed[i] ^ salt[i] ^ linear[i]
-// The chunk's Df config also carries envXor:12, but the PRODUCTION runtime
-// applies envXor=0 (verified 2026-11-12: matching the live x-aa-boot required
-// the raw mask; any extra xor is rejected with invalid_boot_token). If a
-// future build rejects tokens, sweep envXor 0..255 before assuming the blocks
-// changed.
+// The chunk's Df config carries envXor:237, but PRODUCTION applies envXor=0
+// (verified 2026-12-02: matching the live x-aa-boot required the raw mask; any
+// extra xor is rejected with invalid_boot_token). If a future build rejects
+// tokens, sweep envXor 0..255 before assuming the blocks changed.
 //   hmacKey    = HMAC-SHA256(mask, AA_BOOT_PREFIX + buildId)
-//   bootTok    = hex(HMAC-SHA256(hmacKey, `${epoch}:${lane}:${group}:${host}:${buildId}`))
-//                — build 189 uses "|" as the separator (chunk's Df.join)
+//   bootTok    = hex(HMAC-SHA256(hmacKey, `${lane}/${group}/${epoch}/${buildId}/${host}`))
 //   GET {AA_BOOTSTRAP_URL}?buildId=<id>&k=<lane>  (x-build-id / x-aa-boot headers)
 //   key        = first32(base64decode(partB)) XOR mask
-// Epochs are 7-day (floor(now/604800000)); during the first day of an epoch the
-// previous one is still accepted. group is "mkissa" for the public hosts, and
-// the boot message uses the FULL host (with TLD), not the stripped first segment.
-const AA_MASK_BLOCKS = ['pF98Ab2CCc0=', 'gEhpQrtSn+M=', 'oPeHj9dBNTU=', '7XcuzKoXhgs='];
-const AA_SALT_MUL = 175;
-const AA_SALT_ADD = 202;
-const AA_FRAG_MUL = 129;
-const AA_FRAG_ADD = 61;
-const AA_BOOT_PREFIX = 'iGmNgPGdi:';
-const AA_WEEK_MS = 604800000;
+// Epochs are YEARLY from build 194: floor(now/315360000000); during the first
+// day of an epoch the previous one is still accepted. group is "mkissa" for the
+// public hosts, and the boot message uses the FULL host (with TLD), not the
+// stripped first segment.
+const AA_MASK_BLOCKS = ['NKe0NQ0FK68=', '3Lk7k/fAQC8=', '444mAPtxkZ0=', 'FQ4enDwLmf8='];
+const AA_SALT_MUL = 178;
+const AA_SALT_ADD = 186;
+const AA_FRAG_MUL = 102;
+const AA_FRAG_ADD = 196;
+const AA_BOOT_PREFIX = '5QBMvTG:';
+const AA_EPOCH_MS = 315360000000;
 const AA_DAY_MS = 86400000;
 const AA_BOOTSTRAP_URL = 'https://api.mkissa.net/client-crypto/v1/bootstrap';
 const AA_BOOT_HOST = 'mkissa.to';
@@ -230,7 +228,7 @@ const DEFAULT_CHAPTER_HEAD = 'https://aln.youtube-anime.com/';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
-console.log('[AllMangaNovels] module script loaded v1.7.0-e2 (build 189 keygen, k9 chapterPages lane + self-bootstrap + fetchv2 impersonate:chrome, kanzen-env safe)');
+console.log('[AllMangaNovels] module script loaded v1.8.0-e2 (build 194 keygen, k9 chapterPages lane + self-bootstrap + fetchv2 impersonate:chrome, kanzen-env safe)');
 
 /* ---- fetch bridge --------------------------------------------------------- */
 
@@ -796,11 +794,11 @@ async function aaBootstrapFor(lane, epoch) {
     try {
         const mask = aaBuildMask(String(FALLBACK_KEYGEN.build_id));
         const hmacKey = aaHmacSha256(mask, aaAscii(AA_BOOT_PREFIX + FALLBACK_KEYGEN.build_id));
-        // mkissa build 189: message is epoch|lane|group|host|buildId joined by
-        // "|" (chunk Df.parts order, verified live 2026-11-12:
-        // "2967|k9|mkissa|mkissa.to|189" -> 200).
-        // Older compositions (build 181 ":" layout, 179, 175, 166/141) are
-        // kept as fallbacks — tried in order on rejection.
+        // mkissa build 194: message is lane/group/epoch/buildId/host joined by
+        // "/" (verified live 2026-12-02: "k9/mkissa/5/194/mkissa.to" -> 200).
+        // Older compositions (build 189 "|" layout, 181 ":" layout, 179, 175,
+        // 166/141) are kept as fallbacks — tried in order on rejection.
+        const msg194 = [lane, AA_BOOT_GROUP, String(epoch), FALLBACK_KEYGEN.build_id, AA_BOOT_HOST].join('/');
         const msg189 = [String(epoch), lane, AA_BOOT_GROUP, AA_BOOT_HOST, FALLBACK_KEYGEN.build_id].join('|');
         const msg181 = [FALLBACK_KEYGEN.build_id, AA_BOOT_GROUP, AA_BOOT_HOST, String(epoch), lane].join(':');
         const msgNew = [FALLBACK_KEYGEN.build_id, AA_BOOT_GROUP, lane, String(epoch), AA_BOOT_HOST].join('|');
@@ -808,9 +806,15 @@ async function aaBootstrapFor(lane, epoch) {
         const msgOld = AA_BOOT_GROUP + ':' + lane + ':' + epoch + ':' + AA_BOOT_HOST + ':' + FALLBACK_KEYGEN.build_id;
         const url = AA_BOOTSTRAP_URL + '?buildId=' + encodeURIComponent(FALLBACK_KEYGEN.build_id) +
             '&k=' + encodeURIComponent(lane);
-        let j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg189))));
+        let j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg194))));
+        if (!j) {
+            j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg189))));
+        }
         if (!j) {
             j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msg181))));
+        }
+        if (!j) {
+            j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msgNew))));
         }
         if (!j) {
             j = await aaBootstrapOnce(url, aaHex(aaHmacSha256(hmacKey, aaAscii(msgNew))));
@@ -845,8 +849,9 @@ async function aaFetchRemoteKeys(lane) {
     const now = Date.now();
     if (aaKeyCache.keys && now - aaKeyCache.ts < 90000) return aaKeyCache.keys;
 
-    const curEpoch = Math.floor(now / AA_WEEK_MS);
-    const prevEpoch = (now - curEpoch * AA_WEEK_MS < AA_DAY_MS && curEpoch > 0) ? curEpoch - 1 : curEpoch;
+    // Build 194+ epochs are yearly (365-day) periods from the Unix epoch.
+    const curEpoch = Math.floor(now / AA_EPOCH_MS);
+    const prevEpoch = (now - curEpoch * AA_EPOCH_MS < AA_DAY_MS && curEpoch > 0) ? curEpoch - 1 : curEpoch;
     const useLane = lane || FALLBACK_KEYGEN.lane;
     for (const ep of [curEpoch, prevEpoch]) {
         const keys = await aaBootstrapFor(useLane, ep);
@@ -953,6 +958,25 @@ async function apiQuery(variables, hash, options) {
     return null;
 }
 
+// Direct GraphQL POST (no persisted-query hash). The live APQ entry for
+// HASH_MANGA returns an empty availableChaptersDetail while the same fields
+// via an ordinary query return the full chapter list.
+async function apiRawQuery(queryText, variables, options) {
+    const opts = options || {};
+    const headers = apiHeaders(Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {}));
+    const payload = { query: queryText, variables: variables || {} };
+    if (opts.extensions) payload.extensions = opts.extensions;
+    const body = JSON.stringify(payload);
+    for (let i = 0; i < API_URLS.length; i++) {
+        const resp = await soraFetchTimed(API_URLS[i], { method: 'POST', headers: headers, body: body, impersonate: 'chrome' }, opts.timeout || 12000);
+        if (!resp) continue;
+        if (typeof resp.status === 'number' && resp.status >= 400) continue;
+        const json = await jsonSafe(resp);
+        if (json) return json;
+    }
+    return null;
+}
+
 async function mangaSearch(keyword) {
     const variables = {
         search: { query: String(keyword || ''), isManga: true },
@@ -973,7 +997,35 @@ async function mangaDetail(mangaId) {
 
 // chapterPages is gated by the aaReq token; on AA_CRYPTO_STALE/MISSING the
 // keygen is refreshed and the call retried once (same as the anime module).
+// Unauthenticated read query for chapter page images (same ChaptersConnection
+// shape). chaptersForRead answers without the aaReq token while chapterPages
+// now returns null-filled edges for old persisted hashes. Verified 2026-12-20.
+const CHAPTERS_FOR_READ_QUERY = "query($mangaId:String!,$translationType:VaildTranslationTypeMangaEnumType!,$chapterString:String!,$page:Int,$limit:Int!,$offset:Int){chaptersForRead(mangaId:$mangaId,translationType:$translationType,chapterString:$chapterString,page:$page,limit:$limit,offset:$offset){edges{pictureUrls pictureServers pictureUrlHead sourceName sourceUrl notes}}}";
+
+async function mangaChaptersForRead(mangaId, chapterString, translationType) {
+    try {
+        const variables = {
+            mangaId: mangaId,
+            translationType: translationType || 'sub',
+            chapterString: String(chapterString),
+            page: 1,
+            limit: 500,
+            offset: 0
+        };
+        const json = await apiRawQuery(CHAPTERS_FOR_READ_QUERY, variables, { timeout: 15000 });
+        if (!json || !json.data || !json.data.chaptersForRead) return null;
+        const conn = json.data.chaptersForRead;
+        const edges = conn.edges || [];
+        if (!edges.some(function(e) { return e && Array.isArray(e.pictureUrls) && e.pictureUrls.length; })) return null;
+        return { chapterPages: conn };
+    } catch (e) {
+        return null;
+    }
+}
+
 async function mangaChapterPages(mangaId, chapterString, translationType) {
+    const directRead = await mangaChaptersForRead(mangaId, chapterString, translationType);
+    if (directRead) return directRead;
     let keys = aaGetKeys();
     let parsed = await mangaChapterPagesOnce(keys, mangaId, chapterString, translationType);
     if (!parsed) {
@@ -1159,7 +1211,15 @@ async function extractChapters(url) {
         if (cached) return cached;
 
         const manga = await mangaDetail(mangaId);
-        const list = (manga && manga.availableChaptersDetail && manga.availableChaptersDetail.sub) || [];
+        let list = (manga && manga.availableChaptersDetail && manga.availableChaptersDetail.sub) || [];
+        if (!list.length) {
+            const direct = await apiRawQuery(
+                'query($mangaId: String!) { manga(_id: $mangaId) { availableChaptersDetail } }',
+                { mangaId: mangaId },
+                { timeout: 10000 }
+            );
+            list = (direct && direct.data && direct.data.manga && direct.data.manga.availableChaptersDetail && direct.data.manga.availableChaptersDetail.sub) || [];
+        }
         if (!list.length) return { en: [] };
 
         // The API returns chapters newest-first; present them ascending.

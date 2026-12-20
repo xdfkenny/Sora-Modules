@@ -1,7 +1,7 @@
 {
   "sourceName": "MangaBall",
   "iconURL": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/MangaBall/Icon.png",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "language": "English",
   "languageType": [
     "Translated"
@@ -16,8 +16,8 @@
   "type": "mangas",
   "supportsShirox": true,
   "supportsLuna": true,
-  "baseUrl": "https://mangaball.com/",
-  "searchBaseUrl": "https://api.mangaball.com/api/v1/title/search-advanced?keyword=%s&sort_by=lastupdate&sort_order=desc&tag_mode=AND&use_user_settings=false&page=1&limit=36",
+  "baseUrl": "https://mangaball.net/",
+  "searchBaseUrl": "https://api.mangaball.net/api/v1/title/search-advanced?keyword=%s&sort_by=lastupdate&sort_order=desc&tag_mode=AND&use_user_settings=false&page=1&limit=36",
   "streamType": "mangas",
   "quality": "N/A",
   "asyncJS": true,
