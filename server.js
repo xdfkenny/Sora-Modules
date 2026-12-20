@@ -180,7 +180,7 @@ function curlRequest(url, opts) {
       if (!bin) return reject(new Error('curl no disponible'));
       const method = opts.method || 'GET';
       const tmp = path.join(os.tmpdir(), 'xdf_hdrs_' + process.pid + '_' + Date.now() + '.txt');
-      const args = ['-sS', '--max-time', '30'];
+      const args = ['-sS', '--max-time', '12'];
       if (method === 'HEAD') {
         args.push('-I');
       } else {
@@ -206,20 +206,35 @@ function curlRequest(url, opts) {
 }
 
 async function httpRequest(url, opts) {
-  if (curlPath !== '') {
-    try { return await curlRequest(url, opts); }
-    catch (e) { /* fall through to fetch */ }
+  let lastErr = null;
+  // The local test host sits behind a flaky tunnel: retry connection-level
+  // failures a few times before giving up (HTTP 4xx/5xx responses are
+  // returned immediately and never retried).
+  for (let attempt = 0; attempt < 8; attempt++) {
+    if (curlPath !== '') {
+      try {
+        const r = await curlRequest(url, opts);
+        if (r.status > 0) return r;
+        lastErr = new Error('curl: empty status');
+      } catch (e) { lastErr = e; }
+    }
+    try {
+      const fetchOpts = { method: opts.method || 'GET', headers: {}, redirect: 'follow' };
+      for (const k in (opts.headers || {})) fetchOpts.headers[k] = opts.headers[k];
+      if (opts.body != null) fetchOpts.body = opts.body;
+      const resp = await fetch(url, fetchOpts);
+      return { ok: resp.ok, status: resp.status, text: await resp.text(), finalUrl: resp.url, headers: resp.headers };
+    } catch (e) { lastErr = e; }
+    if (attempt < 7) await new Promise(r => setTimeout(r, 100));
   }
-  const fetchOpts = { method: opts.method || 'GET', headers: {}, redirect: 'follow' };
-  for (const k in (opts.headers || {})) fetchOpts.headers[k] = opts.headers[k];
-  if (opts.body != null) fetchOpts.body = opts.body;
-  const resp = await fetch(url, fetchOpts);
-  return { ok: resp.ok, status: resp.status, text: await resp.text(), finalUrl: resp.url, headers: resp.headers };
+  throw lastErr || new Error('fetch failed');
 }
 
 function loadModule(src) {
   const fetcher = makeFetcher();
-  const sandboxConsole = { log: () => {}, error: () => {}, warn: () => {} };
+  const sandboxConsole = process.env.DEBUG_MODULES
+    ? console
+    : { log: () => {}, error: () => {}, warn: () => {} };
   const factory = new Function(
     'fetch', 'fetchv2', 'window', 'console', 'location',
     src + '\n;return {' +
@@ -263,11 +278,13 @@ function normalizeStreams(value) {
 }
 
 function mapStream(s) {
-  return {
+  const out = {
     quality: s.quality || s.title || '',
     url: s.url || s.streamUrl || '',
     subtitles: Array.isArray(s.subtitles) ? s.subtitles.join(', ') : (s.subtitles || '')
   };
+  if (s.headers && typeof s.headers === 'object') out.headers = s.headers;
+  return out;
 }
 
 function errText(e) {
@@ -559,4 +576,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, runMediaTest, withTimeout, fetchText, localPathFromOurRawUrl, normalizeArray };
+module.exports = { server, runMediaTest, withTimeout, fetchText, localPathFromOurRawUrl, normalizeArray, loadModule, makeFetcher };

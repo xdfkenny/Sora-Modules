@@ -1,7 +1,7 @@
 ﻿// The site moved .ws -> .gd (the .ws host now 301s, and every redirect-followed
 // ajax/page call answers "File not found" — the ws referer-host check rejects
 // the .gd origin). Use the canonical .gd host directly.
-const BASE_URL = 'https://hydrahd.gd';
+const BASE_URL = 'https://hydrahd.app';
 const STREMIO_OPENSUBTITLES_URL = 'https://opensubtitles-v3.strem.io';
 const EMPIRE_COMMUNITY_URL = 'https://stremio-community-subtitles.top';
 const OS_REST_SEARCH_URL = 'https://rest.opensubtitles.org/search';
@@ -134,7 +134,7 @@ const pageMemo = {};
 const CLOCK_URLS = [
     'https://www.google.com/generate_204',
     'https://cp.cloudflare.com/generate_204',
-    'https://hydrahd.gd/robots.txt'
+    'https://hydrahd.app/robots.txt'
 ];
 function clockFetch(url) {
     try {

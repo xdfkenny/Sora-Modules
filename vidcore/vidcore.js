@@ -180,19 +180,23 @@ async function extractEpisodes(url) {
 
 async function extractStreamUrl(ID) {
     try {
-        let isMovie = ID.includes('movie');
+        const cleanId = String(ID || '').replace(/^\/+/, '');
+        const idParts = cleanId.split('/');
+        let isMovie = idParts[0] === 'movie' || cleanId.includes('movie');
         let tmdbID, seasonNumber = "1", episodeNumber = "1";
         let mediaType = "";
 
-        if (isMovie) {
-            tmdbID = ID.replace('/movie/', '').replace('/', '');
+        if (idParts[0] === 'movie') {
+            tmdbID = idParts[1];
             mediaType = "movie";
-        } else if (ID.includes('tv')) {
-            const parts = ID.split('/');
-            tmdbID = parts[2];
-            seasonNumber = parts[3];
-            episodeNumber = parts[4];
+        } else if (idParts[0] === 'tv') {
+            tmdbID = idParts[1];
+            seasonNumber = idParts[2] || '1';
+            episodeNumber = idParts[3] || '1';
             mediaType = "tv";
+        } else if (isMovie) {
+            tmdbID = cleanId.replace('movie/', '').split('/')[0];
+            mediaType = "movie";
         } else {
             return JSON.stringify({ streams: [] });
         }

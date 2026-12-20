@@ -41,10 +41,10 @@ async function getDomainsList() {
         }
         
         console.log(`[Domaines] ✅ Domaines trouvés : ${domains.join(', ')}`);
-        return domains.length > 0 ? domains : ["anime-sama.to"];
+        return domains.length > 0 ? domains : ["anime-sama.tv"];
     } catch (err) {
-        console.log(`[Domaines] 🚨 Erreur, fallback sur anime-sama.to`);
-        return ["anime-sama.to"];
+        console.log(`[Domaines] 🚨 Erreur, fallback sur anime-sama.tv`);
+        return ["anime-sama.tv"];
     }
 }
 
@@ -88,7 +88,13 @@ async function trySearch(domain, keyword) {
 
 async function searchResults(keyword) {
     try {
-        const domains = await getDomainsList();
+        const domainsRaw = await getDomainsList();
+        // Try the live canonical domain first: the radar lists 6 mirrors and
+        // several are slow/offline this cycle (the .to host is a transfer
+        // page). Probing them in HTML order burned the whole search window.
+        const domains = domainsRaw.indexOf('anime-sama.tv') !== -1
+            ? ['anime-sama.tv'].concat(domainsRaw.filter(d => d !== 'anime-sama.tv'))
+            : domainsRaw;
         console.log(`[Recherche AS] 🔍 Démarrage de la recherche sur ${domains.length} domaines.`);
         
         let finalResults = [];
@@ -198,37 +204,46 @@ async function extractEpisodes(url) {
 
         if (tabs.length === 0) tabs.push({ name: "Saison 1", url: url + "saison1/vostfr/" });
 
-        let results = [];
-        let fallbackSeason = 1;
-
-        for (let tab of tabs) {
+        // Fetch all season/film tabs in parallel: One Piece has 14+ tabs and
+        // sequential fetches exceeded the app's episode budget on slow mirrors.
+        const fetched = await Promise.all(tabs.map(async function(tab) {
             try {
                 const res = await fetchv2(tab.url, headers, "GET");
                 const pageHtml = await res.text();
-                if (!pageHtml || pageHtml.length < 200) continue;
-
+                if (!pageHtml || pageHtml.length < 200) return null;
                 const info = await _asParseSeasonPage(pageHtml);
-                const maxEpisodes = info.epCount;
-                if (maxEpisodes <= 0) continue;
+                if (!info || info.epCount <= 0) return null;
+                return { tab: tab, info: info };
+            } catch (e) { return null; }
+        }));
 
-                let cleanTabName = tab.name.replace(/\(?(VOSTFR|VF)\)?/i, '').trim();
-                let currentSeason = fallbackSeason;
-                let seasonMatch = cleanTabName.match(/saison\s*(\d+)/i);
+        let results = [];
+        let fallbackSeason = 1;
 
-                if (seasonMatch) currentSeason = parseInt(seasonMatch[1]);
-                else if (cleanTabName.toLowerCase().includes('film') || cleanTabName.toLowerCase().includes('oav')) currentSeason = 0;
+        for (let entry of fetched) {
+            if (!entry) continue;
+            const tab = entry.tab;
+            const maxEpisodes = entry.info.epCount;
+            let cleanTabName = tab.name.replace(/\(?(VOSTFR|VF)\)?/i, '').trim();
+            // Derive the season number from the path first (saison7/vostfr ->
+            // 7; film/oav -> 0); labels here are "Saga N ..." and don't say
+            // "saison", which used to mislabel every tab.
+            let currentSeason = fallbackSeason;
+            const pathSeason = tab.url.match(/\/saison(\d+)\//i);
+            if (pathSeason) currentSeason = parseInt(pathSeason[1], 10);
+            else if (/\/(film|oav)\//i.test(tab.url) || /film|oav/i.test(cleanTabName)) currentSeason = 0;
+            const labelSeason = cleanTabName.match(/saison\s*(\d+)/i);
+            if (labelSeason) currentSeason = parseInt(labelSeason[1], 10);
 
-                for (let i = 0; i < maxEpisodes; i++) {
-                    let epHref = `${tab.url}?episode_index=${i}`;
-                    let epTitle = maxEpisodes === 1 ? cleanTabName : `Épisode ${i + 1}`;
-
-                    results.push({
-                        title: epTitle, name: epTitle, href: epHref,
-                        number: i + 1, season: currentSeason
-                    });
-                }
-                if (!cleanTabName.toLowerCase().includes('film')) fallbackSeason++;
-            } catch (e) { }
+            for (let i = 0; i < maxEpisodes; i++) {
+                let epHref = `${tab.url}?episode_index=${i}`;
+                let epTitle = maxEpisodes === 1 ? cleanTabName : `Épisode ${i + 1}`;
+                results.push({
+                    title: epTitle, name: epTitle, href: epHref,
+                    number: i + 1, season: currentSeason
+                });
+            }
+            if (currentSeason > 0) fallbackSeason = Math.max(fallbackSeason, currentSeason + 1);
         }
         return JSON.stringify(results);
     } catch (e) { return JSON.stringify([]); }

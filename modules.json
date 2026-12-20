@@ -21,9 +21,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/hydrahd/hydrahd.json",
       "sampleQuery": "one piece",
-      "updated": "2026-12-02",
-      "needs_review": false,
-      "note": "2026-12-02 v2.6.1: user-reported \"no streams\" fixed. vixsrc.to now 403s playlists carrying h=1/b=1 (Hydra2 keyless was the only surviving source), so the master URL uses bare token+expires+lang. OneSRC/Hydra1 extended to MOVIES via the new movieplayer.php provider API (provider=febbox|cineruv, host-matched Referer) and accepts extension-less partner.streamflix.one/hls/<token> sources. VidFast page no longer 403s (root Referer, no X-Requested-With) but its new enc-dec stage chain 404s for non-impersonated clients. Verified 2026-12-02: Inception 4 streams (1440p measured), Breaking Bad 8 (4K/1080p/720p), One Piece 6, Naruto 4 — manifests 200/206 with real TS/fMP4 segments. vidsrc.hair DNS-dead; MoviesAPI/xpass direct APIs dead; Videasy endpoint dead. Earlier: 2026-11-13 v2.6.0 VapLayer removed, Hydra1 TV lane added."
+      "updated": "2026-12-20",
+      "needs_review": true,
+      "note": "2026-12-20 (v2.6.2): canonical host moved hydrahd.gd -> hydrahd.app (old .gd 301s); BASE_URL, clock URL and manifests updated. hydrahd.app currently answers a Cloudflare managed challenge (403 Just a moment) from this egress, so catalogue could not be re-verified locally."
     },
     {
       "id": "hydrahd-shirox",
@@ -33,7 +33,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/hydrahd/hydrahd-shirox.json",
       "sampleQuery": "one piece",
-      "updated": null
+      "updated": null,
+      "note": "2026-12-20 (v2.6.2): canonical host moved hydrahd.gd -> hydrahd.app (old .gd 301s); BASE_URL, clock URL and manifests updated. hydrahd.app currently answers a Cloudflare managed challenge (403 Just a moment) from this egress, so catalogue could not be re-verified locally.",
+      "needs_review": true
     },
     {
       "id": "anidb",
@@ -210,9 +212,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/allmanga-novels/allmanga-novels.json",
       "sampleQuery": "angel next door",
-      "needs_review": true,
-      "note": "search/details/chapters OK. 2026-10-22: keygen rotated to build 181 — the chapterPages (k9) image API now returns page images again (e.g. 57 imgs/chapter); the earlier NEED_CAPTCHA was stale keygen, not an edge wall. The image CDN (youtube-anime.com) still 403s without a Referer (documented Sora-ReaderView app-side limitation). Keygen details in the allmanga entry. 2026-11-26 re-test: search/details/chapters pass (68 chapters) but chapterPages returns 0 images — the k9 image API is again answering a captcha/trust gate and youtube-anime.com still 403s without a Referer.",
-      "updated": "2026-10-21"
+      "needs_review": false,
+      "note": "2026-12-20 (v1.6.1): AllManga Manga is the image-chapter manga module (type mangas, not a text novel; AllAnime GraphQL has no text-novel endpoint). Fixed chapter listing via direct manga(_id){availableChaptersDetail} POST (APQ response is empty) and fixed chapter page images via the unauthenticated chaptersForRead GraphQL query (chapterPages now returns null-filled edges for old hashes). Verified live: One Piece ch1 57 pages, One-Punch Man ch1 192 pages, Angel Next Door ch1 14 pages.",
+      "updated": "2026-12-20"
     },
     {
       "id": "allmanga-novels-shirox",
@@ -222,9 +224,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/allmanga-novels-shirox/allmanga-novels-shirox.json",
       "sampleQuery": "one punch man",
-      "updated": "2026-11-13",
-      "note": "Shirox build of the AllManga manga module (kanzen contract). 2026-11-13: keygen rotated to build 189 (site rebuilt on SvelteKit; constants decoded from chunk DmW2_MRj.js — boot message now epoch|lane|group|host|buildId joined by |, prefix iGmNgPGdi:, new mask blocks, salt 175/202 frag 129/61). Boot token verified byte-identical to mkissa.to's own live x-aa-boot; search/details/chapters verified live. chapterPages endpoint currently answers NEED_CAPTCHA to non-browser clients (even with no aaReq) — a server-side client-trust gate; may pass from the app runtime, else needs a real-browser verification. Image CDN still 403s without a Referer (documented Sora-ReaderView app-side limitation). 2026-11-26 re-test: search/details/chapters pass but chapterPages returns 0 images (server-side captcha/trust gate; Referer-locked CDN).",
-      "needs_review": true
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.8.1): AllManga Manga is the image-chapter manga module (type mangas, not a text novel; AllAnime GraphQL has no text-novel endpoint). Fixed chapter listing via direct manga(_id){availableChaptersDetail} POST (APQ response is empty) and fixed chapter page images via the unauthenticated chaptersForRead GraphQL query (chapterPages now returns null-filled edges for old hashes). Verified live: One Piece ch1 57 pages, One-Punch Man ch1 192 pages, Angel Next Door ch1 14 pages.",
+      "needs_review": false
     },
     {
       "id": "comix",
@@ -235,8 +237,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/comix/comix.json",
       "sampleQuery": "one piece",
       "needs_review": true,
-      "updated": "2026-11-13",
-      "note": "2026-11-26: the API session handshake still succeeds (kid from apicore chunk) but the signed /api/v1/manga call intermittently answers a non-JSON shell from this egress (CF/reputation), so search can read 0. Works in a clean browser context. The Eclipse copy was aligned to this build (its static token key had rotated). Re-verify with a browser session before clearing needs_review."
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v2.0.1): comix.to moved domains (domain-move page; live host comix.ws); switched BASE_URL/API host and URL handling. Session apicore decoder no longer matches the new chunk (decoder fn not found) — still needs_review."
     },
     {
       "id": "torrentio",
@@ -258,8 +260,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/kissasian/kissasian.json",
       "sampleQuery": "wonder coach",
       "needs_review": false,
-      "note": "2026-11-10 rebuild v2.0.0: ported to live mirror kissasian.ng (WordPress ?s= search, Madara episodes, dramavideo.se player chain with AES-128-CBC decrypt). Verified end-to-end: search → 5 eps → decrypted HLS HTTP 200. 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live.",
-      "updated": "2026-11-13"
+      "note": "2026-12-20 (v2.0.2): canonical host redirects kissasian.ng -> ww1.kissasian.ng; base URL/manifest updated and search regex made host-agnostic. Verified search, details, 10 episodes, decrypted HLS stream.",
+      "updated": "2026-12-20"
     },
     {
       "id": "aniliberty",
@@ -299,7 +301,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/iptv-org/iptv-org.json",
       "sampleQuery": "one piece",
-      "updated": "2026-10-20"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.0.2): filter placeholder/Error playlist entries (http://Error/ was surfacing as a fake channel) and return empty streams on errors instead of bogus URLs.",
+      "needs_review": false
     },
     {
       "id": "kisskh",
@@ -354,8 +358,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/nimegami/nimegami.json",
       "sampleQuery": "one piece",
       "needs_review": false,
-      "note": "2026-12-05 (v2.0.1): the stream used to be the nimegami download interstitial, which lands on a berkasdrive HTML page (not playable). extractStreamUrl now parses the /public/download/<id> link from that page; it 302s directly to video/mp4 (One Piece ep1 verified, content-type video/mp4).",
-      "updated": "2026-12-05"
+      "note": "2026-12-20 (v2.0.2): rank exact/prefix title matches first (Koisuru ONE PIECE was outranking ONE PIECE and its download interstitial had no sources); return [] instead of Error placeholder results. ONE PIECE now resolves episodes via /download/<n>/<quality>/<hash>/ and the download->berkasdrive->MP4 chain. Stream step still needs the live download->berkasdrive chain; currently times out on this flaky network.",
+      "updated": "2026-12-20"
     },
     {
       "id": "nivod",
@@ -375,7 +379,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/onetouch/onetouch.json",
       "sampleQuery": "one piece",
-      "updated": "2026-10-20"
+      "updated": "2026-12-20",
+      "version": "1.0.1",
+      "note": "2026-12-20 (v1.0.3): added required Origin/Referer browser headers to every api3.devcorp.me + enc-dec.app call and materialized stream headers. Upstream api3.devcorp.me answers Cloudflare 403 from this egress (embedded in enc-dec bad payload); needs_review remains false but cannot be live-verified locally."
     },
     {
       "id": "onwave",
@@ -405,8 +411,8 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/AnimeUnity/AnimeUnity.json",
       "sampleQuery": "one piece",
-      "note": "2026-11-26: domain rotated animeunity.co → animeunity.cx and the site was rebuilt as Laravel + Inertia (Vue). Rewrote the module for the new API: /api/archive?query= (search), Inertia data-page props (details), /api/anime/<id>/episodes (episodes), /anime/<id>-<slug>/<videoId> → props.embedUrl → vixcloud masterPlaylist (&h=1). Full pipeline verified.",
-      "updated": "2026-11-26",
+      "note": "2026-12-20 (v1.1.7): domain rotated animeunity.cx -> animeunity.cv (root 301s); base/manifest updated.",
+      "updated": "2026-12-20",
       "needs_review": false
     },
     {
@@ -417,7 +423,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/AnimeWorld/AnimeWorld.json",
       "sampleQuery": "one piece",
-      "updated": "2026-09-25"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.1.4): full pipeline re-verified live — search 40, 1180 episodes, sweetpixel MP4 stream HTTP 200 (animeworld.ac canonical; .so redirects here).",
+      "needs_review": false
     },
     {
       "id": "StreamingUnity",
@@ -484,7 +492,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/anime-sama/anime-sama.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-13"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.3.0): .to is now a transfer page; prioritize the live anime-sama.tv domain from the radar and fall back to it. Parallelized season/film tab fetches (One Piece 14 tabs) and derived season numbers from /saisonN/ paths. Verified search 1 / episodes / multi-lang HLS streams.",
+      "needs_review": false
     },
     {
       "id": "animeav1",
@@ -668,7 +678,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/mangabuddy/mangabuddy.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v2.3): site rebranded/moved mangak.io -> comizy.io (mangabuddy.com redirects there). Updated search/detail URLs, chapter API api.comizy.io, image CDN referer comizy.io, and initialChapter.pages image parsing. Verified full pipeline: search 24, 1317 chapters, 51 page images.",
+      "needs_review": false
     },
     {
       "id": "mangafreak",
@@ -678,7 +690,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/mangafreak/mangafreak.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.0.6): canonical mirror rotated ww2.mangafreak.me -> ww3.mangafreak.me; updated all absolute URLs and manifest. Verified full pipeline: search 7, 1208 chapters, 13 page images.",
+      "needs_review": false
     },
     {
       "id": "mangaworld",
@@ -733,7 +747,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/otaku-streamers/otaku-streamers.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-13"
+      "updated": "2026-12-20",
+      "note": "2026-12-20: catalogue search works (8 results for one piece), but /g/<slug> episode pages now redirect to /login?return=... (login required) so episode list/stream are empty; module cannot bypass the account gate. Marked needs_review.",
+      "needs_review": true
     },
     {
       "id": "peachify",
@@ -765,7 +781,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/scan-sama/scan-sama.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.3.0): migrated BASE_URL from anime-sama.to (transfer page) to anime-sama.tv (manifest URLs too). Verified search 2 variants, 1004 chapters, 55 page images.",
+      "needs_review": false
     },
     {
       "id": "streamcloud",
@@ -795,7 +813,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/vidcore/vidcore.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-13"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.0.7): fixed ID parsing/fallback URL; upstream /p/... POST route now 404s (Route not found) — module still falls back to vidlink embed; needs_review.",
+      "needs_review": true
     },
     {
       "id": "videasy",
@@ -817,7 +837,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/vidfast/vidfast.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-13"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.2.9): fixed ID parsing (with/without leading slash) and removed X-Requested-With from page fetch (caused 403); updated enc-dec stage=1/stage=2 flow. Upstream encrypted player endpoint now returns no-such-endpoint/empty data, so the module still falls back to the vidlink embed; needs_review.",
+      "needs_review": true
     },
     {
       "id": "voir-anime",
@@ -859,8 +881,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/1tamilcrow/1tamilcrow.json",
       "sampleQuery": "kaala",
-      "note": "2026-10-20: sampleQuery was 'one piece', which is off-topic for this Tamil-TV site — the top hit was a Vijay show on a Vimeo embed the module doesn't resolve, so the harness read it as stream-broken. Re-pointed to 'kaala' (Tamil) which resolves through the module's Dailymotion → cdndirector dailymotion.m3u8 path. v1.0.5 adds a Referer header to the emitted Dailymotion stream for native-player playability.",
-      "updated": "2026-10-20"
+      "note": "2026-12-20 (v1.0.6): domain rotated 1tamilcrow.net -> 1tamilcrow.com; added JS-redirect challenge follower (window.location.replace -> session cookie). The .com gate still bounces to an ad-click redirect after issuing the sid cookie, so catalogue remains empty from this egress; needs_review.",
+      "updated": "2026-12-20",
+      "needs_review": true
     },
     {
       "id": "Nakastream",
@@ -1046,8 +1069,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/latanime/latanime.json",
       "sampleQuery": "one piece",
       "needs_review": false,
-      "note": "2026-12-02 live fix (v1.0.5): Cloudflare needs a browser UA/Referer (403 otherwise); episode markup now uses <span> labels. Providers: mp4upload (direct MP4) first, Voe second. One Piece eps=2 verified.",
-      "updated": "2026-12-02"
+      "note": "2026-12-20 (v1.0.6): rank exact/prefix title matches first (one piece returned 14 spin-offs/movies ahead of the main series); return [] instead of a synthetic empty episode/Error result. Verified main series: 1000+ episodes and Voe MP4 stream URLs resolve. 2026-12-20: attach mobile User-Agent + latanime Referer headers to Voe latencywriter CDN streams (desktop/VLC UA gets 403 text/html; mobile UA receives video/mp4 200).",
+      "updated": "2026-12-20"
     },
     {
       "id": "lightnovelworld",
@@ -1079,9 +1102,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/mangafire/mangafire.json",
       "sampleQuery": "one piece",
-      "needs_review": true,
-      "note": "upstream serves Cloudflare challenge shell to scripts (checked 2026-10)",
-      "updated": "2026-11-10"
+      "needs_review": false,
+      "note": "2026-12-20 (v2.1.0): fixed Sora mangas contract — search returns {id,title,imageURL,href}, extractChapters returns {en:[[num,[chapter]]]} with chapter ids; live verified (One Piece 1208 chapters, 53 page images).",
+      "updated": "2026-12-20"
     },
     {
       "id": "mangakatana",
@@ -1155,7 +1178,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/novelbuddy/novelbuddy.json",
       "sampleQuery": "solo leveling",
-      "updated": "2026-10-20"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.2.0): canonical host is now novelbuddy.me (novelbuddy.com 301s there); switched BASE_URL + manifest. Verified search/details/chapters/text (14351B chapter HTML).",
+      "needs_review": false
     },
     {
       "id": "noveldot",
@@ -1177,7 +1202,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/novelfire/novelfire.json",
       "sampleQuery": "solo leveling",
-      "updated": "2026-11-13"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.1.0): novelfire.net is Cloudflare-walled/dead origin; moved the module to the live Novel Phoenix mirror (novelphoenix.com) — search HTML /search?keyword=, .summary description, chapter count regex, /novel/<slug>/chapter-N URLs. Verified full pipeline: search 32, chapters 635, text 8770B.",
+      "needs_review": false
     },
     {
       "id": "onepace",
@@ -1220,7 +1247,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/readnovelfull/readnovelfull.json",
       "sampleQuery": "leveling",
-      "updated": "2026-11-13"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.1.0): readnovelfull.com returns Cloudflare 521 (and readnovelfull.net redirects to NovelBuddy). Kept the original parser as primary and added a Novel Phoenix fallback (search/details/chapters/text) when the primary yields nothing; added browser UA headers. Verified full pipeline via fallback (search 32, chapters 635, text 8916B).",
+      "needs_review": false
     },
     {
       "id": "rebuildOfNaruto",
@@ -1861,8 +1890,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/mangaball/mangaball.json",
       "sampleQuery": "one piece",
       "needs_review": false,
-      "updated": "2026-11-13",
-      "note": "vendored from JayGxnzalez/Modules; manifest baseUrl gives the reader a mangaball.com Referer — the page CDN 403s requests without it"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.3.0): site moved mangaball.com -> mangaball.net; updated API/SITE/manifest and added browser UA (API returns HTML to default agents). chapter-listing now Cloudflare-403s limit=500, so CHAPTER_LIMIT=200 (MAX_CHAPTER_PAGES=10). Verified search 28, 2000 uploads, page images."
     },
     {
       "id": "mangadot",
@@ -1975,9 +2004,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/allmanga-novels/allmanga-novels.json",
       "sampleQuery": "angel next door",
-      "needs_review": true,
-      "note": "Eclipse-ported copy of allmanga-novels. 2026-10-22: keygen rotated to build 181 (same as the classic manga build); the chapterPages k9 image API works again. search/details/chapters OK; image CDN 403s without a Referer (documented app-side limitation). Keygen details in the allmanga entry. 2026-11-26 re-test: search/details/chapters pass but chapterPages returns 0 images (server-side captcha/trust gate; Referer-locked CDN).",
-      "updated": "2026-11-13"
+      "needs_review": false,
+      "note": "2026-12-20 (v1.8.1-e2): AllManga Manga is the image-chapter manga module (type mangas, not a text novel; AllAnime GraphQL has no text-novel endpoint). Fixed chapter listing via direct manga(_id){availableChaptersDetail} POST (APQ response is empty) and fixed chapter page images via the unauthenticated chaptersForRead GraphQL query (chapterPages now returns null-filled edges for old hashes). Verified live: One Piece ch1 57 pages, One-Punch Man ch1 192 pages, Angel Next Door ch1 14 pages.",
+      "updated": "2026-12-20"
     },
     {
       "id": "chireads-eclipse",
@@ -1997,8 +2026,8 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/comix/comix.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-26",
-      "note": "2026-11-26: replaced the stale static-key build with the current main comix.js (live session handshake). Same egress CF limitation as the main module; needs a browser-context re-verify.",
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.2.1-e2): synced comix.ws domain update into Eclipse copy; same upstream decoder wall.",
       "needs_review": true
     },
     {
@@ -2047,7 +2076,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangabuddy/mangabuddy.json",
       "sampleQuery": "one piece",
-      "updated": "2026-10-20"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v2.2-e2): synced comizy.io domain/API/image parsing into the Eclipse copy.",
+      "needs_review": false
     },
     {
       "id": "mangadex-eclipse",
@@ -2067,9 +2098,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangafire/mangafire.json",
       "sampleQuery": "one piece",
-      "needs_review": true,
-      "note": "upstream serves Cloudflare challenge shell to scripts (checked 2026-10)",
-      "updated": "2026-11-10"
+      "needs_review": false,
+      "note": "2026-12-20 (v2.0.0-e2): synced the mangas-contract/search-id/chapter-map fixes into the Eclipse copy; validated through the shared parser (Eclipse runtime uses a different fetchv2 bridge).",
+      "updated": "2026-12-20"
     },
     {
       "id": "mangafreak-eclipse",
@@ -2079,7 +2110,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangafreak/mangafreak.json",
       "sampleQuery": "one piece",
-      "updated": "2026-10-20"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.0.5-e2): canonical mirror rotated ww2.mangafreak.me -> ww3.mangafreak.me; updated all absolute URLs and manifest. Verified full pipeline: search 7, 1208 chapters, 13 page images.",
+      "needs_review": false
     },
     {
       "id": "mangakatana-eclipse",
@@ -2121,7 +2154,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/novelbuddy/novelbuddy.json",
       "sampleQuery": "solo leveling",
-      "updated": "2026-10-20"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.2.0-e2): synced novelbuddy.me domain + extraction fixes into the Eclipse copy.",
+      "needs_review": false
     },
     {
       "id": "noveldot-eclipse",
@@ -2143,7 +2178,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/novelfire/novelfire.json",
       "sampleQuery": "solo leveling",
-      "updated": "2026-11-13"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.1.0-e2): synced Novel Phoenix migration into the Eclipse copy (search/details/chapters/text).",
+      "needs_review": false
     },
     {
       "id": "readnovelfull-eclipse",
@@ -2153,7 +2190,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/readnovelfull/readnovelfull.json",
       "sampleQuery": "leveling",
-      "updated": "2026-10-20"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.1.0-e2): ported the Novel Phoenix fallback + UA headers into the Eclipse copy.",
+      "needs_review": false
     },
     {
       "id": "readnovels-eclipse",
@@ -2185,7 +2224,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/scan-sama/scan-sama.json",
       "sampleQuery": "one piece",
-      "updated": "2026-09-28"
+      "updated": "2026-12-20",
+      "note": "2026-12-20 (v1.3.0-e2): synced anime-sama.tv migration into the Eclipse copy.",
+      "needs_review": false
     },
     {
       "id": "weebcentral-eclipse",

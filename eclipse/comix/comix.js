@@ -22,11 +22,12 @@ if (typeof console === 'undefined' || !console) { var console = { log: function(
 // Resilience (kept from v1.1.4): multi-host fallback (comix.to -> comix.ws),
 // full browser-grade headers, failure classification in logs.
 
-const BASE_URL = 'https://comix.to';
+const BASE_URL = 'https://comix.ws';
 
 const API_HOSTS = [
-    'https://comix.to',
     'https://comix.ws',
+    'https://comix.li',
+    'https://comix.to',
 ];
 
 // SHA-256 round constants — exactly the table shipped in the apicore chunk
@@ -515,7 +516,7 @@ async function searchResults(keyword, page = 0) {
             keyword,
         });
         return (result.items || []).map(it => ({
-            id: 'https://comix.to' + (it.url || `/title/${it.hid}`),
+            id: BASE_URL + (it.url || `/title/${it.hid}`),
             title: it.title || '',
             imageURL: (it.poster && (it.poster.large || it.poster.medium)) || '',
         }));
@@ -527,7 +528,7 @@ async function searchResults(keyword, page = 0) {
 
 async function extractDetails(idOrUrl) {
     try {
-        const hid = (idOrUrl.match(/comix\.(?:to|ws)\/title\/([^/?#]+)/) || [])[1]?.split('-')[0];
+        const hid = (idOrUrl.match(/comix\.(?:to|ws|li|st)\/title\/([^/?#]+)/) || [])[1]?.split('-')[0];
         if (!hid) return { description: 'N/A', tags: [] };
         const m = await apiGet('/manga/' + hid, {});
         let tags = (m.genres || []).map(g => cleanText(typeof g === 'string' ? g : (g.name || g.title || ''))).filter(Boolean);
@@ -546,7 +547,7 @@ async function extractDetails(idOrUrl) {
 
 async function extractChapters(idOrUrl) {
     try {
-        const hid = (idOrUrl.match(/comix\.(?:to|ws)\/title\/([^/?#]+)/) || [])[1]?.split('-')[0];
+        const hid = (idOrUrl.match(/comix\.(?:to|ws|li|st)\/title\/([^/?#]+)/) || [])[1]?.split('-')[0];
         if (!hid) throw new Error('no hid in ' + idOrUrl);
         const chapters = [];
         for (let page = 1; page <= 20; page++) {
@@ -557,7 +558,7 @@ async function extractChapters(idOrUrl) {
             items.forEach(it => {
                 const lang = (it.language || 'en').toUpperCase();
                 chapters.push({
-                    id: 'https://comix.to' + it.url,
+                    id: BASE_URL + it.url,
                     title: `Ch.${it.number}${it.name ? ' - ' + it.name : ''} [${lang}]${it.group ? ' @' + it.group.name : ''}`,
                     chapter: it.number,
                     scanlation_group: (it.group && it.group.name) || '',

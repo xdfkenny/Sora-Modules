@@ -56,13 +56,26 @@ async function searchResults(keyword) {
             });
         }
 
+        // Put an exact/prefix title match first (e.g. "one piece" used to
+        // return a spin-off "Koisuru ONE PIECE" whose episode page has no
+        // downloads). Keep the site order otherwise.
+        const q = String(keyword || "").trim().toLowerCase();
+        results.sort(function(a, b) {
+            function rank(t) {
+                const s = String(t || "").trim().toLowerCase();
+                if (s === q) return 0;
+                if (s.indexOf(q) === 0) return 1;
+                if (s.indexOf(q) !== -1) return 2;
+                return 3;
+            }
+            const ra = rank(a.title), rb = rank(b.title);
+            if (ra !== rb) return ra - rb;
+            return 0;
+        });
+
         return JSON.stringify(results);
     } catch (err) {
-        return JSON.stringify([{
-            title: "Error",
-            image: "Error",
-            href: "Error"
-        }]);
+        return JSON.stringify([]);
     }
 }
 
@@ -132,12 +145,7 @@ async function extractEpisodes(url) {
 
         return JSON.stringify(results);
     } catch (err) {
-        return JSON.stringify([{
-            number: "Error",
-            title: "Error",
-            href: "Error",
-            quality: "Error"
-        }]);
+        return JSON.stringify([]);
     }
 }
 

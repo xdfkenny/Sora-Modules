@@ -1,14 +1,27 @@
+const OT_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+    "Origin": "https://onetouchtv.xyz",
+    "Referer": "https://onetouchtv.xyz/"
+};
+const OT_API_HEADERS = Object.assign({ "Content-Type": "application/json" }, OT_HEADERS);
+
+async function otFetch(url) {
+    return await fetchv2(url, OT_HEADERS);
+}
+
+async function otDecrypt(encrypted) {
+    const postData = JSON.stringify({ text: encrypted });
+    const decryptedResponse = await fetchv2("https://enc-dec.app/api/dec-onetouchtv", OT_API_HEADERS, "POST", postData);
+    const decryptedText = await decryptedResponse.text();
+    return JSON.parse(decryptedText);
+}
+
 async function searchResults(keyword) {
     const results = [];
     try {
-        const response = await fetchv2("https://api3.devcorp.me/vod/search?page=1&keyword=" + encodeURIComponent(keyword.toLowerCase()));
+        const response = await otFetch("https://api3.devcorp.me/vod/search?page=1&keyword=" + encodeURIComponent(keyword.toLowerCase()));
         const encrypted = await response.text();
-
-        const headers = { "Content-Type": "application/json" };
-        const postData = JSON.stringify({ text: encrypted });
-
-        const decryptedResponse = await fetchv2("https://enc-dec.app/api/dec-onetouchtv", headers, "POST", postData);
-        const decryptedData = await decryptedResponse.json();
+        const decryptedData = await otDecrypt(encrypted);
         console.log(JSON.stringify(decryptedData));
         if (decryptedData.status === 200 && Array.isArray(decryptedData.result)) {
             const sortedItems = decryptedData.result.sort((a, b) => {
@@ -27,23 +40,16 @@ async function searchResults(keyword) {
         return JSON.stringify(results);
     } catch (err) {
         console.error(err);
-        return JSON.stringify([{ title: "Error", image: "Error", href: "Error" }]);
+        return JSON.stringify([]);
     }
 }
 
 async function extractDetails(ID) {
     try {
-        const response = await fetchv2("https://api3.devcorp.me/web/vod/" + ID + "/detail");
+        const response = await otFetch("https://api3.devcorp.me/web/vod/" + ID + "/detail");
         const encrypted = await response.text();
-
-        const headers = { "Content-Type": "application/json" };
-        const postData = JSON.stringify({ text: encrypted });
-
-        const decryptedResponse = await fetchv2("https://enc-dec.app/api/dec-onetouchtv", headers, "POST", postData);
-        const decryptedText = await decryptedResponse.text();
-        const decryptedData = JSON.parse(decryptedText);
-
-        const result = decryptedData.result;
+        const decryptedData = await otDecrypt(encrypted);
+        const result = decryptedData.result || {};
 
         return JSON.stringify([{
             description: result.description || "N/A",
@@ -62,17 +68,10 @@ async function extractDetails(ID) {
 async function extractEpisodes(ID) {
     const results = [];
     try {
-        const response = await fetchv2("https://api3.devcorp.me/web/vod/" + ID + "/detail");
+        const response = await otFetch("https://api3.devcorp.me/web/vod/" + ID + "/detail");
         const encrypted = await response.text();
-
-        const headers = { "Content-Type": "application/json" };
-        const postData = JSON.stringify({ text: encrypted });
-
-        const decryptedResponse = await fetchv2("https://enc-dec.app/api/dec-onetouchtv", headers, "POST", postData);
-        const decryptedText = await decryptedResponse.text();
-        const decryptedData = JSON.parse(decryptedText);
-
-        const episodes = decryptedData.result.episodes || [];
+        const decryptedData = await otDecrypt(encrypted);
+        const episodes = (decryptedData.result && decryptedData.result.episodes) || [];
 
         for (const ep of episodes) {
             results.push({
@@ -83,50 +82,39 @@ async function extractEpisodes(ID) {
 
         return JSON.stringify(results.reverse());
     } catch (err) {
-        return JSON.stringify([{ href: "Error", number: "Error" }]);
+        return JSON.stringify([]);
     }
 }
 
 async function extractStreamUrl(href) {
     try {
-        const parts = href.split("-episode-");
+        const parts = String(href || "").split("-episode-");
         const id = parts[0];
         const episodeNumber = parts[1];
 
-        const response = await fetchv2("https://api3.devcorp.me/web/vod/" + id + "/episode/" + episodeNumber);
+        const response = await otFetch("https://api3.devcorp.me/web/vod/" + id + "/episode/" + episodeNumber);
         const encrypted = await response.text();
+        const decryptedData = await otDecrypt(encrypted);
 
-        const headers = { "Content-Type": "application/json" };
-        const postData = JSON.stringify({ text: encrypted });
+        const result = decryptedData.result || {};
+        const sources = Array.isArray(result.sources) ? result.sources : [];
+        const tracks = Array.isArray(result.track) ? result.track : [];
 
-        const decryptedResponse = await fetchv2("https://enc-dec.app/api/dec-onetouchtv", headers, "POST", postData);
-        const decryptedText = await decryptedResponse.text();
-        const decryptedData = JSON.parse(decryptedText);
+        const stream = sources.find(s => s && s.url && (s.url.includes(".mp4") || s.url.includes(".m3u8")));
+        const subtitle = tracks.find(t => t && t.name && t.name.toLowerCase().includes("english"));
 
-        const sources = decryptedData.result.sources;
-        const tracks = decryptedData.result.track;
-
-        const stream = sources.find(s => s.url.includes(".mp4") || s.url.includes(".m3u8"));
-        const subtitle = tracks.find(t => t.name && t.name.toLowerCase().includes("english"));
-        
         return JSON.stringify({
-            streams: [{
+            streams: stream ? [{
                 title: "Default",
-                streamUrl: stream ? stream.url : "https://error.org/",
-                headers: stream ? stream.headers : {}
-            }],
+                streamUrl: stream.url,
+                headers: stream.headers || OT_HEADERS
+            }] : [],
             subtitles: subtitle ? subtitle.file : null
         });
     } catch (err) {
         return JSON.stringify({
-            streams: [{
-                title: "Error",
-                streamUrl: "https://error.org/",
-                headers: {}
-            }],
+            streams: [],
             subtitles: null
         });
     }
 }
-
-
