@@ -255,12 +255,13 @@ button, input, select { font: inherit; }
   margin: 0 auto;
   padding: 12px clamp(16px, 4vw, 32px);
   border-radius: var(--r-full);
-  transition: background 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out),
-              padding 0.28s var(--ease-out), backdrop-filter 0.28s;
+  transition: background 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out), backdrop-filter 0.28s;
 }
 
+/* NOTE: the scrolled state only swaps colour/shadow — never vertical padding.
+   Changing the sticky nav's height near the scroll threshold made scroll
+   anchoring bounce scrollY across the threshold (infinite is-scrolled loop). */
 .nav.is-scrolled {
-  padding-top: 2px;
   background: linear-gradient(180deg, rgba(246, 250, 255, 0.82), rgba(246, 250, 255, 0));
 }
 
@@ -269,8 +270,6 @@ button, input, select { font: inherit; }
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
   box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  padding-top: 9px;
-  padding-bottom: 9px;
 }
 
 .brand {

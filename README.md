@@ -53,6 +53,7 @@ Highlights:
 - **Saved list** — star any card (or use the Save button in its detail sheet) to keep it in a personal list stored in `localStorage` (`xdf.saved.v1`); the **Saved** pill filters the grid to just those modules.
 - **Module detail sheet** — click any card title (or share `#/library?module=<id>`): description, manifest fields, language flags, supported apps, install deep link, copy manifest URL, copy share link, save toggle, script link. Cufiy cards open the same sheet (`#/library?cufiy=<name>`) with their harness verification result and an **Open in Cufiy** action.
 - **Self-contained assets** — Inter, JetBrains Mono and Material Symbols are self-hosted under `assets/fonts/` (see `assets/fonts/README.md` for licenses) and the category/app icons are an inline SVG sprite, so the page renders offline and on networks where Google Fonts / icon CDNs are slow or blocked.
+- **Resilient hydration** — cards first fetch each live manifest from `raw.githubusercontent.com`; if that is slow/unreachable they fall back to the bundled metadata snapshot `manifest-index.json` (159 full manifests + index-only entries, generated 2026-12-23), so versions, languages and descriptions still render. Regenerate it with the manifests when publishing new modules.
 - **EN / ES** UI, light/dark theme with no flash, reduced-motion support, focus-trapped detail sheet (Esc / backdrop close).
 
 ## Host Apps

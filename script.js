@@ -341,8 +341,13 @@ function initNav() {
   /* Floating glass bar once the page moves */
   var nav = document.querySelector('.nav');
   if (nav) {
+    // hysteresis: enter at > 16px, leave at < 8px (no flicker around the threshold)
+    var navScrolled = false;
     var onScroll = function () {
-      nav.classList.toggle('is-scrolled', window.scrollY > 12);
+      var y = window.scrollY;
+      if (!navScrolled && y > 16) navScrolled = true;
+      else if (navScrolled && y < 8) navScrolled = false;
+      nav.classList.toggle('is-scrolled', navScrolled);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
@@ -444,11 +449,20 @@ function cacheWrite(id, m) {
   catch (e) { /* quota — ignore */ }
 }
 
-function fetchJson(url) {
-  return fetch(url, { cache: 'no-store' }).then(function (r) {
+function fetchJson(url, timeoutMs) {
+  if (!timeoutMs || typeof AbortController === 'undefined') {
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs);
+  return fetch(url, { cache: 'no-store', signal: ctrl.signal }).then(function (r) {
+    clearTimeout(timer);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
-  });
+  }, function (e) { clearTimeout(timer); throw e; });
 }
 
 function loadIndex() {
@@ -460,12 +474,43 @@ function loadIndex() {
   });
 }
 
+var localMetaPromise = null;
+
+/* Bundled metadata snapshot (manifest-index.json): keeps cards hydrated with
+   real versions / languages / descriptions even when raw.githubusercontent.com
+   is slow or unreachable. Live manifest fetches still take priority. */
+function loadLocalMeta() {
+  if (!localMetaPromise) {
+    localMetaPromise = fetchJson('manifest-index.json')
+      .catch(function () { return fetchJson(RAW_REPO + '/main/manifest-index.json'); })
+      .then(function (idx) { return (idx && idx.modules) ? idx.modules : (idx || {}); })
+      .catch(function () { return null; });
+  }
+  return localMetaPromise;
+}
+
+/* Signature of the fields that affect a card's rendered content — lets the
+   live refresh skip re-rendering cards whose snapshot data already matches. */
+function manifestSig(m) {
+  m = m || {};
+  var a = m.author || {};
+  return JSON.stringify([m.version || '', m.language || '', m.quality || '', m.streamType || '',
+    m.type || '', m.description || '', !!m.downloadSupport, m.supportsSora, m.supportsLuna,
+    m.supportsShirox, m.supportsEclipse, a.name || '', a.icon || '', a.url || '', m.scriptUrl || '']);
+}
+
 function loadManifest(entry) {
   var hit = cacheRead(entry.id);
   if (hit) return Promise.resolve(hit);
   return fetchJson(entry.manifestUrl).then(function (m) {
     cacheWrite(entry.id, m);
     return m;
+  }).catch(function (err) {
+    return loadLocalMeta().then(function (idx) {
+      var m = idx && idx[entry.id];
+      if (!m) throw err;
+      return m;
+    });
   });
 }
 
@@ -1363,17 +1408,34 @@ function bootLibrary() {
     renderGrid();
     updateStats();
     syncDetailRoute();
-    // Hydrate manifests with bounded concurrency; refresh UI as each lands.
-    return mapLimit(entries, CONCURRENCY, function (entry) {
-      return loadManifest(entry).then(function (m) {
-        hydrate(entry, m);
-      }).catch(function () {
-        var ref = cards[entry.id];
-        if (ref) {
-          ref.ver.textContent = '?';
-          ref.meta.innerHTML = '<span class="chip">offline</span>';
-        }
-      }).then(function () { renderGrid(); });
+    // 1) Hydrate instantly from the bundled metadata snapshot (+ cache) so the
+    //    grid is complete even when raw.githubusercontent is slow/unreachable.
+    return loadLocalMeta().then(function (idx) {
+      entries.forEach(function (entry) {
+        var hit = cacheRead(entry.id) || (idx && idx[entry.id]);
+        if (hit) hydrate(entry, hit);
+      });
+      renderGrid();
+      updateStats();
+      syncDetailRoute();
+      // 2) Refresh live manifests in the background with a short timeout;
+      //    failures simply keep the snapshot values already on screen.
+      return mapLimit(entries, CONCURRENCY, function (entry) {
+        return fetchJson(entry.manifestUrl, 3000).then(function (m) {
+          cacheWrite(entry.id, m);
+          if (!manifests[entry.id] || manifestSig(manifests[entry.id]) !== manifestSig(m)) {
+            hydrate(entry, m);
+          }
+        }).catch(function () {
+          if (!manifests[entry.id]) {
+            var ref = cards[entry.id];
+            if (ref) {
+              ref.ver.textContent = '?';
+              ref.meta.innerHTML = '<span class="chip">offline</span>';
+            }
+          }
+        }).then(function () { renderGrid(); });
+      });
     });
   }).then(function () {
     booted = true;
@@ -1394,19 +1456,28 @@ function preloadForLanding() {
   loadIndex().then(function (mods) {
     entries = mods;
     loading = false;
-    // Hydrate just enough for stats (type/author per manifest, cached).
-    return allSettled(mods.map(preloadOne)).then(function () { updateStats(); });
+    // Hydrate stats from the bundled metadata snapshot first, then refresh live.
+    return loadLocalMeta().then(function (idx) {
+      if (idx) {
+        mods.forEach(function (e) {
+          var hit = cacheRead(e.id) || idx[e.id];
+          if (hit) manifests[e.id] = hit;
+        });
+      }
+      updateStats();
+      return allSettled(mods.map(preloadOne)).then(function () { updateStats(); });
+    });
   }).catch(function () { loading = false; });
 }
 
 function preloadOne(entry) {
   var hit = cacheRead(entry.id);
   if (hit) { manifests[entry.id] = hit; return Promise.resolve(hit); }
-  return fetchJson(entry.manifestUrl).then(function (m) {
+  return fetchJson(entry.manifestUrl, 3000).then(function (m) {
     manifests[entry.id] = m;
     cacheWrite(entry.id, m);
     return m;
-  }).catch(function () { return null; });
+  }).catch(function () { return manifests[entry.id] || null; });
 }
 
 /* ---------------- cufiy modules (verified external sources as cards) -------
