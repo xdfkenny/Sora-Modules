@@ -183,6 +183,10 @@ var I18N = {
     'detail.category': 'Category', 'detail.stream': 'Stream type', 'detail.quality': 'Quality',
     'detail.author': 'Author', 'detail.sample': 'Try searching', 'detail.manifest': 'Manifest',
     'detail.script': 'Script', 'detail.apps': 'Works with', 'detail.viewScript': 'View scraper script',
+    'detail.share': 'Copy link', 'toast.linkCopied': 'Module link copied',
+    'detail.cufiyDesc': 'Verified external module from the original cufiy library. It is not bundled with this Sora package — the button opens cufiy\'s library pre-filtered to this source.',
+    'detail.tested': 'Verified', 'detail.type': 'Type', 'detail.link': 'Cufiy page',
+    'detail.origin': 'Origin', 'detail.cufiyOrigin': 'Original cufiy library (external)',
     'results': '{n} modules', 'results.one': '1 module',
     'lib.donate': 'Support this library and the ongoing development & maintenance of modules. Your donations help keep everything alive.',
     'lib.donate.label': 'Scan to support',
@@ -244,6 +248,10 @@ var I18N = {
     'detail.category': 'Categoría', 'detail.stream': 'Tipo de stream', 'detail.quality': 'Calidad',
     'detail.author': 'Autor', 'detail.sample': 'Prueba buscar', 'detail.manifest': 'Manifiesto',
     'detail.script': 'Script', 'detail.apps': 'Compatible con', 'detail.viewScript': 'Ver script',
+    'detail.share': 'Copiar enlace', 'toast.linkCopied': 'Enlace del módulo copiado',
+    'detail.cufiyDesc': 'Módulo externo verificado de la librería original de cufiy. No viene incluido en este paquete de Sora — el botón abre la librería de cufiy filtrada para esta fuente.',
+    'detail.tested': 'Verificado', 'detail.type': 'Tipo', 'detail.link': 'Página en Cufiy',
+    'detail.origin': 'Origen', 'detail.cufiyOrigin': 'Librería original de cufiy (externa)',
     'results': '{n} módulos', 'results.one': '1 módulo',
     'lib.donate': 'Apoya esta librería y el desarrollo y mantenimiento continuo de módulos. Tus donaciones ayudan a mantener todo funcionando.',
     'lib.donate.label': 'Escanea para apoyar',
@@ -791,7 +799,7 @@ function hydrate(entry, m) {
   var split = wrap.querySelector('.split');
   if (split) ref.links.appendChild(split);
   syncSaveButton(ref.links.querySelector('[data-save]'), !!saved[entry.id]);
-  if (detailState && detailState.id === entry.id) renderDetail();
+  if (detailState && detailState.kind === 'module' && detailState.id === entry.id) renderDetail();
 }
 
 function renderGrid() {
@@ -907,12 +915,19 @@ function toggleSaved(id) {
 /* ---------------- module detail sheet ---------------- */
 
 var detailModal = $('detailModal');
-var detailState = null; // { id, opener }
+var detailState = null; // { kind: 'module'|'cufiy', id, opener }
 
 function detailFromHash() {
-  var m = (location.hash || '').match(/[?&]module=([^&#]+)/);
-  if (!m) return '';
-  try { return decodeURIComponent(m[1]); } catch (e) { return ''; }
+  var h = location.hash || '';
+  var m = h.match(/[?&]module=([^&#]+)/);
+  if (m) { try { return { kind: 'module', id: decodeURIComponent(m[1]) }; } catch (e) { /* ignore */ } }
+  var c = h.match(/[?&]cufiy=([^&#]+)/);
+  if (c) { try { return { kind: 'cufiy', id: decodeURIComponent(c[1]) }; } catch (e) { /* ignore */ } }
+  return null;
+}
+
+function detailShareUrl(kind, id) {
+  return location.href.split('#')[0] + '#/library' + (kind === 'cufiy' ? '?cufiy=' : '?module=') + encodeURIComponent(id);
 }
 
 function appBadges(m) {
@@ -928,11 +943,27 @@ function openDetail(id, opts) {
   if (!detailModal || !id) return;
   var entry = entries.filter(function (e) { return e.id === id; })[0];
   if (!entry) return;
-  if (!detailState) detailState = { id: id, opener: document.activeElement };
-  else detailState.id = id;
+  var opener = (detailState && detailState.kind === 'module') ? detailState.opener : document.activeElement;
+  detailState = { kind: 'module', id: id, opener: opener };
   if (!(opts && opts.fromHash)) {
     try { history.replaceState(null, '', '#/library?module=' + encodeURIComponent(id)); } catch (e) { /* ignore */ }
   }
+  openDetailSheet();
+}
+
+function openCufiyDetail(name, opts) {
+  if (!detailModal || !name) return;
+  var mod = cufiyMods.filter(function (m) { return m.name === name; })[0];
+  if (!mod) return;
+  var opener = (detailState && detailState.kind === 'cufiy') ? detailState.opener : document.activeElement;
+  detailState = { kind: 'cufiy', id: name, opener: opener };
+  if (!(opts && opts.fromHash)) {
+    try { history.replaceState(null, '', '#/library?cufiy=' + encodeURIComponent(name)); } catch (e) { /* ignore */ }
+  }
+  openDetailSheet();
+}
+
+function openDetailSheet() {
   detailModal.hidden = false;
   document.body.classList.add('modal-open');
   renderDetail();
@@ -955,7 +986,11 @@ function closeDetail(opts) {
 function syncDetailRoute() {
   var want = detailFromHash();
   if (want) {
-    if (!detailState || detailState.id !== want) openDetail(want, { fromHash: true });
+    var same = detailState && detailState.kind === want.kind && detailState.id === want.id;
+    if (!same) {
+      if (want.kind === 'cufiy') openCufiyDetail(want.id, { fromHash: true });
+      else openDetail(want.id, { fromHash: true });
+    }
   } else if (detailState) {
     closeDetail({ fromHash: true });
   }
@@ -963,6 +998,7 @@ function syncDetailRoute() {
 
 function renderDetail() {
   if (!detailState) return;
+  if (detailState.kind === 'cufiy') return renderCufiyDetail();
   var id = detailState.id;
   var entry = entries.filter(function (e) { return e.id === id; })[0];
   if (!entry) return;
@@ -1032,6 +1068,7 @@ function renderDetail() {
           '<span class="material-symbols-outlined" aria-hidden="true">add</span>' + esc(t('detail.install')) + '</a>';
       }
       html += '<button type="button" class="detail-btn" data-copy="' + esc(entry.manifestUrl) + '"><span class="material-symbols-outlined icon-sm" aria-hidden="true">link</span>' + esc(t('detail.copy')) + '</button>';
+      html += '<button type="button" class="detail-btn" data-copy="' + esc(detailShareUrl('module', entry.id)) + '" data-copy-toast="toast.linkCopied"><span class="material-symbols-outlined icon-sm" aria-hidden="true">share</span>' + esc(t('detail.share')) + '</button>';
       if (!entry.discontinued) {
         html += '<button type="button" class="detail-btn detail-save" data-save="' + esc(entry.id) + '" aria-pressed="false">' +
           '<svg class="ico ico-star-empty" aria-hidden="true"><use href="#ico-mdi-star-outline"></use></svg>' +
@@ -1042,6 +1079,75 @@ function renderDetail() {
     actions.innerHTML = html;
     var saveBtn = actions.querySelector('[data-save]');
     if (saveBtn) syncSaveButton(saveBtn, !!saved[entry.id]);
+  }
+}
+
+function renderCufiyDetail() {
+  var name = detailState.id;
+  var c = cufiyMods.filter(function (m) { return m.name === name; })[0];
+  if (!c) return;
+
+  var iconHost = $('detailIcon');
+  if (iconHost) {
+    var letter = String(c.name || '?').trim().charAt(0).toUpperCase();
+    var ic = '<span class="card-icon-fallback" aria-hidden="true">' + esc(letter) + '</span>';
+    if (c.iconUrl) ic += '<img src="' + esc(c.iconUrl) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">';
+    iconHost.innerHTML = ic;
+  }
+  var branch = $('detailBranch'); if (branch) branch.textContent = 'original library · verified';
+  var title = $('detailTitle'); if (title) title.textContent = c.name;
+
+  var verRow = $('detailVerRow');
+  if (verRow) {
+    var tags = [];
+    if (c.version) tags.push('<span class="ver">v' + esc(c.version) + '</span>');
+    if (c.quality && c.quality !== 'N/A') tags.push('<span class="chip">' + esc(c.quality) + '</span>');
+    if (c.status) tags.push('<span class="chip">' + esc(c.status) + '</span>');
+    verRow.innerHTML = tags.join('');
+  }
+
+  var desc = $('detailDesc');
+  if (desc) desc.textContent = c.note ? t('detail.cufiyDesc') + ' — ' + c.note : t('detail.cufiyDesc');
+
+  var meta = $('detailMeta');
+  if (meta) {
+    meta.style.display = '';
+    var lang = parseLanguage(c.language || '');
+    var icons = typeIcons(String(c.type || '')).map(function (ic) { return '<span class="card-types">' + iconSvg(ic) + '</span>'; }).join('');
+    meta.innerHTML = '<div class="cufiy-meta"><span class="cufiy-flag" role="img" aria-label="' + esc(lang.label) + '">' + flagImgs(lang) + '</span>' +
+      '<span class="cufiy-lang">' + esc(lang.label) + '</span>' + icons + '</div>';
+  }
+
+  var facts = $('detailFacts');
+  if (facts) {
+    var rows = [];
+    function row(label, value) { if (value) rows.push('<div class="fact"><dt>' + esc(label) + '</dt><dd>' + value + '</dd></div>'); }
+    row(t('detail.type'), esc(c.type || '—'));
+    if (c.quality) row(t('detail.quality'), esc(c.quality));
+    row(t('detail.author'), c.author ? (c.authorUrl
+      ? '<a href="' + esc(c.authorUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(c.author) + '</a>'
+      : esc(c.author)) : '');
+    if (c.tested) {
+      var bits = [];
+      if (c.tested.evidence) bits.push(String(c.tested.evidence));
+      if (c.tested.ms) bits.push((Number(c.tested.ms) / 1000).toFixed(1) + 's');
+      if (c.tested.keyword) bits.push('“' + c.tested.keyword + '”');
+      row(t('detail.tested'), '<span class="ver">' + esc(bits.join(' · ')) + '</span>');
+    }
+    row(t('detail.origin'), esc(t('detail.cufiyOrigin')));
+    if (c.redirect) row(t('detail.link'), '<a href="' + esc(c.redirect) + '" target="_blank" rel="noopener noreferrer">' + esc(c.redirect) + '</a>');
+    facts.innerHTML = rows.join('');
+  }
+
+  var actions = $('detailActions');
+  if (actions) {
+    var html = '';
+    if (c.redirect) {
+      html += '<a class="detail-primary" href="' + esc(c.redirect) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>' + esc(t('cufiy.open')) + '</a>';
+    }
+    html += '<button type="button" class="detail-btn" data-copy="' + esc(detailShareUrl('cufiy', c.name)) + '" data-copy-toast="toast.linkCopied"><span class="material-symbols-outlined icon-sm" aria-hidden="true">share</span>' + esc(t('detail.share')) + '</button>';
+    actions.innerHTML = html;
   }
 }
 
@@ -1056,7 +1162,19 @@ function initDetailModal() {
     if (copyBtn) handleCopy(copyBtn);
   });
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && detailModal && !detailModal.hidden) { ev.preventDefault(); closeDetail(); }
+    if (!detailModal || detailModal.hidden) return;
+    if (ev.key === 'Escape') { ev.preventDefault(); closeDetail(); return; }
+    if (ev.key === 'Tab') {
+      // simple focus trap inside the sheet
+      var sheet = detailModal.querySelector('.detail-sheet');
+      if (!sheet) return;
+      var focusables = Array.prototype.slice.call(sheet.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+        .filter(function (n) { return n.offsetParent !== null; });
+      if (!focusables.length) return;
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || !sheet.contains(document.activeElement))) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    }
   });
 }
 
@@ -1067,7 +1185,7 @@ function handleCopy(b) {
     var ic = b.querySelector('.material-symbols-outlined');
     var orig = ic ? ic.textContent : '';
     if (ic) ic.textContent = 'check';
-    toast(t('toast.copied'));
+    toast(t(b.dataset.copyToast || 'toast.copied'));
     setTimeout(function () {
       b.classList.remove('copied');
       if (ic) ic.textContent = orig || 'link';
@@ -1159,6 +1277,8 @@ function initControls() {
       if (saveBtn) { toggleSaved(saveBtn.dataset.save); return; }
       var detailBtn = ev.target.closest('[data-detail]');
       if (detailBtn) { openDetail(detailBtn.dataset.detail); return; }
+      var cufiyBtn = ev.target.closest('[data-detail-cufiy]');
+      if (cufiyBtn) { openCufiyDetail(cufiyBtn.dataset.detailCufiy); return; }
       var b = ev.target.closest('[data-copy]');
       if (b) handleCopy(b);
     });
@@ -1339,7 +1459,7 @@ function cufiyCardHtml(m, i) {
   return '<article class="card card-cufiy" data-cufiy="' + esc(m.name) + '" style="animation-delay:' + Math.min(i, 10) * 30 + 'ms">' +
     '<div class="card-head"><div class="card-icon">' + iconImg + '</div>' +
     '<div class="cufiy-head-info"><div class="card-title-row">' +
-    '<h3 class="card-title">' + esc(m.name) + '</h3>' +
+    '<h3 class="card-title"><button type="button" class="card-title-btn" data-detail-cufiy="' + esc(m.name) + '" title="' + esc(m.name) + '">' + esc(m.name) + '</button></h3>' +
     (m.version ? '<span class="ver">v' + esc(m.version) + '</span>' : '') +
     '</div><div class="card-branch">original library</div></div>' +
     '<span class="cufiy-card-badge" title="Verified module from the original cufiy library"><span class="material-symbols-outlined icon-sm">public</span> ' + esc(t('cufiy.badge')) + '</span>' +
@@ -1379,6 +1499,7 @@ function loadCufiyBridge() {
     renderCufiyCards();
     renderGrid();
     updateResultCount();
+    syncDetailRoute();
   }).catch(function () { /* cufiy list unavailable — our own library is unaffected */ });
 }
 
