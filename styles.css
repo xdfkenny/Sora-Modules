@@ -2804,3 +2804,8 @@ html[data-theme="dark"] .detail-btn { background: #0A1728; color: #CCDCEC; box-s
 html[data-theme="dark"] .detail-btn:hover { background: #12304C; color: #8ED0F0; }
 html[data-theme="dark"] .detail-save.saved { color: #FFD166; background: rgba(255, 209, 102, 0.12); }
 html[data-theme="dark"] .card-title-btn:hover { color: #8ED0F0; }
+
+/* detail sheet extras (iteration 2): copied state for text buttons + share */
+.detail-btn.copied { background: var(--status-ok); color: #fff; }
+html[data-theme="dark"] .detail-btn.copied { background: var(--status-ok); color: #fff; }
+.detail-facts .ver { display: inline-block; white-space: normal; line-height: 1.35; }
