@@ -173,7 +173,7 @@ var I18N = {
     'card.add': 'Add to Sora', 'card.copy': 'Copy JSON link', 'card.by': 'by',
     'footer.tag': 'Verified modules, updated as sources change.',
     'toast.copied': 'Manifest URL copied', 'toast.copyFail': 'Copy failed',
-    'filter.saved': 'Saved', 'sort.az': 'Name A–Z',
+    'filter.saved': 'Saved', 'sort.az': 'Name A–Z', 'sort.random': 'Surprise me',
     'card.save': 'Save module', 'card.saved': 'Saved — click to remove',
     'toast.saved': 'Saved to your list', 'toast.unsaved': 'Removed from saved',
     'empty.saved.t': 'Nothing saved yet', 'empty.saved.d': 'Tap the star on any module card to keep it here.',
@@ -238,7 +238,7 @@ var I18N = {
     'card.add': 'Agregar a Sora', 'card.copy': 'Copiar enlace JSON', 'card.by': 'por',
     'footer.tag': 'Módulos verificados, actualizados cuando cambian las fuentes.',
     'toast.copied': 'URL copiada', 'toast.copyFail': 'No se pudo copiar',
-    'filter.saved': 'Guardados', 'sort.az': 'Nombre A–Z',
+    'filter.saved': 'Guardados', 'sort.az': 'Nombre A–Z', 'sort.random': 'Sorpréndeme',
     'card.save': 'Guardar módulo', 'card.saved': 'Guardado — pulsa para quitar',
     'toast.saved': 'Guardado en tu lista', 'toast.unsaved': 'Quitado de guardados',
     'empty.saved.t': 'Aún no hay guardados', 'empty.saved.d': 'Pulsa la estrella en cualquier tarjeta para guardarla aquí.',
@@ -1342,6 +1342,15 @@ function initControls() {
         x.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       renderGrid();
+    });
+  }
+  var randomPick = $('randomPick');
+  if (randomPick && !randomPick.dataset.bound) {
+    randomPick.dataset.bound = '1';
+    randomPick.addEventListener('click', function () {
+      var pool = filtered().filter(function (e) { return !e.discontinued; });
+      if (!pool.length) { toast(t('empty.t')); return; }
+      openDetail(pool[Math.floor(Math.random() * pool.length)].id);
     });
   }
   var savedPill = $('savedFilter');
