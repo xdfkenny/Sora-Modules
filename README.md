@@ -49,7 +49,7 @@ Highlights:
 
 `index.html` + `script.js` + `styles.css` (hash-routed SPA: landing at `#/`, library at `#/library`):
 
-- **Search + filters** — category, supported app, language/author text search, sort by Recently Updated or Name A–Z; `/` focuses search from anywhere on the library view.
+- **Search + filters** — category, supported app, language/author text search, sort by Recently Updated or Name A–Z, and **Surprise me** (opens a random non-discontinued module from the current filters in the detail sheet); `/` focuses search from anywhere on the library view.
 - **Saved list** — star any card (or use the Save button in its detail sheet) to keep it in a personal list stored in `localStorage` (`xdf.saved.v1`); the **Saved** pill filters the grid to just those modules.
 - **Module detail sheet** — click any card title (or share `#/library?module=<id>`): description, manifest fields, language flags, supported apps, install deep link, copy manifest URL, copy share link, save toggle, script link. Cufiy cards open the same sheet (`#/library?cufiy=<name>`) with their harness verification result and an **Open in Cufiy** action.
 - **Self-contained assets** — Inter, JetBrains Mono and Material Symbols are self-hosted under `assets/fonts/` (see `assets/fonts/README.md` for licenses) and the category/app icons are an inline SVG sprite, so the page renders offline and on networks where Google Fonts / icon CDNs are slow or blocked.
