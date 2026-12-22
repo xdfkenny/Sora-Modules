@@ -37,6 +37,11 @@ function esc(s) {
   });
 }
 
+function iconSvg(id) {
+  return '<svg class="ico" aria-hidden="true"><use href="#ico-' +
+    esc(String(id).replace(/:/g, '-')) + '"></use></svg>';
+}
+
 /* Module icon with a fallback chain. An entry may carry `iconFallbackUrl`
  * (string or array): on load error the img walks down those URLs in order
  * instead of disappearing. The chain is embedded in the <img> so the onerror
@@ -168,6 +173,16 @@ var I18N = {
     'card.add': 'Add to Sora', 'card.copy': 'Copy JSON link', 'card.by': 'by',
     'footer.tag': 'Verified modules, updated as sources change.',
     'toast.copied': 'Manifest URL copied', 'toast.copyFail': 'Copy failed',
+    'filter.saved': 'Saved', 'sort.az': 'Name A–Z',
+    'card.save': 'Save module', 'card.saved': 'Saved — click to remove',
+    'toast.saved': 'Saved to your list', 'toast.unsaved': 'Removed from saved',
+    'empty.saved.t': 'Nothing saved yet', 'empty.saved.d': 'Tap the star on any module card to keep it here.',
+    'detail.close': 'Close', 'detail.desc': 'This manifest has no description yet.',
+    'detail.install': 'Add to Sora', 'detail.copy': 'Copy manifest URL',
+    'detail.save': 'Save', 'detail.saved': 'Saved ✓', 'detail.discontinued': 'Discontinued',
+    'detail.category': 'Category', 'detail.stream': 'Stream type', 'detail.quality': 'Quality',
+    'detail.author': 'Author', 'detail.sample': 'Try searching', 'detail.manifest': 'Manifest',
+    'detail.script': 'Script', 'detail.apps': 'Works with', 'detail.viewScript': 'View scraper script',
     'results': '{n} modules', 'results.one': '1 module',
     'lib.donate': 'Support this library and the ongoing development & maintenance of modules. Your donations help keep everything alive.',
     'lib.donate.label': 'Scan to support',
@@ -219,6 +234,16 @@ var I18N = {
     'card.add': 'Agregar a Sora', 'card.copy': 'Copiar enlace JSON', 'card.by': 'por',
     'footer.tag': 'Módulos verificados, actualizados cuando cambian las fuentes.',
     'toast.copied': 'URL copiada', 'toast.copyFail': 'No se pudo copiar',
+    'filter.saved': 'Guardados', 'sort.az': 'Nombre A–Z',
+    'card.save': 'Guardar módulo', 'card.saved': 'Guardado — pulsa para quitar',
+    'toast.saved': 'Guardado en tu lista', 'toast.unsaved': 'Quitado de guardados',
+    'empty.saved.t': 'Aún no hay guardados', 'empty.saved.d': 'Pulsa la estrella en cualquier tarjeta para guardarla aquí.',
+    'detail.close': 'Cerrar', 'detail.desc': 'Este manifiesto aún no tiene descripción.',
+    'detail.install': 'Agregar a Sora', 'detail.copy': 'Copiar URL del manifiesto',
+    'detail.save': 'Guardar', 'detail.saved': 'Guardado ✓', 'detail.discontinued': 'Descontinuado',
+    'detail.category': 'Categoría', 'detail.stream': 'Tipo de stream', 'detail.quality': 'Calidad',
+    'detail.author': 'Autor', 'detail.sample': 'Prueba buscar', 'detail.manifest': 'Manifiesto',
+    'detail.script': 'Script', 'detail.apps': 'Compatible con', 'detail.viewScript': 'Ver script',
     'results': '{n} módulos', 'results.one': '1 módulo',
     'lib.donate': 'Apoya esta librería y el desarrollo y mantenimiento continuo de módulos. Tus donaciones ayudan a mantener todo funcionando.',
     'lib.donate.label': 'Escanea para apoyar',
@@ -377,7 +402,12 @@ function route() {
   if (viewLibrary) viewLibrary.hidden = !lib;
   syncNav();
   window.scrollTo(0, 0);
-  if (lib) bootLibrary();
+  if (lib) {
+    bootLibrary();
+    syncDetailRoute();
+  } else if (detailState) {
+    closeDetail({ fromHash: true });
+  }
 }
 window.addEventListener('hashchange', route);
 
@@ -488,7 +518,7 @@ function updateStats() {
 
 /* ---------------- filters ---------------- */
 
-var state = { q: '', cat: 'all', apps: {}, sort: '' };
+var state = { q: '', cat: 'all', apps: {}, sort: '', savedOnly: false };
 
 /* `updated` dates come from the index; "recent" sort shows newest first and
  * undated modules last. */
@@ -502,6 +532,9 @@ function sortEntry(a, b) {
   if (state.sort === 'recent') {
     var d = updatedStamp(b) - updatedStamp(a);
     return d !== 0 ? d : String(b.name || '').localeCompare(String(a.name || ''));
+  }
+  if (state.sort === 'az') {
+    return String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
   }
   return 0;
 }
@@ -547,7 +580,9 @@ function matchSearch(entry) {
 }
 
 function filtered() {
-  var list = entries.filter(function (e) { return matchCat(e) && matchApp(e) && matchSearch(e); });
+  var list = entries.filter(function (e) {
+    return matchCat(e) && matchApp(e) && matchSearch(e) && (!state.savedOnly || !!saved[e.id]);
+  });
   if (state.sort) list.sort(sortEntry);
   return list;
 }
@@ -556,7 +591,7 @@ function updateResultCount() {
   var n = $('resultCount');
   if (!n) return;
   var ours = entries.length ? filtered().length : 0;
-  var cufiy = cufiyMods.filter(function (m) {
+  var cufiy = state.savedOnly ? 0 : cufiyMods.filter(function (m) {
     return cufiyMatchCat(m, state.cat) && cufiyMatchSearch(m, state.q);
   }).length;
   var total = ours + cufiy;
@@ -683,7 +718,7 @@ function renderShells() {
       '<div class="card-head"><div class="card-icon">' +
       cardIconImg(e, e.name) +
       '</div><div class="cufiy-head-info"><div class="card-title-row">' +
-      '<h3 class="card-title">' + esc(e.name) + '</h3><span class="ver" data-role="ver">…</span>' +
+      '<h3 class="card-title"><button type="button" class="card-title-btn" data-detail="' + esc(e.id) + '" title="' + esc(e.name) + '">' + esc(e.name) + '</button></h3><span class="ver" data-role="ver">…</span>' +
       '</div><div class="card-branch">' + esc(e.id) + '</div></div>' +
       (e.discontinued ? '<span class="discontinued-badge"><span class="material-symbols-outlined icon-sm">block</span> Discontinued</span>' : '') +
       (!e.discontinued && e.badge ? '<span class="fresh-badge"><span class="material-symbols-outlined icon-sm">new_releases</span> ' + esc(String(e.badge)) + '</span>' : '') +
@@ -709,7 +744,7 @@ function hydrate(entry, m) {
 
   var rawCat = rawCategory(entry);
   var icons = typeIcons(rawCat).map(function (ic) {
-    return '<span class="card-types"><iconify-icon icon="' + esc(ic) + '" aria-hidden="true"></iconify-icon></span>';
+    return '<span class="card-types">' + iconSvg(ic) + '</span>';
   }).join('');
   var lang = parseLanguage(m.language);
   var dl = m.downloadSupport ? '<span class="material-symbols-outlined icon-sm cufiy-dl" title="download">cloud_download</span>' : '';
@@ -746,12 +781,17 @@ function hydrate(entry, m) {
     '</div>' + appsHtml + '</div>' +
     '<div class="split"><a class="add" href="' + esc(deepLink(app, target)) + '">' +
     '<span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">add</span><span data-role="addlabel">' + esc(t('card.add')) + '</span></a>' +
+    '<button class="save" type="button" data-save="' + esc(entry.id) + '" aria-pressed="' + (saved[entry.id] ? 'true' : 'false') + '" title="' + esc(saved[entry.id] ? t('card.saved') : t('card.save')) + '">' +
+    '<svg class="ico ico-star-empty" aria-hidden="true"><use href="#ico-mdi-star-outline"></use></svg>' +
+    '<svg class="ico ico-star-full" aria-hidden="true"><use href="#ico-mdi-star"></use></svg></button>' +
     '<button class="copy" type="button" data-copy="' + esc(target) + '" title="' + esc(t('card.copy')) + '">' +
     '<span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">link</span></button></div>';
   var bottom = wrap.querySelector('.card-bottom');
   if (bottom) ref.links.appendChild(bottom);
   var split = wrap.querySelector('.split');
   if (split) ref.links.appendChild(split);
+  syncSaveButton(ref.links.querySelector('[data-save]'), !!saved[entry.id]);
+  if (detailState && detailState.id === entry.id) renderDetail();
 }
 
 function renderGrid() {
@@ -774,7 +814,7 @@ function renderGrid() {
   entries.forEach(function (e) {
     var ref = cards[e.id];
     if (!ref) return;
-    var show = matchCat(e) && matchApp(e) && matchSearch(e);
+    var show = matchCat(e) && matchApp(e) && matchSearch(e) && (!state.savedOnly || !!saved[e.id]);
     ref.card.style.display = show ? '' : 'none';
     if (ref.updated) ref.updated.textContent = t('card.updated', { d: e.updated });
     if (show) visible++;
@@ -782,7 +822,7 @@ function renderGrid() {
   // Cufiy cards participate in the same search + category filters.
   for (var name in cufiyCards) {
     var c = cufiyCards[name];
-    var cshow = cufiyMatchCat(c.mod, state.cat) && cufiyMatchSearch(c.mod, state.q);
+    var cshow = !state.savedOnly && cufiyMatchCat(c.mod, state.cat) && cufiyMatchSearch(c.mod, state.q);
     c.card.style.display = cshow ? '' : 'none';
     if (cshow) visible++;
   }
@@ -791,6 +831,9 @@ function renderGrid() {
   grid.querySelectorAll('[data-role="by"]').forEach(function (n) { n.textContent = t('card.by'); });
   grid.querySelectorAll('[data-role="cufiy-open"]').forEach(function (n) { n.textContent = t('cufiy.open'); });
   grid.querySelectorAll('.split .copy').forEach(function (b) { b.title = t('card.copy'); });
+  grid.querySelectorAll('.split .save').forEach(function (b) {
+    b.title = b.getAttribute('aria-pressed') === 'true' ? t('card.saved') : t('card.save');
+  });
   // Empty state (reference pattern).
   var empty = grid.querySelector('.empty');
   if (!visible) {
@@ -800,13 +843,236 @@ function renderGrid() {
       empty.style.gridColumn = '1/-1';
       grid.appendChild(empty);
     }
-    empty.innerHTML = '<span class="material-symbols-outlined">search_off</span><h3>' +
-      esc(t('empty.t')) + '</h3><p>' + esc(t('empty.d')) + '</p>';
+    var savedEmpty = state.savedOnly && savedCount() === 0;
+    empty.innerHTML = '<span class="material-symbols-outlined">' + (savedEmpty ? 'star' : 'search_off') + '</span><h3>' +
+      esc(t(savedEmpty ? 'empty.saved.t' : 'empty.t')) + '</h3><p>' +
+      esc(t(savedEmpty ? 'empty.saved.d' : 'empty.d')) + '</p>';
     empty.hidden = false;
   } else if (empty) {
     empty.hidden = true;
   }
+  updateSavedUi();
   updateResultCount();
+}
+
+/* ---------------- saved list (localStorage) ---------------- */
+
+var SAVED_KEY = 'xdf.saved.v1';
+var saved = (function () {
+  try {
+    var arr = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+    var out = {};
+    if (Array.isArray(arr)) arr.forEach(function (id) { if (typeof id === 'string') out[id] = true; });
+    return out;
+  } catch (e) { return {}; }
+})();
+
+function savedCount() { return Object.keys(saved).length; }
+
+function persistSaved() {
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(Object.keys(saved))); } catch (e) { /* ignore */ }
+}
+
+function syncSaveButton(btn, on) {
+  if (!btn) return;
+  btn.classList.toggle('saved', !!on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.title = on ? t('card.saved') : t('card.save');
+  var label = btn.querySelector('[data-save-label]');
+  if (label) label.textContent = on ? t('detail.saved') : t('detail.save');
+}
+
+function updateSavedUi() {
+  var n = $('savedCount');
+  if (n) n.textContent = String(savedCount());
+  var pill = $('savedFilter');
+  if (pill) {
+    pill.classList.toggle('active', !!state.savedOnly);
+    pill.setAttribute('aria-pressed', state.savedOnly ? 'true' : 'false');
+  }
+  if (grid) grid.querySelectorAll('[data-save]').forEach(function (b) { syncSaveButton(b, !!saved[b.dataset.save]); });
+  var modalSave = document.querySelector('#detailActions [data-save]');
+  if (modalSave) syncSaveButton(modalSave, !!saved[modalSave.dataset.save]);
+}
+
+function toggleSaved(id) {
+  if (!id) return;
+  if (saved[id]) { delete saved[id]; toast(t('toast.unsaved')); }
+  else { saved[id] = true; toast(t('toast.saved')); }
+  persistSaved();
+  updateSavedUi();
+  if (state.savedOnly) renderGrid();
+}
+
+/* ---------------- module detail sheet ---------------- */
+
+var detailModal = $('detailModal');
+var detailState = null; // { id, opener }
+
+function detailFromHash() {
+  var m = (location.hash || '').match(/[?&]module=([^&#]+)/);
+  if (!m) return '';
+  try { return decodeURIComponent(m[1]); } catch (e) { return ''; }
+}
+
+function appBadges(m) {
+  function badge(label, on) { return '<span class="' + (on ? 'on' : '') + '">' + esc(label) + '</span>'; }
+  return '<div class="apps">' +
+    badge('Sora', m.supportsSora !== false) +
+    badge('Luna', m.supportsLuna !== false) +
+    badge('Shirox', m.supportsShirox === true) +
+    (m.supportsEclipse ? badge('Eclipse', true) : '') + '</div>';
+}
+
+function openDetail(id, opts) {
+  if (!detailModal || !id) return;
+  var entry = entries.filter(function (e) { return e.id === id; })[0];
+  if (!entry) return;
+  if (!detailState) detailState = { id: id, opener: document.activeElement };
+  else detailState.id = id;
+  if (!(opts && opts.fromHash)) {
+    try { history.replaceState(null, '', '#/library?module=' + encodeURIComponent(id)); } catch (e) { /* ignore */ }
+  }
+  detailModal.hidden = false;
+  document.body.classList.add('modal-open');
+  renderDetail();
+  var closer = $('detailClose');
+  if (closer && closer.focus) closer.focus();
+}
+
+function closeDetail(opts) {
+  if (!detailModal || detailModal.hidden) { detailState = null; return; }
+  detailModal.hidden = true;
+  document.body.classList.remove('modal-open');
+  var opener = detailState && detailState.opener;
+  detailState = null;
+  if (!(opts && opts.fromHash) && isLibraryRoute()) {
+    try { history.replaceState(null, '', '#/library'); } catch (e) { /* ignore */ }
+  }
+  if (opener && opener.focus && document.contains(opener)) { try { opener.focus(); } catch (e) { /* ignore */ } }
+}
+
+function syncDetailRoute() {
+  var want = detailFromHash();
+  if (want) {
+    if (!detailState || detailState.id !== want) openDetail(want, { fromHash: true });
+  } else if (detailState) {
+    closeDetail({ fromHash: true });
+  }
+}
+
+function renderDetail() {
+  if (!detailState) return;
+  var id = detailState.id;
+  var entry = entries.filter(function (e) { return e.id === id; })[0];
+  if (!entry) return;
+  var m = manifests[id] || null;
+
+  var iconHost = $('detailIcon');
+  if (iconHost) iconHost.innerHTML = cardIconImg(entry, entry.name);
+
+  var branch = $('detailBranch'); if (branch) branch.textContent = entry.id;
+  var title = $('detailTitle'); if (title) title.textContent = entry.name;
+
+  var verRow = $('detailVerRow');
+  if (verRow) {
+    var tags = [];
+    if (m && m.version) tags.push('<span class="ver">v' + esc(m.version) + '</span>');
+    if (entry.discontinued) tags.push('<span class="discontinued-badge detail-static-badge"><span class="material-symbols-outlined icon-sm">block</span> ' + esc(t('detail.discontinued')) + '</span>');
+    else if (entry.badge) tags.push('<span class="fresh-badge detail-static-badge"><span class="material-symbols-outlined icon-sm">new_releases</span> ' + esc(String(entry.badge)) + '</span>');
+    if (entry.updated) tags.push('<span class="chip"><span class="material-symbols-outlined icon-sm">schedule</span> ' + esc(t('card.updated', { d: entry.updated })) + '</span>');
+    verRow.innerHTML = tags.join('');
+  }
+
+  var desc = $('detailDesc');
+  if (desc) desc.textContent = !m ? t('state.loading') : (m.description ? String(m.description) : t('detail.desc'));
+
+  var meta = $('detailMeta');
+  if (meta) {
+    if (!m) {
+      meta.innerHTML = '';
+      meta.style.display = 'none';
+    } else {
+      meta.style.display = '';
+      var lang = parseLanguage(m.language);
+      var icons = typeIcons(rawCategory(entry)).map(function (ic) { return '<span class="card-types">' + iconSvg(ic) + '</span>'; }).join('');
+      meta.innerHTML = '<div class="cufiy-meta"><span class="cufiy-flag" role="img" aria-label="' + esc(lang.label) + '">' + flagImgs(lang) + '</span>' +
+        '<span class="cufiy-lang">' + esc(lang.label) + '</span>' + icons + '</div>';
+    }
+  }
+
+  var facts = $('detailFacts');
+  if (facts) {
+    var rows = [];
+    function row(label, value) { if (value) rows.push('<div class="fact"><dt>' + esc(label) + '</dt><dd>' + value + '</dd></div>'); }
+    row(t('detail.category'), esc(rawCategory(entry) || '—'));
+    if (m) {
+      if (m.streamType) row(t('detail.stream'), esc(m.streamType));
+      if (m.quality) row(t('detail.quality'), esc(m.quality));
+      if (m.author && m.author.name) row(t('detail.author'), esc(m.author.name));
+    }
+    if (entry.sampleQuery) row(t('detail.sample'), '<code>' + esc(entry.sampleQuery) + '</code>');
+    row(t('detail.manifest'), '<a href="' + esc(entry.manifestUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(entry.manifestUrl) + '</a>');
+    if (m && m.scriptUrl) row(t('detail.script'), '<a href="' + esc(m.scriptUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t('detail.viewScript')) + ' ↗</a>');
+    if (m) row(t('detail.apps'), appBadges(m));
+    facts.innerHTML = rows.join('');
+  }
+
+  var actions = $('detailActions');
+  if (actions) {
+    var html = '';
+    if (!m) {
+      html += '<span class="detail-loading"><span class="spinner spinner-sm"></span>' + esc(t('state.loading')) + '</span>';
+    } else {
+      if (entry.discontinued) {
+        html += '<span class="detail-primary is-disabled"><span class="material-symbols-outlined" aria-hidden="true">block</span>' + esc(t('detail.discontinued')) + '</span>';
+      } else {
+        var app = primaryApp(m);
+        html += '<a class="detail-primary" href="' + esc(deepLink(app, entry.manifestUrl)) + '">' +
+          '<span class="material-symbols-outlined" aria-hidden="true">add</span>' + esc(t('detail.install')) + '</a>';
+      }
+      html += '<button type="button" class="detail-btn" data-copy="' + esc(entry.manifestUrl) + '"><span class="material-symbols-outlined icon-sm" aria-hidden="true">link</span>' + esc(t('detail.copy')) + '</button>';
+      if (!entry.discontinued) {
+        html += '<button type="button" class="detail-btn detail-save" data-save="' + esc(entry.id) + '" aria-pressed="false">' +
+          '<svg class="ico ico-star-empty" aria-hidden="true"><use href="#ico-mdi-star-outline"></use></svg>' +
+          '<svg class="ico ico-star-full" aria-hidden="true"><use href="#ico-mdi-star"></use></svg>' +
+          '<span data-save-label>' + esc(t('detail.save')) + '</span></button>';
+      }
+    }
+    actions.innerHTML = html;
+    var saveBtn = actions.querySelector('[data-save]');
+    if (saveBtn) syncSaveButton(saveBtn, !!saved[entry.id]);
+  }
+}
+
+function initDetailModal() {
+  if (!detailModal || detailModal.dataset.bound) return;
+  detailModal.dataset.bound = '1';
+  detailModal.addEventListener('click', function (ev) {
+    if (ev.target.closest('[data-detail-close]')) { closeDetail(); return; }
+    var saveBtn = ev.target.closest('[data-save]');
+    if (saveBtn) { toggleSaved(saveBtn.dataset.save); return; }
+    var copyBtn = ev.target.closest('[data-copy]');
+    if (copyBtn) handleCopy(copyBtn);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && detailModal && !detailModal.hidden) { ev.preventDefault(); closeDetail(); }
+  });
+}
+
+function handleCopy(b) {
+  if (!b) return;
+  copyText(b.dataset.copy).then(function () {
+    b.classList.add('copied');
+    var ic = b.querySelector('.material-symbols-outlined');
+    var orig = ic ? ic.textContent : '';
+    if (ic) ic.textContent = 'check';
+    toast(t('toast.copied'));
+    setTimeout(function () {
+      b.classList.remove('copied');
+      if (ic) ic.textContent = orig || 'link';
+    }, 1500);
+  }).catch(function () { toast(t('toast.copyFail')); });
 }
 
 /* copy + toast (delegated, one listener) */
@@ -889,19 +1155,12 @@ function initControls() {
   if (grid && !grid.dataset.bound) {
     grid.dataset.bound = '1';
     grid.addEventListener('click', function (ev) {
+      var saveBtn = ev.target.closest('[data-save]');
+      if (saveBtn) { toggleSaved(saveBtn.dataset.save); return; }
+      var detailBtn = ev.target.closest('[data-detail]');
+      if (detailBtn) { openDetail(detailBtn.dataset.detail); return; }
       var b = ev.target.closest('[data-copy]');
-      if (!b) return;
-      copyText(b.dataset.copy).then(function () {
-        b.classList.add('copied');
-        var ic = b.querySelector('.material-symbols-outlined');
-        var orig = ic ? ic.textContent : '';
-        if (ic) ic.textContent = 'check';
-        toast(t('toast.copied'));
-        setTimeout(function () {
-          b.classList.remove('copied');
-          if (ic) ic.textContent = orig || 'link';
-        }, 1500);
-      }).catch(function () { toast(t('toast.copyFail')); });
+      if (b) handleCopy(b);
     });
   }
   var sortRow = $('sortFilters');
@@ -920,6 +1179,30 @@ function initControls() {
       renderGrid();
     });
   }
+  var savedPill = $('savedFilter');
+  if (savedPill && !savedPill.dataset.bound) {
+    savedPill.dataset.bound = '1';
+    savedPill.addEventListener('click', function () {
+      state.savedOnly = !state.savedOnly;
+      updateSavedUi();
+      renderGrid();
+    });
+  }
+  if (!initControls.keysBound) {
+    initControls.keysBound = true;
+    document.addEventListener('keydown', function (ev) {
+      if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tg = ev.target || {};
+      var typing = tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable;
+      if (typing || !isLibraryRoute()) return;
+      if (ev.key === '/' && detailModal && detailModal.hidden) {
+        ev.preventDefault();
+        var s = $('libSearch');
+        if (s) s.focus();
+      }
+    });
+  }
+  updateSavedUi();
   enableChipDrag($('categoryFilters'));
 }
 
@@ -959,6 +1242,7 @@ function bootLibrary() {
     renderCufiyCards();
     renderGrid();
     updateStats();
+    syncDetailRoute();
     // Hydrate manifests with bounded concurrency; refresh UI as each lands.
     return mapLimit(entries, CONCURRENCY, function (entry) {
       return loadManifest(entry).then(function (m) {
@@ -976,6 +1260,7 @@ function bootLibrary() {
     loading = false;
     renderGrid();
     updateStats();
+    syncDetailRoute();
   }).catch(function () {
     loading = false;
     showFail();
@@ -1038,7 +1323,7 @@ function cufiyMatchSearch(m, q) {
 function cufiyCardHtml(m, i) {
   var lang = parseLanguage(m.language || '');
   var icons = typeIcons(String(m.type || '')).map(function (ic) {
-    return '<span class="card-types"><iconify-icon icon="' + esc(ic) + '" aria-hidden="true"></iconify-icon></span>';
+    return '<span class="card-types">' + iconSvg(ic) + '</span>';
   }).join('');
   var quality = (m.quality && m.quality !== 'N/A') ? '<span class="chip">' + esc(m.quality) + '</span>' : '';
   var iconImg = m.iconUrl
@@ -1184,6 +1469,7 @@ initCardSpotlight();
 initHeroBtn();
 makeSnow();
 applyI18n();
+initDetailModal();
 route();
 initDonateModal();
 preloadForLanding();
