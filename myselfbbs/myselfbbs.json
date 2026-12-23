@@ -3,7 +3,7 @@
   "iconUrl": "https://myselfbbs.com/static/favicon.ico",
   "author": {
     "name": "xdfkenny",
-    "icon": "https://yt3.googleusercontent.com/NHr6Y6qhYIUeoyIBdgeEYArXI1_ebVcLAuf562jPB6WSFTunOwPVuWC90eAG1zmeD6_Wy9_0mTs=s160-c-k-c0x00ffffff-no-rj",
+    "icon": "https://avatars.githubusercontent.com/u/193771869?v=4",
     "url": "https://github.com/xdfkenny"
   },
   "description": "Módulo de Myself 動漫 (myselfbbs.com) — anime y pelis en chino/japonés. Búsqueda vía /search?q=, detalles en /vod/<id>.html, episodios vía ep_slug y streams HLS desde /myself_plays/<id>/<slug> (JSON multi-fuente con sonda de alcanzabilidad).",
