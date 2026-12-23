@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Only the canonical, indexable SPA entry belongs here. /modules/ is a
+       noindex redirect stub (meta robots=noindex in modules/index.html) and is
+       intentionally excluded. -->
   <url>
     <loc>https://sora-modules.xdfke.me/</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>

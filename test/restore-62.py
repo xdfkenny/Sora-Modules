@@ -10,7 +10,7 @@ import json, os, shutil, glob, re, sys
 
 ROOT = '/Users/xdfke/Documents/xdfkenny-sora-modules'
 ARC  = os.path.join(ROOT, 'git.luna-app.eu')
-RAW  = 'https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main'
+RAW  = 'https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main'
 
 # name -> (source_dir_under_ARC, manifest filename)
 # manifest filename drives the JS pick: scriptUrl/scriptURL basename wins,

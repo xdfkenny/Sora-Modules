@@ -14,8 +14,8 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const EXAMPLES = path.join(ROOT, 'examples');
-const RAW = 'https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/';
-const RAW_REPO = 'https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules';
+const RAW = 'https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/';
+const RAW_REPO = 'https://raw.githubusercontent.com/xdfkenny/Sora-Modules';
 
 /* module folder -> extra metadata for modules.json + manifest overrides */
 const PROMOTE = {

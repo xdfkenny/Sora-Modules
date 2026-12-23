@@ -1,0 +1,46 @@
+name: Module health check
+
+on:
+  schedule:
+    # Daily smoke test of every active module (05:23 UTC).
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: module-health-check
+  cancel-in-progress: false
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run module smoke tests
+        env:
+          HEALTH_CONCURRENCY: '6'
+          HEALTH_TIMEOUT_MS: '110000'
+        run: node health-check.js
+
+      - name: Commit module-status.json
+        run: |
+          if git diff --quiet -- module-status.json; then
+            echo "module-status.json is unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add module-status.json
+          git commit -m "chore(status): refresh module health ($(date -u +%F)) [skip ci]"
+          git pull --rebase origin main
+          git push
