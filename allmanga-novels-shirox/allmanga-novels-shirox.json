@@ -4,7 +4,7 @@
   "iconURL": "https://allmanga.to/pics/avatar-w.png",
   "author": {
     "name": "xdfkenny",
-    "icon": "https://yt3.googleusercontent.com/NHr6Y6qhYIUeoyIBdgeEYArXI1_ebVcLAuf562jPB6WSFTunOwPVuWC90eAG1zmeD6_Wy9_0mTs=s160-c-k-c0x00ffffff-no-rj",
+    "icon": "https://avatars.githubusercontent.com/u/193771869?v=4",
     "url": "https://github.com/xdfkenny"
   },
   "description": "Módulo tipo manga de AllManga (allmanga.to) — build Shirox con fetchv2 impersonate:chrome en apiQuery (chapterPages + search/details) y bootstrap, fingerprint de navegador completo contra el edge de Cloudflare. v1.7.0: keygen rotado al build 189 epoch 2967 (boot epoch|lane|group|host|buildId con separador |, prefijo iGmNgPGdi:, mask pF98Ab2CCc0=…, salt 175/202, frag 129/61 — extraído del chunk DmW2_MRj.js del nuevo build SvelteKit; token de boot verificado byte a byte contra el token real de mkissa.to) + auto-registro del persisted query en PersistedQueryNotFound. Base v1.6.0 (build 181) / v1.5.0 (build 179) + v1.4.0 impersonation. Para Sora/Luna clásicos, usa el módulo 'AllManga Manga' clásico. Contrato mangas de kanzen: searchResults / extractDetails / extractChapters / extractImages con salida cruda.",

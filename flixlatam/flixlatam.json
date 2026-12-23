@@ -3,7 +3,7 @@
   "iconUrl": "https://flixlatam.com/themes/dooplay/assets/img/favicon.png",
   "author": {
     "name": "xdfkenny",
-    "icon": "https://yt3.googleusercontent.com/NHr6Y6qhYIUeoyIBdgeEYArXI1_ebVcLAuf562jPB6WSFTunOwPVuWC90eAG1zmeD6_Wy9_0mTs=s160-c-k-c0x00ffffff-no-rj",
+    "icon": "https://avatars.githubusercontent.com/u/193771869?v=4",
     "url": "https://github.com/xdfkenny"
   },
   "description": "Módulo de FlixLatam (flixlatam.com) — películas, series y anime en español latino (LAT/SUB). Desde dic-2026 el sitio embebe players externos (embed69.org) en vez de /vidurl/; el módulo descifra su dataLink con AES-256-CBC (clave SHA-256 de LINK_CHALLENGE+LINK_SALT) y resuelve el embed VidHide (morencius.com) desofuscando el P.A.C.K.E.R., con fallback al CDN hls2 y a voe.sx. El máster HLS incluye variantes 480p/720p/1080p.",

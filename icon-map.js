@@ -189,5 +189,5 @@ window.ICON_MAP = {
   "https://www.toontales.net/wp-content/uploads/cropped-favicon-192x192.png": "assets/module-icons/toontales.png",
   "https://www.videasy.net/logo.png": "assets/module-icons/videasy.png",
   "https://www.xgcartoon.com/xgct/icon/favicon-32x32.png": "assets/module-icons/xgcartoon.png",
-  "https://yt3.googleusercontent.com/NHr6Y6qhYIUeoyIBdgeEYArXI1_ebVcLAuf562jPB6WSFTunOwPVuWC90eAG1zmeD6_Wy9_0mTs=s160-c-k-c0x00ffffff-no-rj": "assets/module-icons/xdfkennyavatar-90959.png"
+  "https://avatars.githubusercontent.com/u/193771869?v=4": "assets/module-icons/xdfkennyavatar-76c1d.jpg"
 };
