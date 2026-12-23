@@ -1,6 +1,11 @@
 name: Module health check
 
 on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'module-status.json'
   schedule:
     # Daily smoke test of every active module (05:23 UTC).
     - cron: '23 5 * * *'
