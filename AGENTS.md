@@ -20,7 +20,7 @@ cufiy-bridge.json           # cufiy modules we verified working → bridge butto
 cufiy-test/               # gitignored scratch harness that produces cufiy-bridge.json
 documentation/      # Howtotest.md, NovelModules.md, SUBTITLES.md, etc.
 test/               # harness snapshots: hydrahd-copy/, stremio-subs-test/
-*.patch             # Luna/Kanzen reader fixes (reference only)
+patches/*.patch     # Luna/Kanzen reader fixes (reference only)
 ```
 
 Multi-manifest module: `hydrahd/` has `hydrahd.json` + `hydrahd-shirox.json` sharing resolvers.
@@ -89,7 +89,7 @@ const src = require('fs').readFileSync('allmanga-novels/allmanga-novels.js','utf
 
 ## Gotchas
 
-- **Referer-locked images**: Sora novel reader uses `loadHTMLString(html, baseURL:nil)` — WebView sends no `Referer`, so CDNs like `aln.youtube-anime.com` return 403 even though browser/curl works. No JS workaround; fix is app-side (`documentation/HowtotestNovels.md:99`, `Sora-ReaderView-baseURL.patch`). Always verify: `curl -s -o /dev/null -w "%{http_code}" <img-url>` with no Referer must be 200.
+- **Referer-locked images**: Sora novel reader uses `loadHTMLString(html, baseURL:nil)` — WebView sends no `Referer`, so CDNs like `aln.youtube-anime.com` return 403 even though browser/curl works. No JS workaround; fix is app-side (`documentation/HowtotestNovels.md:99`, `patches/Sora-ReaderView-baseURL.patch`). Always verify: `curl -s -o /dev/null -w "%{http_code}" <img-url>` with no Referer must be 200.
 - **Shirox `fetchv2` sync `.json()`**: some builds return plain object synchronously → `.json().catch` throws. Re-wrap so `.text()`/`.json()` are real promises (`hydrahd/hydrahd.js:37`).
 - **OS v3 subtitle path**: series must use `tt{id}:{s}:{e}.json` colon path, not `?season=&episode=` query params (silently ignored, wrong subs) — `documentation/SUBTITLES.md:34`.
 - **Episode trust filter**: `test/stremio-subs-test/README.md:2` — polluted s:e mapping requires parsing `SubFileName` and class-ranking verified > unknown > blocked before size.

@@ -19,3 +19,8 @@ boot-both.mjs
 .DS_Store
 *.log
 !test/**/*.log
+
+# local test artifacts (health-check scratch, stream dumps, pasted screenshots)
+test-results.json
+dec_hdmovie.json
+/image_*.png
