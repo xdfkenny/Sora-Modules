@@ -155,6 +155,17 @@ async function main() {
     }
   }
 
+  const excludedPackages = new Set();
+  for (const entries of Object.values(mapping.excluded || {})) {
+    for (const entry of entries || []) {
+      for (const pkg of entry.packages || []) excludedPackages.add(pkg);
+    }
+  }
+  const overlap = [...packageToModules.keys()].filter(pkg => excludedPackages.has(pkg));
+  if (overlap.length) {
+    throw new Error('Package(s) listed as both included and excluded: ' + overlap.join(', '));
+  }
+
   const byPackage = new Map(upstream.extensionList.extensions.map(ext => [ext.packageName, ext]));
   const missing = [...packageToModules.keys()].filter(pkg => !byPackage.has(pkg));
   if (missing.length) {

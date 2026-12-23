@@ -12,14 +12,14 @@
     "signingKey": "9add655a78e96c4ec7a53ef89dccb557cb5d767489fac5e785d671a5a75d4da2"
   },
   "modules": {
-    "allmanga-novels": [
-      "eu.kanade.tachiyomi.extension.en.allanime"
+    "mangataro": [
+      "eu.kanade.tachiyomi.extension.all.mangataro"
     ],
-    "comix": [
-      "eu.kanade.tachiyomi.extension.en.comix"
+    "kaliscan": [
+      "eu.kanade.tachiyomi.extension.en.kaliscanorg"
     ],
-    "mangadex": [
-      "eu.kanade.tachiyomi.extension.all.mangadex"
+    "mangadot": [
+      "eu.kanade.tachiyomi.extension.en.mangadotnet"
     ],
     "mangafreak": [
       "eu.kanade.tachiyomi.extension.en.mangafreak"
@@ -27,32 +27,70 @@
     "mangaworld": [
       "eu.kanade.tachiyomi.extension.it.mangaworld"
     ],
-    "weebcentral": [
-      "eu.kanade.tachiyomi.extension.en.weebcentral"
-    ],
-    "kaliscan": [
-      "eu.kanade.tachiyomi.extension.en.kaliscanorg"
-    ],
-    "mangafire": [
-      "eu.kanade.tachiyomi.extension.all.mangafire"
-    ],
-    "mangakatana": [
-      "eu.kanade.tachiyomi.extension.en.mangakatana"
-    ],
-    "mangataro": [
-      "eu.kanade.tachiyomi.extension.all.mangataro"
-    ],
     "rumanhua1": [
       "eu.kanade.tachiyomi.extension.zh.rumanhua"
+    ]
+  },
+  "excluded": {
+    "androidWebViewOrCronet": [
+      {
+        "module": "comix",
+        "packages": [
+          "eu.kanade.tachiyomi.extension.en.comix"
+        ],
+        "reason": "Uses Android WebView (keiyoushi.utils.runWebView) and lib:cronet for request signing/decryption; Tachimanga iOS has no Android WebView bridge (Keiyoushi extensions-source#15755)."
+      },
+      {
+        "module": "mangafire",
+        "packages": [
+          "eu.kanade.tachiyomi.extension.all.mangafire"
+        ],
+        "reason": "Challenge solver and VrfSigner call keiyoushi.utils.runWebViewBlocking; relies on Android WebView for anti-bot tokens."
+      },
+      {
+        "module": "batcave",
+        "packages": [
+          "eu.kanade.tachiyomi.extension.en.batcave"
+        ],
+        "reason": "DLE Guard resolver uses android.webkit.CookieManager and keiyoushi.utils.runWebViewBlocking."
+      }
     ],
-    "mangaball": [
-      "eu.kanade.tachiyomi.extension.all.mangaball"
-    ],
-    "batcave": [
-      "eu.kanade.tachiyomi.extension.en.batcave"
-    ],
-    "mangadot": [
-      "eu.kanade.tachiyomi.extension.en.mangadotnet"
+    "needsDeviceVerification": [
+      {
+        "module": "mangadex",
+        "packages": [
+          "eu.kanade.tachiyomi.extension.all.mangadex"
+        ],
+        "reason": "Uses Android preference/UI classes (PreferenceManager, EditTextPreference, TextWatcher, Button, Build) plus SharedPreferences; verify settings and browsing on Tachimanga before shipping."
+      },
+      {
+        "module": "allmanga-novels",
+        "packages": [
+          "eu.kanade.tachiyomi.extension.en.allanime"
+        ],
+        "reason": "Uses android.util.Base64 and SharedPreferences; likely compatible with the Android-compat layer but needs Tachimanga device verification."
+      },
+      {
+        "module": "mangaball",
+        "packages": [
+          "eu.kanade.tachiyomi.extension.all.mangaball"
+        ],
+        "reason": "Uses Android SharedPreferences/PreferenceScreen; needs Tachimanga device verification."
+      },
+      {
+        "module": "mangakatana",
+        "packages": [
+          "eu.kanade.tachiyomi.extension.en.mangakatana"
+        ],
+        "reason": "Uses Android SharedPreferences; needs Tachimanga device verification."
+      },
+      {
+        "module": "weebcentral",
+        "packages": [
+          "eu.kanade.tachiyomi.extension.en.weebcentral"
+        ],
+        "reason": "Uses Android SharedPreferences; needs Tachimanga device verification."
+      }
     ]
   }
 }
