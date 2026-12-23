@@ -18,6 +18,7 @@ modules/index.html + modules.js  # full module library ('/modules')
 styles.css                  # shared design system (both pages)
 cufiy-bridge.json           # cufiy modules we verified working → bridge buttons (see "Cufiy bridge")
 cufiy-test/               # gitignored scratch harness that produces cufiy-bridge.json
+tachimanga/                 # curated Tachimanga/Tachiyomi extension repo index (index.pb/index.json) + build-index.js + mapping.json
 documentation/      # Howtotest.md, NovelModules.md, SUBTITLES.md, etc.
 test/               # harness snapshots: hydrahd-copy/, stremio-subs-test/
 patches/*.patch     # Luna/Kanzen reader fixes (reference only)
