@@ -7,7 +7,7 @@ Answers the five deliverables in `documentation/mac-simulator-handoff-prompt.md`
 > "Designed for iPhone" mode). That run surfaced a **fourth bug** (upstream):
 > opening a chapter crashed with `EXC_BREAKPOINT` in `EnvironmentObject.error()`
 > because the reader's `fullScreenCover` loses the inherited SwiftUI environment
-> on Mac idiom. Fixed (`Luna-Kanzen-reader-mac-crash-fix.patch`, re-injects
+> on Mac idiom. Fixed (`patches/Luna-Kanzen-reader-mac-crash-fix.patch`, re-injects
 > `settings`/`favouriteManager` at the presentation point). With both fixes the
 > user confirmed the app **"is working perfectly"**: modules add, allmanga
 > search/details/chapters load, chapter panels render (Referer fix active), no
@@ -166,7 +166,7 @@ Re-confirmed today against **real panel URLs produced by the module itself**
 Covers are NOT gated (search grids render fine today); only chapter panels 403 —
 exactly matching the reported symptom.
 
-## Deliverable 5 — the app-side patch: **`Luna-Kanzen-reader-image-referer.patch`** (repo root)
+## Deliverable 5 — the app-side patch: **`patches/Luna-Kanzen-reader-image-referer.patch`**
 
 Three files, no `project.pbxproj` changes required; applies cleanly with
 `git apply` to current `cranci1/Luna` main (verified) and all three files pass
@@ -230,10 +230,10 @@ simulator); `documentation/kanzen-sim/kf-referer-test.main.swift` (Kingfisher
 Referer proof); `documentation/kanzen-sim/kf-quality-test.main.swift`
 (long-strip decode-cap proof); and three Luna patches regenerated from the
 FINAL PR #42 state (each apply-checked against pristine upstream main
-68ff39b): `Luna-Kanzen-reader-image-referer.patch` (deliverable 5, final:
+68ff39b): `patches/Luna-Kanzen-reader-image-referer.patch` (deliverable 5, final:
 NSLock + explicit prefetcher options + catch logging),
-`Luna-Kanzen-reader-mac-crash-fix.patch` (cover + chapter-list sheet),
-`Luna-Kanzen-reader-image-sizing.patch` (long-strip decode cap).
-Also landed by the same PR: the pre-existing `Sora-ReaderView-baseURL.patch`
+`patches/Luna-Kanzen-reader-mac-crash-fix.patch` (cover + chapter-list sheet),
+`patches/Luna-Kanzen-reader-image-sizing.patch` (long-strip decode cap).
+Also landed by the same PR: the pre-existing `patches/Sora-ReaderView-baseURL.patch`
 (Sora novel-reader baseURL fix; previously untracked).
 Module JS/manifests unchanged — no version bump needed.

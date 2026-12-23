@@ -127,7 +127,7 @@
     <div class="donate-modal-backdrop" id="donateBackdrop"></div>
     <div class="donate-modal-box">
       <button class="donate-modal-close" id="donateClose" type="button" aria-label="Close">
-        <span class="material-symbols-outlined icon-sm">close</span>
+        <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
       </button>
       <img class="donate-modal-qr" src="donate-qr.jpg" alt="ETH wallet QR" loading="eager" />
       <p class="donate-modal-text" data-i18n="lib.donate">Support this library and the ongoing development &amp; maintenance of modules. Your donations help keep everything alive.</p>
@@ -150,7 +150,7 @@
         </div>
         <div class="lang-switch" id="langSwitch" role="group" aria-label="Language"></div>
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme">
-          <span class="material-symbols-outlined icon-sm" id="themeIcon">dark_mode</span>
+          <span class="material-symbols-outlined icon-sm" id="themeIcon" aria-hidden="true">dark_mode</span>
         </button>
         <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation">
           <span class="nav-toggle-bar"></span>
@@ -360,7 +360,7 @@
               <span data-i18n="seo.q1.t">What are sora modules?</span>
               <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
             </summary>
-            <div class="faq-a"><p data-i18n="seo.q1.d">Sora modules are lightweight JavaScript scrapers that plug streaming sources (anime, movies, manga, novels) into the Sora app (and Luna / Shirox). Every module in this sora module library is curated and maintained by xdfkenny alongside community authors, and verified before it ships.</p></div>
+            <div class="faq-a"><p data-i18n="seo.q1.d">Sora modules are lightweight JavaScript scrapers that plug streaming sources (anime, movies, manga, novels) into the Sora app (and Luna / Shirox). Every module in this library is verified before it ships: modules curated here are maintained by xdfkenny and community authors (credited on each card), while mirrored Cufiy entries credit their original library authors.</p></div>
           </details>
           <details class="faq-item">
             <summary class="faq-q">
@@ -401,7 +401,7 @@
           <div class="search-box">
             <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
             <input type="search" id="libSearch" class="search-input" data-i18n-ph="search.ph" placeholder="Search modules by name, language, or tags..." aria-label="Search modules" autocomplete="off" />
-            <button type="button" id="libSearchClear" class="search-clear" aria-label="Clear search" hidden><span class="material-symbols-outlined icon-sm">close</span></button>
+            <button type="button" id="libSearchClear" class="search-clear" aria-label="Clear search" hidden><span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span></button>
           </div>
 
           <div class="filter-pills-row">
@@ -499,9 +499,9 @@
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"><span class="material-symbols-outlined icon-sm">check_circle</span><span id="toastText"></span></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="material-symbols-outlined icon-sm" aria-hidden="true">check_circle</span><span id="toastText"></span></div>
 
   <script src="icon-map.js?v=20261223" defer></script>
-  <script src="script.js?v=20261223d" defer></script>
+  <script src="script.js?v=20261223e" defer></script>
 </body>
 </html>
