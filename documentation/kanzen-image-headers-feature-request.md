@@ -42,7 +42,7 @@ Notes: the gate is header-only (an app-style `User-Agent` passes with the header
 
 ## Reproducer
 
-1. Add the AllManga Manga module: `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/allmanga-novels/allmanga-novels.json`
+1. Add the AllManga Manga module: `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/allmanga-novels/allmanga-novels.json`
 2. Search, open a title, open any chapter → chapter list loads, reader opens, but every panel is blank/403.
 
 ## Proposed fix (any of these works)

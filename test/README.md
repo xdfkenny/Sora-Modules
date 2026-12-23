@@ -95,7 +95,7 @@ probes) is untouched hydrahd code.
 ### Install & test
 
 ```
-https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/test/stremio-subs-test/stremio-subs-test.json
+https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/test/stremio-subs-test/stremio-subs-test.json
 ```
 
 Search a title, open a stream — playback should feel identical to HydraHD.

@@ -18,8 +18,8 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const UNION = path.join(ROOT, 'git.luna-app.eu', '_union');
-const RAW = 'https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/';
-const RAW_REPO = 'https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules';
+const RAW = 'https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/';
+const RAW_REPO = 'https://raw.githubusercontent.com/xdfkenny/Sora-Modules';
 
 const audit = JSON.parse(fs.readFileSync(path.join(__dirname, 'audit-union.json'), 'utf8'));
 

@@ -73,17 +73,24 @@ async function loadSource(scriptUrl) {
 }
 
 /* Map a raw.githubusercontent URL of OUR repo to the matching local file
-   (handles both top-level <module>/ and ported eclipse/<module>/ paths).
+   (handles both top-level <module>/ and ported eclipse/<module>/ paths, plus
+   the pre-rename xdfkenny-sora-modules path still referenced by old installs).
    Returns null for URLs that don't belong to this repo. */
 function localPathFromOurRawUrl(url) {
-  const marker = '/xdfkenny/xdfkenny-sora-modules/main/';
+  const markers = [
+    '/xdfkenny/Sora-Modules/main/',
+    '/xdfkenny/xdfkenny-sora-modules/main/'
+  ];
   const u = String(url || '');
-  const i = u.indexOf(marker);
-  if (i < 0) return null;
-  const rel = u.slice(i + marker.length).split('?')[0].split('#')[0];
-  if (!rel || rel.indexOf('..') >= 0) return null;
-  const p = path.join(ROOT, rel);
-  return p.startsWith(ROOT + path.sep) ? p : null;
+  for (const marker of markers) {
+    const i = u.indexOf(marker);
+    if (i < 0) continue;
+    const rel = u.slice(i + marker.length).split('?')[0].split('#')[0];
+    if (!rel || rel.indexOf('..') >= 0) return null;
+    const p = path.join(ROOT, rel);
+    return p.startsWith(ROOT + path.sep) ? p : null;
+  }
+  return null;
 }
 
 /* ---------- module sandbox ---------- */
