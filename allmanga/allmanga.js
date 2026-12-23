@@ -79,7 +79,7 @@ const CDN_BASES = [
 
 let aaKeyCache = { keys: null, ts: 0 };
 
-if (typeof console !== 'undefined') console.log('allmanga module v1.15.0 (build 194 keygen, yearly epoch, k7 episode lane)');
+if (typeof console !== 'undefined') console.log('allmanga module v1.16.0 (build 194 keygen, yearly epoch, k7 episode lane, Popular+relevance search)');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
@@ -123,22 +123,54 @@ async function timedFallback(promise, timeoutMs, fallback) {
     ]);
 }
 
+function searchKey(text) {
+    let s = String(text || '').toLowerCase();
+    if (typeof s.normalize === 'function') {
+        s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    return s.replace(/&[a-z0-9#]+;/gi, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// The API's default order is Latest_Update, which puts movies/specials ahead
+// of the series a user typed (e.g. "naruto" -> "Road of Naruto" first). Ask
+// for Popular (keeps the query filter; Trending still ignores it) and then
+// rank exact/prefix title matches first on the client.
+function rankSearchShows(shows, query) {
+    const queryKey = searchKey(query);
+    const queryTokens = queryKey ? queryKey.split(' ') : [];
+    return shows.map(function(show, index) {
+        const title = cleanText(show.englishName || show.name || '');
+        const titleKey = searchKey(title);
+        let score = 5;
+        if (titleKey) {
+            if (titleKey === queryKey) score = 0;
+            else if (queryKey && titleKey.indexOf(queryKey) === 0) score = 1;
+            else if (queryKey && titleKey.indexOf(queryKey) !== -1) score = 2;
+            else if (queryTokens.length && queryTokens.every(function(t) { return titleKey.indexOf(t) !== -1; })) score = 3;
+            else score = 4;
+        }
+        return { show: show, title: title, keyLength: titleKey.length, score: score, index: index };
+    }).sort(function(a, b) {
+        return (a.score - b.score) || (a.keyLength - b.keyLength) || (a.index - b.index);
+    });
+}
+
 async function searchResults(keyword) {
     try {
         const query = String(keyword || '').trim();
         if (!query) return JSON.stringify([]);
 
-        // NOTE: no sortBy here — with sortBy:Trending the API ignores the query
-        // text and returns unrelated picks (verified 2026-10-11); a plain
-        // search:{query:"..."} is what the site itself sends for text search.
-        const data = await gql(`{shows(search:{query:${JSON.stringify(query)}},limit:26,page:1){edges{_id name englishName nativeName thumbnail}}}`);
+        // sortBy:Trending makes the API ignore the query text (2026-10-11);
+        // sortBy:Popular respects it and gives a relevance-sane base order.
+        const data = await gql(`{shows(search:{query:${JSON.stringify(query)},sortBy:Popular},limit:26,page:1){edges{_id name englishName nativeName thumbnail}}}`);
         const shows = (((data || {}).shows || {}).edges) || [];
 
         const results = [];
         const seen = new Set();
-        shows.forEach(show => {
+        rankSearchShows(shows, query).forEach(function(item) {
+            const show = item.show;
+            const title = item.title;
             const href = `${BASE_URL}/anime/${show._id}`;
-            const title = cleanText(show.englishName || show.name || '');
             if (!title || !show._id || seen.has(href)) return;
             seen.add(href);
             results.push({ title, image: show.thumbnail || '', href });
