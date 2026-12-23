@@ -180,7 +180,7 @@ var I18N = {
     'lib.sub-note': 'You can also browse the original library at <a href="https://library.cufiy.net/library" target="_blank" rel="noopener noreferrer">cufiy.net/library</a>',
     'support.prefix': 'Need help or found a broken module?', 'support.discord': 'Join Discord', 'support.issues': 'Open a GitHub issue',
     'search.ph': 'Search modules, languages, tags...',
-    'card.add': 'Add to Sora', 'card.copy': 'Copy JSON link', 'card.by': 'by',
+    'card.add': 'Add to Sora', 'card.copy': 'Copy JSON link', 'card.by': 'by ',
     'footer.tag': 'Verified modules, updated as sources change.',
     'toast.copied': 'Manifest URL copied', 'toast.copyFail': 'Copy failed',
     'filter.saved': 'Saved', 'filter.working': 'Working only', 'sort.az': 'Name A–Z', 'sort.random': 'Surprise me',
@@ -212,7 +212,7 @@ var I18N = {
     'seo.t': "xdfkenny's Sora Modules Library",
     'seo.p': "xdfkenny's sora module library is a curated collection of sora modules for streaming anime, movies, manga and novels in Sora, Luna and Shirox. Install the whole sora modules library with one tap, or pick individual modules from the grid.",
     'seo.q1.t': 'What are sora modules?',
-    'seo.q1.d': 'Sora modules are lightweight JavaScript scrapers that plug streaming sources (anime, movies, manga, novels) into the Sora app (and Luna / Shirox). Every module in this sora module library is curated and maintained by xdfkenny alongside community authors, and verified before it ships.',
+    'seo.q1.d': 'Sora modules are lightweight JavaScript scrapers that plug streaming sources (anime, movies, manga, novels) into the Sora app (and Luna / Shirox). Every module in this library is verified before it ships: modules curated here are maintained by xdfkenny and community authors (credited on each card), while mirrored Cufiy entries credit their original library authors.',
     'seo.q2.t': 'How do I install sora modules?',
     'seo.q2.d': 'One tap: use the "Add All to Sora" button (or the Add button on any card), which opens a sora:// deep link that installs the xdfkenny sora modules library straight into the app. No copy-pasting manifest URLs.',
     'seo.q3.t': 'Is the xdfkenny sora module library free?',
@@ -248,7 +248,7 @@ var I18N = {
     'lib.sub-note': 'También puedes explorar la librería original en <a href="https://library.cufiy.net/library" target="_blank" rel="noopener noreferrer">cufiy.net/library</a>',
     'support.prefix': '¿Necesitas ayuda o encontraste un módulo roto?', 'support.discord': 'Únete a Discord', 'support.issues': 'Abrir un issue en GitHub',
     'search.ph': 'Buscar módulos, idiomas, etiquetas...',
-    'card.add': 'Agregar a Sora', 'card.copy': 'Copiar enlace JSON', 'card.by': 'por',
+    'card.add': 'Agregar a Sora', 'card.copy': 'Copiar enlace JSON', 'card.by': 'por ',
     'footer.tag': 'Módulos verificados, actualizados cuando cambian las fuentes.',
     'toast.copied': 'URL copiada', 'toast.copyFail': 'No se pudo copiar',
     'filter.saved': 'Guardados', 'filter.working': 'Solo funcionales', 'sort.az': 'Nombre A–Z', 'sort.random': 'Sorpréndeme',
@@ -280,7 +280,7 @@ var I18N = {
     'seo.t': "La librería de módulos Sora de xdfkenny",
     'seo.p': "La librería de módulos Sora de xdfkenny es una colección curada de módulos sora para anime, películas, manga y novelas en Sora, Luna y Shirox. Instala la librería completa con un toque o elige módulos individuales desde la cuadrícula.",
     'seo.q1.t': '¿Qué son los módulos sora?',
-    'seo.q1.d': 'Los módulos sora son scripts JavaScript que añaden fuentes de streaming (anime, películas, manga, novelas) a la app Sora (y Luna / Shirox). Cada módulo de esta librería está curado y mantenido por xdfkenny junto a autores de la comunidad, y verificado antes de publicarse.',
+    'seo.q1.d': 'Los módulos sora son scripts JavaScript que añaden fuentes de streaming (anime, películas, manga, novelas) a la app Sora (y Luna / Shirox). Cada módulo de esta librería se verifica antes de publicarse: los módulos curados aquí los mantienen xdfkenny y autores de la comunidad (acreditados en cada tarjeta), mientras que las entradas reflejadas de Cufiy acreditan a sus autores originales.',
     'seo.q2.t': '¿Cómo instalo los módulos sora?',
     'seo.q2.d': 'Con un toque: usa el botón "Agregar todo a Sora" (o el botón Agregar de cada tarjeta), que abre un enlace sora:// e instala la librería de módulos sora de xdfkenny directamente en la app, sin copiar URLs de manifiesto.',
     'seo.q3.t': '¿La librería de módulos sora de xdfkenny es gratis?',
@@ -775,7 +775,7 @@ var LANG_TABLE = [
 ];
 
 function parseLanguage(raw) {
-  var s = String(raw || '').trim();
+  var s = String(raw || '').replace(/^language\s*/i, '').trim();
   var low = s.toLowerCase();
   var qual = (s.match(/\(([^)]+)\)/) || [])[1] || '';
   qual = qual.toUpperCase();
@@ -794,6 +794,16 @@ function parseLanguage(raw) {
   var codes = found.map(function (L) { return L.code; })
     .filter(function (c, i, a) { return a.indexOf(c) === i; }).slice(0, 4);
   return { label: label, codes: codes, multi: false };
+}
+
+/* Manifest versions are plain semver-ish strings, but a few legacy/imported
+ * entries carry placeholders like "10000000". Show those as "custom" instead
+ * of "v10000000", and never double the "v" prefix. */
+function formatVersion(raw) {
+  var s = String(raw == null ? '' : raw).trim();
+  if (!s) return '';
+  if (/^v?\d{7,}$/i.test(s)) return 'custom';
+  return /^v/i.test(s) ? s : 'v' + s;
 }
 
 function flagImgs(info) {
@@ -863,8 +873,8 @@ function renderShells() {
       '</div><div class="cufiy-head-info"><div class="card-title-row">' +
       '<h3 class="card-title"><button type="button" class="card-title-btn" data-detail="' + esc(e.id) + '" title="' + esc(e.name) + '">' + esc(e.name) + '</button></h3><span class="ver" data-role="ver">…</span>' +
       '</div><div class="card-branch"><span class="card-id">' + esc(e.id) + '</span><span class="health-badge" data-role="health"></span></div></div>' +
-      (e.discontinued ? '<span class="discontinued-badge"><span class="material-symbols-outlined icon-sm">block</span> Discontinued</span>' : '') +
-      (!e.discontinued && e.badge ? '<span class="fresh-badge"><span class="material-symbols-outlined icon-sm">new_releases</span> ' + esc(String(e.badge)) + '</span>' : '') +
+      (e.discontinued ? '<span class="discontinued-badge"><span class="material-symbols-outlined icon-sm" aria-hidden="true">block</span> Discontinued</span>' : '') +
+      (!e.discontinued && e.badge ? '<span class="fresh-badge"><span class="material-symbols-outlined icon-sm" aria-hidden="true">new_releases</span> ' + esc(String(e.badge)) + '</span>' : '') +
       '</div><div class="card-body"><div class="meta" data-role="meta"><span class="chip">loading…</span></div>' + updatedChip + '<div class="links" data-role="links"></div></div></article>';
   }).join('');
   entries.forEach(function (e) {
@@ -885,21 +895,21 @@ function hydrate(entry, m) {
   manifests[entry.id] = m;
   var ref = cards[entry.id];
   if (!ref) return;
-  ref.ver.textContent = 'v' + (m.version || '?');
+  ref.ver.textContent = formatVersion(m.version) || '?';
 
   var rawCat = rawCategory(entry);
   var icons = typeIcons(rawCat).map(function (ic) {
     return '<span class="card-types">' + iconSvg(ic) + '</span>';
   }).join('');
   var lang = parseLanguage(m.language);
-  var dl = m.downloadSupport ? '<span class="material-symbols-outlined icon-sm cufiy-dl" title="download">cloud_download</span>' : '';
+  var dl = m.downloadSupport ? '<span class="material-symbols-outlined icon-sm cufiy-dl" title="Download supported" role="img" aria-label="Download supported">cloud_download</span>' : '';
   ref.meta.innerHTML = '<div class="cufiy-meta"><span class="cufiy-flag" role="img" aria-label="' + esc(lang.label) + '">' + flagImgs(lang) + '</span>' +
     '<span class="cufiy-lang">' + esc(lang.label) + '</span>' + icons + dl + '</div>';
 
   ref.links.textContent = '';
   if (entry.discontinued) {
     var bar = el('div', 'discontinued-bar');
-    bar.innerHTML = '<span class="material-symbols-outlined icon-sm">block</span> Discontinued';
+    bar.innerHTML = '<span class="material-symbols-outlined icon-sm" aria-hidden="true">block</span> Discontinued';
     ref.links.appendChild(bar);
     return;
   }
@@ -990,7 +1000,7 @@ function renderGrid() {
       grid.appendChild(empty);
     }
     var savedEmpty = state.savedOnly && savedCount() === 0;
-    empty.innerHTML = '<span class="material-symbols-outlined">' + (savedEmpty ? 'star' : 'search_off') + '</span><h3>' +
+    empty.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">' + (savedEmpty ? 'star' : 'search_off') + '</span><h3>' +
       esc(t(savedEmpty ? 'empty.saved.t' : 'empty.t')) + '</h3><p>' +
       esc(t(savedEmpty ? 'empty.saved.d' : 'empty.d')) + '</p>';
     empty.hidden = false;
@@ -1152,11 +1162,11 @@ function renderDetail() {
   var healthRec = entry.discontinued ? null : statusEntry(entry.id);
   if (verRow) {
     var tags = [];
-    if (m && m.version) tags.push('<span class="ver">v' + esc(m.version) + '</span>');
-    if (entry.discontinued) tags.push('<span class="discontinued-badge detail-static-badge"><span class="material-symbols-outlined icon-sm">block</span> ' + esc(t('detail.discontinued')) + '</span>');
-    else if (entry.badge) tags.push('<span class="fresh-badge detail-static-badge"><span class="material-symbols-outlined icon-sm">new_releases</span> ' + esc(String(entry.badge)) + '</span>');
+    if (m && formatVersion(m.version)) tags.push('<span class="ver">' + esc(formatVersion(m.version)) + '</span>');
+    if (entry.discontinued) tags.push('<span class="discontinued-badge detail-static-badge"><span class="material-symbols-outlined icon-sm" aria-hidden="true">block</span> ' + esc(t('detail.discontinued')) + '</span>');
+    else if (entry.badge) tags.push('<span class="fresh-badge detail-static-badge"><span class="material-symbols-outlined icon-sm" aria-hidden="true">new_releases</span> ' + esc(String(entry.badge)) + '</span>');
     if (healthRec) tags.push('<span class="health-badge detail-static-badge" data-status="' + esc(statusState(entry.id)) + '">' + esc(statusLabel(statusState(entry.id))) + '</span>');
-    if (entry.updated) tags.push('<span class="chip"><span class="material-symbols-outlined icon-sm">schedule</span> ' + esc(t('card.updated', { d: entry.updated })) + '</span>');
+    if (entry.updated) tags.push('<span class="chip"><span class="material-symbols-outlined icon-sm" aria-hidden="true">schedule</span> ' + esc(t('card.updated', { d: entry.updated })) + '</span>');
     verRow.innerHTML = tags.join('');
   }
 
@@ -1245,7 +1255,7 @@ function renderCufiyDetail() {
   var verRow = $('detailVerRow');
   if (verRow) {
     var tags = [];
-    if (c.version) tags.push('<span class="ver">v' + esc(c.version) + '</span>');
+    if (formatVersion(c.version)) tags.push('<span class="ver">' + esc(formatVersion(c.version)) + '</span>');
     if (c.quality && c.quality !== 'N/A') tags.push('<span class="chip">' + esc(c.quality) + '</span>');
     if (c.status) tags.push('<span class="chip">' + esc(c.status) + '</span>');
     verRow.innerHTML = tags.join('');
@@ -1650,9 +1660,9 @@ function cufiyCardHtml(m, i) {
     '<div class="card-head"><div class="card-icon">' + iconImg + '</div>' +
     '<div class="cufiy-head-info"><div class="card-title-row">' +
     '<h3 class="card-title"><button type="button" class="card-title-btn" data-detail-cufiy="' + esc(m.name) + '" title="' + esc(m.name) + '">' + esc(m.name) + '</button></h3>' +
-    (m.version ? '<span class="ver">v' + esc(m.version) + '</span>' : '') +
+    (formatVersion(m.version) ? '<span class="ver">' + esc(formatVersion(m.version)) + '</span>' : '') +
     '</div><div class="card-branch">original library</div></div>' +
-    '<span class="cufiy-card-badge" title="Verified module from the original cufiy library"><span class="material-symbols-outlined icon-sm">public</span> ' + esc(t('cufiy.badge')) + '</span>' +
+    '<span class="cufiy-card-badge" title="Verified module from the original cufiy library"><span class="material-symbols-outlined icon-sm" aria-hidden="true">public</span> ' + esc(t('cufiy.badge')) + '</span>' +
     '</div>' +
     '<div class="card-body"><div class="meta"><span class="cufiy-flag" role="img" aria-label="' + esc(lang.label) + '">' + flagImgs(lang) + '</span>' +
     '<span class="cufiy-lang">' + esc(lang.label) + '</span>' + icons + quality + '</div>' +
