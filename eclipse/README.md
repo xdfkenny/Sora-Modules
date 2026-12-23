@@ -8,27 +8,27 @@ original manifests are registered there, these copies are installed directly.
 
 | module | manifest URL (paste into Eclipse "Add Module") |
 |---|---|
-| comix | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/comix/comix.json` |
-| mangadex | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangadex/mangadex.json` |
-| mangabuddy | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangabuddy/mangabuddy.json` |
-| mangafire | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangafire/mangafire.json` |
-| mangafreak | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangafreak/mangafreak.json` |
-| mangakatana | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangakatana/mangakatana.json` |
-| mangataro | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangataro/mangataro.json` |
-| mangaworld | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/mangaworld/mangaworld.json` |
-| kaliscan | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/kaliscan/kaliscan.json` |
-| rumanhua1 | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/rumanhua1/rumanhua1.json` |
-| scan-sama | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/scan-sama/scan-sama.json` |
-| weebcentral | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/weebcentral/weebcentral.json` |
-| allmanga-novels | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/allmanga-novels/allmanga-novels.json` |
-| chireads | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/chireads/chireads.json` |
-| lightnovelworld | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/lightnovelworld/lightnovelworld.json` |
-| lncrawler | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/lncrawler/lncrawler.json` |
-| novelbuddy | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/novelbuddy/novelbuddy.json` |
-| noveldot | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/noveldot/noveldot.json` |
-| novelfire | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/novelfire/novelfire.json` |
-| readnovelfull | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/readnovelfull/readnovelfull.json` |
-| readnovels | `https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/eclipse/readnovels/readnovels.json` |
+| comix | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/comix/comix.json` |
+| mangadex | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/mangadex/mangadex.json` |
+| mangabuddy | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/mangabuddy/mangabuddy.json` |
+| mangafire | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/mangafire/mangafire.json` |
+| mangafreak | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/mangafreak/mangafreak.json` |
+| mangakatana | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/mangakatana/mangakatana.json` |
+| mangataro | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/mangataro/mangataro.json` |
+| mangaworld | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/mangaworld/mangaworld.json` |
+| kaliscan | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/kaliscan/kaliscan.json` |
+| rumanhua1 | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/rumanhua1/rumanhua1.json` |
+| scan-sama | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/scan-sama/scan-sama.json` |
+| weebcentral | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/weebcentral/weebcentral.json` |
+| allmanga-novels | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/allmanga-novels/allmanga-novels.json` |
+| chireads | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/chireads/chireads.json` |
+| lightnovelworld | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/lightnovelworld/lightnovelworld.json` |
+| lncrawler | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/lncrawler/lncrawler.json` |
+| novelbuddy | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/novelbuddy/novelbuddy.json` |
+| noveldot | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/noveldot/noveldot.json` |
+| novelfire | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/novelfire/novelfire.json` |
+| readnovelfull | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/readnovelfull/readnovelfull.json` |
+| readnovels | `https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/readnovels/readnovels.json` |
 
 > **URLs only work after the commit lands on `main`** — GitHub raw lags a few
 > minutes after push. The deploy workflow (`deploy.yml`) also publishes the

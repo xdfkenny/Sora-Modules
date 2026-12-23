@@ -13,12 +13,12 @@ You are a fresh agent on a Mac. Use the iOS Simulator tooling to run the real Lu
 
 ## The two modules (already written, converted, published)
 
-Repo: https://github.com/xdfkenny/xdfkenny-sora-modules (branch `main`)
+Repo: https://github.com/xdfkenny/Sora-Modules (branch `main`)
 
 | Module | Kanzen manifest URL | Version | Source |
 | :--- | :--- | :--- | :--- |
-| Comix | https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/comix/comix.json | 1.1.2 | comix.to (comics/manga), "X-Scramble" protected API — pure-JS token + response decryption, self-contained |
-| AllManga Manga | https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/allmanga-novels/allmanga-novels.json | 1.1.2 | allmanga.to, AllAnime manga build — GraphQL persisted queries; chapterPages gated by aaReq AES-GCM token (FALLBACK_KEYGEN build 114 / epoch 2954, identical to the anime allmanga module, verified working live) |
+| Comix | https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/comix/comix.json | 1.1.2 | comix.to (comics/manga), "X-Scramble" protected API — pure-JS token + response decryption, self-contained |
+| AllManga Manga | https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/allmanga-novels/allmanga-novels.json | 1.1.2 | allmanga.to, AllAnime manga build — GraphQL persisted queries; chapterPages gated by aaReq AES-GCM token (FALLBACK_KEYGEN build 114 / epoch 2954, identical to the anime allmanga module, verified working live) |
 
 ## What is already verified (trust, don't redo)
 

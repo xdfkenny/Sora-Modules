@@ -1,0 +1,73 @@
+name: Broken Module
+description: Report a module that no longer returns results, details, episodes, chapters, or playable streams.
+title: "[Broken module] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the library healthy! Please include the module name and a search term that reproduces the problem. If you can, check whether the module is already marked **Broken** on the [library site](https://sora-modules.xdfke.me/) — the daily health check writes `module-status.json`.
+  - type: input
+    id: module
+    attributes:
+      label: Module name or ID
+      description: "For example: HydraHD, AllManga, YFSP, or anidb"
+      placeholder: HydraHD
+    validations:
+      required: true
+  - type: input
+    id: sample
+    attributes:
+      label: Search term / sample query
+      description: What did you search for when it failed?
+      placeholder: one piece
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options:
+        - Sora
+        - Luna
+        - Shirox
+        - Eclipse
+        - Other / multiple
+    validations:
+      required: true
+  - type: dropdown
+    id: failed_step
+    attributes:
+      label: Where does it fail?
+      options:
+        - Search returns nothing
+        - Details / description empty
+        - Episodes or chapters missing
+        - No playable stream / images
+        - App crash or timeout
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happens?
+      description: Describe the error, what you expected, and anything helpful from the module logs.
+      placeholder: Search returns results, but opening episode 1 returns no streams. Console says...
+    validations:
+      required: true
+  - type: input
+    id: last_working
+    attributes:
+      label: Last known working date
+      placeholder: 2026-12-20
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I tried another search term or title to confirm it is not just that source item.
+          required: false
+        - label: I checked the module's current status badge on the library site.
+          required: false

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discord community
+    url: https://discord.com/invite/pTJvEHap7j
+    about: Chat with the community for quick help, module status updates, and general questions.
+  - name: Live module library
+    url: https://sora-modules.xdfke.me/
+    about: Check a module's status badge and last-updated date before reporting.

@@ -16,7 +16,7 @@
 
 'use strict';
 
-var RAW_REPO = 'https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules';
+var RAW_REPO = 'https://raw.githubusercontent.com/xdfkenny/Sora-Modules';
 var MANIFEST_TTL = 10 * 60 * 1000;
 var CONCURRENCY = 8;
 
@@ -172,17 +172,20 @@ var I18N = {
     'flow.s2.t': 'Check the badges', 'flow.s2.d': 'Language, apps and last update, straight from the manifest.',
     'flow.s3.t': 'Press Add', 'flow.s3.d': 'The sora:// link installs it. No manifest URLs to copy.',
     'flow.cta': 'Browse the library',
-    'stat.modules': 'Modules', 'stat.authors': 'Authors',
+    'stat.modules': 'Our modules', 'stat.authors': 'Authors',
     'cat.all': 'All', 'cat.anime': 'Anime', 'cat.movie': 'Movies',
     'cat.manga': 'Manga', 'cat.novel': 'Novels', 'cat.torrent': 'Torrents',
     'lib.title': 'Module Library',
     'lib.sub': 'Explore and install modular anime, manga, and stream resolution providers for Sora, Luna, and Shirox.',
     'lib.sub-note': 'You can also browse the original library at <a href="https://library.cufiy.net/library" target="_blank" rel="noopener noreferrer">cufiy.net/library</a>',
+    'support.prefix': 'Need help or found a broken module?', 'support.discord': 'Join Discord', 'support.issues': 'Open a GitHub issue',
     'search.ph': 'Search modules, languages, tags...',
     'card.add': 'Add to Sora', 'card.copy': 'Copy JSON link', 'card.by': 'by',
     'footer.tag': 'Verified modules, updated as sources change.',
     'toast.copied': 'Manifest URL copied', 'toast.copyFail': 'Copy failed',
-    'filter.saved': 'Saved', 'sort.az': 'Name A–Z', 'sort.random': 'Surprise me',
+    'filter.saved': 'Saved', 'filter.working': 'Working only', 'sort.az': 'Name A–Z', 'sort.random': 'Surprise me',
+    'status.working': 'Working', 'status.broken': 'Broken', 'status.unknown': 'Not checked',
+    'status.checked': 'Checked {d}', 'detail.health': 'Health',
     'card.save': 'Save module', 'card.saved': 'Saved — click to remove',
     'toast.saved': 'Saved to your list', 'toast.unsaved': 'Removed from saved',
     'empty.saved.t': 'Nothing saved yet', 'empty.saved.d': 'Tap the star on any module card to keep it here.',
@@ -209,7 +212,7 @@ var I18N = {
     'seo.t': "xdfkenny's Sora Modules Library",
     'seo.p': "xdfkenny's sora module library is a curated collection of sora modules for streaming anime, movies, manga and novels in Sora, Luna and Shirox. Install the whole sora modules library with one tap, or pick individual modules from the grid.",
     'seo.q1.t': 'What are sora modules?',
-    'seo.q1.d': 'Sora modules are lightweight JavaScript scrapers that plug streaming sources (anime, movies, manga, novels) into the Sora app (and Luna / Shirox). Every module in this sora module library is written and maintained by xdfkenny and verified before it ships.',
+    'seo.q1.d': 'Sora modules are lightweight JavaScript scrapers that plug streaming sources (anime, movies, manga, novels) into the Sora app (and Luna / Shirox). Every module in this sora module library is curated and maintained by xdfkenny alongside community authors, and verified before it ships.',
     'seo.q2.t': 'How do I install sora modules?',
     'seo.q2.d': 'One tap: use the "Add All to Sora" button (or the Add button on any card), which opens a sora:// deep link that installs the xdfkenny sora modules library straight into the app. No copy-pasting manifest URLs.',
     'seo.q3.t': 'Is the xdfkenny sora module library free?',
@@ -237,17 +240,20 @@ var I18N = {
     'flow.s2.t': 'Revisa las insignias', 'flow.s2.d': 'Idioma, apps y última actualización, directo del manifiesto.',
     'flow.s3.t': 'Pulsa Agregar', 'flow.s3.d': 'El enlace sora:// lo instala. Sin copiar URLs de manifiesto.',
     'flow.cta': 'Explorar la librería',
-    'stat.modules': 'Módulos', 'stat.authors': 'Autores',
+    'stat.modules': 'Nuestros módulos', 'stat.authors': 'Autores',
     'cat.all': 'Todo', 'cat.anime': 'Anime', 'cat.movie': 'Películas',
     'cat.manga': 'Manga', 'cat.novel': 'Novelas', 'cat.torrent': 'Torrents',
     'lib.title': 'Librería de módulos',
     'lib.sub': 'Explora e instala proveedores de anime, manga y streams para Sora, Luna y Shirox.',
     'lib.sub-note': 'También puedes explorar la librería original en <a href="https://library.cufiy.net/library" target="_blank" rel="noopener noreferrer">cufiy.net/library</a>',
+    'support.prefix': '¿Necesitas ayuda o encontraste un módulo roto?', 'support.discord': 'Únete a Discord', 'support.issues': 'Abrir un issue en GitHub',
     'search.ph': 'Buscar módulos, idiomas, etiquetas...',
     'card.add': 'Agregar a Sora', 'card.copy': 'Copiar enlace JSON', 'card.by': 'por',
     'footer.tag': 'Módulos verificados, actualizados cuando cambian las fuentes.',
     'toast.copied': 'URL copiada', 'toast.copyFail': 'No se pudo copiar',
-    'filter.saved': 'Guardados', 'sort.az': 'Nombre A–Z', 'sort.random': 'Sorpréndeme',
+    'filter.saved': 'Guardados', 'filter.working': 'Solo funcionales', 'sort.az': 'Nombre A–Z', 'sort.random': 'Sorpréndeme',
+    'status.working': 'Funciona', 'status.broken': 'Roto', 'status.unknown': 'Sin probar',
+    'status.checked': 'Probado {d}', 'detail.health': 'Salud',
     'card.save': 'Guardar módulo', 'card.saved': 'Guardado — pulsa para quitar',
     'toast.saved': 'Guardado en tu lista', 'toast.unsaved': 'Quitado de guardados',
     'empty.saved.t': 'Aún no hay guardados', 'empty.saved.d': 'Pulsa la estrella en cualquier tarjeta para guardarla aquí.',
@@ -274,7 +280,7 @@ var I18N = {
     'seo.t': "La librería de módulos Sora de xdfkenny",
     'seo.p': "La librería de módulos Sora de xdfkenny es una colección curada de módulos sora para anime, películas, manga y novelas en Sora, Luna y Shirox. Instala la librería completa con un toque o elige módulos individuales desde la cuadrícula.",
     'seo.q1.t': '¿Qué son los módulos sora?',
-    'seo.q1.d': 'Los módulos sora son scripts JavaScript que añaden fuentes de streaming (anime, películas, manga, novelas) a la app Sora (y Luna / Shirox). Cada módulo de esta librería está escrito y mantenido por xdfkenny y verificado antes de publicarse.',
+    'seo.q1.d': 'Los módulos sora son scripts JavaScript que añaden fuentes de streaming (anime, películas, manga, novelas) a la app Sora (y Luna / Shirox). Cada módulo de esta librería está curado y mantenido por xdfkenny junto a autores de la comunidad, y verificado antes de publicarse.',
     'seo.q2.t': '¿Cómo instalo los módulos sora?',
     'seo.q2.d': 'Con un toque: usa el botón "Agregar todo a Sora" (o el botón Agregar de cada tarjeta), que abre un enlace sora:// e instala la librería de módulos sora de xdfkenny directamente en la app, sin copiar URLs de manifiesto.',
     'seo.q3.t': '¿La librería de módulos sora de xdfkenny es gratis?',
@@ -438,6 +444,8 @@ window.addEventListener('hashchange', route);
 var entries = [];          // modules.json rows
 var manifests = {};        // id -> manifest
 var cards = {};            // id -> {card, meta, links, ver, desc}
+var moduleStatus = { modules: {} }; // module-status.json -> { id: {status, lastChecked, ...} }
+var statusPromise = null;
 var booted = false, loading = false;
 var grid = $('grid');
 
@@ -496,6 +504,75 @@ function loadLocalMeta() {
       .catch(function () { return null; });
   }
   return localMetaPromise;
+}
+
+/* ---------------- automated health status ---------------- */
+
+function statusEntry(id) {
+  return (moduleStatus && moduleStatus.modules && moduleStatus.modules[id]) || null;
+}
+
+function statusState(id) {
+  var rec = statusEntry(id);
+  if (!rec) return 'unknown';
+  if (rec.status === 'working' || rec.status === 'broken') return rec.status;
+  return 'unknown';
+}
+
+function statusLabel(st) {
+  return t(st === 'working' ? 'status.working' : st === 'broken' ? 'status.broken' : 'status.unknown');
+}
+
+function formatChecked(value) {
+  if (!value) return '';
+  var s = String(value);
+  var m = s.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+  return m ? (m[1] + ' ' + m[2] + ' UTC') : s.slice(0, 16);
+}
+
+function applyStatusBadges() {
+  entries.forEach(function (e) {
+    var ref = cards[e.id];
+    if (!ref || !ref.health) return;
+    if (e.discontinued) {
+      ref.health.textContent = '';
+      ref.health.removeAttribute('data-status');
+      ref.health.title = '';
+      return;
+    }
+    var rec = statusEntry(e.id);
+    if (!rec) {
+      ref.health.textContent = '';
+      ref.health.removeAttribute('data-status');
+      ref.health.title = '';
+      return;
+    }
+    var st = statusState(e.id);
+    ref.health.textContent = statusLabel(st);
+    ref.health.dataset.status = st;
+    var checked = formatChecked(rec.lastChecked);
+    ref.health.title = checked ? t('status.checked', { d: checked }) : '';
+  });
+}
+
+function applyStatus() {
+  applyStatusBadges();
+  if (detailState && detailState.kind === 'module') renderDetail();
+  renderGrid();
+}
+
+function loadModuleStatus() {
+  if (!statusPromise) {
+    statusPromise = fetchJson('module-status.json')
+      .catch(function () { return fetchJson(RAW_REPO + '/main/module-status.json'); })
+      .then(function (data) {
+        moduleStatus = (data && data.modules) ? data : { modules: {} };
+        applyStatus();
+        return moduleStatus;
+      })
+      .catch(function () { return moduleStatus; });
+  }
+  return statusPromise;
 }
 
 /* Signature of the fields that affect a card's rendered content — lets the
@@ -580,7 +657,7 @@ function updateStats() {
 
 /* ---------------- filters ---------------- */
 
-var state = { q: '', cat: 'all', apps: {}, sort: '', savedOnly: false };
+var state = { q: '', cat: 'all', apps: {}, sort: '', savedOnly: false, workingOnly: false };
 
 /* `updated` dates come from the index; "recent" sort shows newest first and
  * undated modules last. */
@@ -641,9 +718,13 @@ function matchSearch(entry) {
   return hay.indexOf(state.q) !== -1;
 }
 
+function matchStatus(entry) {
+  return !state.workingOnly || statusState(entry.id) === 'working';
+}
+
 function filtered() {
   var list = entries.filter(function (e) {
-    return matchCat(e) && matchApp(e) && matchSearch(e) && (!state.savedOnly || !!saved[e.id]);
+    return matchCat(e) && matchApp(e) && matchSearch(e) && matchStatus(e) && (!state.savedOnly || !!saved[e.id]);
   });
   if (state.sort) list.sort(sortEntry);
   return list;
@@ -653,11 +734,11 @@ function updateResultCount() {
   var n = $('resultCount');
   if (!n) return;
   var ours = entries.length ? filtered().length : 0;
-  var cufiy = state.savedOnly ? 0 : cufiyMods.filter(function (m) {
+  var cufiy = (state.savedOnly || state.workingOnly) ? 0 : cufiyMods.filter(function (m) {
     return cufiyMatchCat(m, state.cat) && cufiyMatchSearch(m, state.q);
   }).length;
-  var total = ours + cufiy;
-  n.textContent = total === 1 ? t('results.one') : t('results', { n: total });
+  var ownText = ours === 1 ? t('results.one') : t('results', { n: ours });
+  n.textContent = cufiy ? (ownText + ' + ' + cufiy + ' ' + t('cufiy.badge')) : ownText;
 }
 
 /* ---------------- cards ---------------- */
@@ -781,7 +862,7 @@ function renderShells() {
       cardIconImg(e, e.name) +
       '</div><div class="cufiy-head-info"><div class="card-title-row">' +
       '<h3 class="card-title"><button type="button" class="card-title-btn" data-detail="' + esc(e.id) + '" title="' + esc(e.name) + '">' + esc(e.name) + '</button></h3><span class="ver" data-role="ver">…</span>' +
-      '</div><div class="card-branch">' + esc(e.id) + '</div></div>' +
+      '</div><div class="card-branch"><span class="card-id">' + esc(e.id) + '</span><span class="health-badge" data-role="health"></span></div></div>' +
       (e.discontinued ? '<span class="discontinued-badge"><span class="material-symbols-outlined icon-sm">block</span> Discontinued</span>' : '') +
       (!e.discontinued && e.badge ? '<span class="fresh-badge"><span class="material-symbols-outlined icon-sm">new_releases</span> ' + esc(String(e.badge)) + '</span>' : '') +
       '</div><div class="card-body"><div class="meta" data-role="meta"><span class="chip">loading…</span></div>' + updatedChip + '<div class="links" data-role="links"></div></div></article>';
@@ -793,9 +874,11 @@ function renderShells() {
       meta: card.querySelector('[data-role="meta"]'),
       links: card.querySelector('[data-role="links"]'),
       ver: card.querySelector('[data-role="ver"]'),
-      updated: card.querySelector('[data-role="updated"]')
+      updated: card.querySelector('[data-role="updated"]'),
+      health: card.querySelector('[data-role="health"]')
     };
   });
+  applyStatusBadges();
 }
 
 function hydrate(entry, m) {
@@ -876,15 +959,16 @@ function renderGrid() {
   entries.forEach(function (e) {
     var ref = cards[e.id];
     if (!ref) return;
-    var show = matchCat(e) && matchApp(e) && matchSearch(e) && (!state.savedOnly || !!saved[e.id]);
+    var show = matchCat(e) && matchApp(e) && matchSearch(e) && matchStatus(e) && (!state.savedOnly || !!saved[e.id]);
     ref.card.style.display = show ? '' : 'none';
     if (ref.updated) ref.updated.textContent = t('card.updated', { d: e.updated });
     if (show) visible++;
   });
+  applyStatusBadges();
   // Cufiy cards participate in the same search + category filters.
   for (var name in cufiyCards) {
     var c = cufiyCards[name];
-    var cshow = !state.savedOnly && cufiyMatchCat(c.mod, state.cat) && cufiyMatchSearch(c.mod, state.q);
+    var cshow = !state.savedOnly && !state.workingOnly && cufiyMatchCat(c.mod, state.cat) && cufiyMatchSearch(c.mod, state.q);
     c.card.style.display = cshow ? '' : 'none';
     if (cshow) visible++;
   }
@@ -1065,11 +1149,13 @@ function renderDetail() {
   var title = $('detailTitle'); if (title) title.textContent = entry.name;
 
   var verRow = $('detailVerRow');
+  var healthRec = entry.discontinued ? null : statusEntry(entry.id);
   if (verRow) {
     var tags = [];
     if (m && m.version) tags.push('<span class="ver">v' + esc(m.version) + '</span>');
     if (entry.discontinued) tags.push('<span class="discontinued-badge detail-static-badge"><span class="material-symbols-outlined icon-sm">block</span> ' + esc(t('detail.discontinued')) + '</span>');
     else if (entry.badge) tags.push('<span class="fresh-badge detail-static-badge"><span class="material-symbols-outlined icon-sm">new_releases</span> ' + esc(String(entry.badge)) + '</span>');
+    if (healthRec) tags.push('<span class="health-badge detail-static-badge" data-status="' + esc(statusState(entry.id)) + '">' + esc(statusLabel(statusState(entry.id))) + '</span>');
     if (entry.updated) tags.push('<span class="chip"><span class="material-symbols-outlined icon-sm">schedule</span> ' + esc(t('card.updated', { d: entry.updated })) + '</span>');
     verRow.innerHTML = tags.join('');
   }
@@ -1096,6 +1182,11 @@ function renderDetail() {
     var rows = [];
     function row(label, value) { if (value) rows.push('<div class="fact"><dt>' + esc(label) + '</dt><dd>' + value + '</dd></div>'); }
     row(t('detail.category'), esc(rawCategory(entry) || '—'));
+    if (healthRec) {
+      var checkedText = formatChecked(healthRec.lastChecked);
+      row(t('detail.health'), '<span class="health-badge" data-status="' + esc(statusState(entry.id)) + '">' + esc(statusLabel(statusState(entry.id))) + '</span>' +
+        (checkedText ? ' <span class="detail-checked">' + esc(t('status.checked', { d: checkedText })) + '</span>' : ''));
+    }
     if (m) {
       if (m.streamType) row(t('detail.stream'), esc(m.streamType));
       if (m.quality) row(t('detail.quality'), esc(m.quality));
@@ -1368,6 +1459,16 @@ function initControls() {
     savedPill.addEventListener('click', function () {
       state.savedOnly = !state.savedOnly;
       updateSavedUi();
+      renderGrid();
+    });
+  }
+  var workingPill = $('workingFilter');
+  if (workingPill && !workingPill.dataset.bound) {
+    workingPill.dataset.bound = '1';
+    workingPill.addEventListener('click', function () {
+      state.workingOnly = !state.workingOnly;
+      workingPill.classList.toggle('active', state.workingOnly);
+      workingPill.setAttribute('aria-pressed', state.workingOnly ? 'true' : 'false');
       renderGrid();
     });
   }
@@ -1684,3 +1785,4 @@ route();
 initDonateModal();
 preloadForLanding();
 loadCufiyBridge();
+loadModuleStatus();

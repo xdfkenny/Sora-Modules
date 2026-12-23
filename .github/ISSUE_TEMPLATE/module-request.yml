@@ -1,0 +1,66 @@
+name: Module Request
+description: Suggest a new streaming source or anime, movie, manga, or novel provider.
+title: "[Module request] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Want a new source in the library? Tell us where it lives and what content it offers. Requests are triaged by demand and feasibility (Cloudflare walls, login requirements, and app-runtime limits are checked first).
+  - type: input
+    id: source_name
+    attributes:
+      label: Source name
+      placeholder: ExampleStream
+    validations:
+      required: true
+  - type: input
+    id: base_url
+    attributes:
+      label: Website URL
+      placeholder: https://example.com/
+    validations:
+      required: true
+  - type: dropdown
+    id: content_type
+    attributes:
+      label: Content type
+      multiple: true
+      options:
+        - Anime
+        - Movies & shows
+        - Manga / comics
+        - Novels
+        - Live TV
+        - Torrents / debrid
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language(s) / subtitles or dub
+      placeholder: English (SUB/DUB), Spanish (LAT), Arabic, ...
+    validations:
+      required: true
+  - type: input
+    id: sample
+    attributes:
+      label: Example title to test with
+      placeholder: one piece
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Why should this be added?
+      description: Is it the only source for a language/content type, a replacement for a dead module, or just a strong catalogue?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Quick checks
+      options:
+        - label: The site is publicly accessible without a personal account/login.
+          required: false
+        - label: I checked the library and this source is not already listed.
+          required: false

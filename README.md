@@ -8,27 +8,26 @@
   <a href="#library">Library</a> •
   <a href="#hosts">Host Apps</a> •
   <a href="#how-it-works">How It Works</a> •
+  <a href="#support">Support</a> •
   <a href="#developing">Developing</a> •
   <a href="#documentation">Documentation</a>
+</p>
+
+<p align="center">
+  <a href="https://discord.com/invite/pTJvEHap7j"><b>Join the Discord</b></a> •
+  <a href="https://github.com/xdfkenny/Sora-Modules/issues/new/choose"><b>Report a broken module / request one</b></a>
 </p>
 
 ---
 
 ## Library
 
-A curated, growing collection of JavaScript scraper modules for Sora, Luna and Shirox — one manifest (`*.json`) plus one self-contained scraper (`*.js`) per module, no build step, no dependencies. The full registry lives in [`modules.json`](modules.json); the web library ([`index.html`](index.html)) hydrates cards live from each manifest so versions, languages and "Recently Updated" chips always reflect reality.
-
-**Current catalog (September 2026):**
-
-| | |
-| :--- | :--- |
-| **148** registered modules | **108** anime, **40** movies & shows, **18** manga, **8** novels, **3** live, **1** torrent |
-| **26** source languages (Chinese, Spanish LAT/SUB, multi SUB/DUB, Tamil, Arabic, …) | **19** discontinued entries kept for history |
+A curated, growing collection of JavaScript scraper modules for Sora, Luna and Shirox — one manifest (`*.json`) plus one self-contained scraper (`*.js`) per module, no build step, no dependencies. The full registry lives in [`modules.json`](modules.json); the web library ([`index.html`](index.html)) hydrates cards live from each manifest so versions, languages and "Recently Updated" chips always reflect reality. Live counts, categories and per-module health are computed from [`modules.json`](modules.json) and [`module-status.json`](module-status.json) and shown on the site — no stale hardcoded totals here. The site also surfaces verified modules from Cufiy's original library as clearly labeled external links, separate from this repository's modules.
 
 Browse and install one-tap from the library site — search by name, category, language or supported app:
 
 - Web library: [sora-modules.xdfke.me](https://sora-modules.xdfke.me/) (served by a Cloudflare Worker)
-- GitHub: [xdfkenny/xdfkenny-sora-modules](https://github.com/xdfkenny/xdfkenny-sora-modules)
+- GitHub: [xdfkenny/Sora-Modules](https://github.com/xdfkenny/Sora-Modules)
 - Sora deep link: `sora://default_page?url=<library URL>` — one tap installs the whole set
 
 Highlights:
@@ -49,13 +48,14 @@ Highlights:
 
 `index.html` + `script.js` + `styles.css` (hash-routed SPA: landing at `#/`, library at `#/library`):
 
-- **Search + filters** — category, supported app, language/author text search, sort by Recently Updated or Name A–Z, and **Surprise me** (opens a random non-discontinued module from the current filters in the detail sheet); `/` focuses search from anywhere on the library view.
+- **Search + filters** — category, supported app, language/author text search, sort by Recently Updated or Name A–Z, **Working only** (show just modules whose latest automated health check passed), and **Surprise me** (opens a random non-discontinued module from the current filters in the detail sheet); `/` focuses search from anywhere on the library view.
+- **Live health badges** — cards show the latest automated smoke-test result (`Working` / `Broken`, with last-checked time in the detail sheet) from `module-status.json`; the library counts keep this repo's modules and the labeled Cufiy reference modules separate.
 - **Saved list** — star any card (or use the Save button in its detail sheet) to keep it in a personal list stored in `localStorage` (`xdf.saved.v1`); the **Saved** pill filters the grid to just those modules.
 - **Module detail sheet** — click any card title (or share `#/library?module=<id>`): description, manifest fields, language flags, supported apps, install deep link, copy manifest URL, copy share link, save toggle, script link. Cufiy cards open the same sheet (`#/library?cufiy=<name>`) with their harness verification result and an **Open in Cufiy** action.
 - **Self-contained assets** — Inter, JetBrains Mono and Material Symbols are self-hosted under `assets/fonts/` (see `assets/fonts/README.md` for licenses) and the category/app icons are an inline SVG sprite, so the page renders offline and on networks where Google Fonts / icon CDNs are slow or blocked.
-- **Self-hosted icons & flags** — 186 module / Cufiy / author icons are snapshotted in `assets/module-icons/` and resolved through `icon-map.js` → `resolveIcon()` (176 module + 58 Cufiy primaries all have a real icon; 2 author avatars use a monogram), and the 21 language flags are 80 px PNGs in `assets/flags/`. No card icon depends on dead or hotlink-blocked favicon hosts anymore; unmapped URLs still fall back to the remote URL then the letter/monogram. See `assets/module-icons/README.md`.
-- **Resilient hydration** — cards first fetch each live manifest from `raw.githubusercontent.com`; if that is slow/unreachable they fall back to the bundled metadata snapshot `manifest-index.json` (159 full manifests + index-only entries, generated 2026-12-23), so versions, languages and descriptions still render. Regenerate it with the manifests when publishing new modules.
-- **EN / ES** UI, light/dark theme with no flash, reduced-motion support, focus-trapped detail sheet (Esc / backdrop close).
+- **Self-hosted icons & flags** — module, Cufiy and author icons are snapshotted in `assets/module-icons/` and resolved through `icon-map.js` → `resolveIcon()`, and the language flags are 80 px PNGs in `assets/flags/`. No card icon depends on dead or hotlink-blocked favicon hosts anymore; unmapped URLs still fall back to the remote URL then the letter/monogram. See `assets/module-icons/README.md`.
+- **Resilient hydration** — cards first fetch each live manifest from `raw.githubusercontent.com`; if that is slow/unreachable they fall back to the bundled metadata snapshot `manifest-index.json`, so versions, languages and descriptions still render. Regenerate it with the manifests when publishing new modules.
+- **EN / ES** UI, light/dark theme with no flash, reduced-motion support, focus-trapped detail sheet (Esc / backdrop close), and Discord / GitHub Issues links instead of a personal inbox.
 
 ## Host Apps
 
@@ -90,18 +90,24 @@ The host engine runs bare JavaScriptCore/QuickJS, so each module is a single glo
 
   Novels swap the last two for `extractChapters(url)` and `extractText(url)` (raw HTML); manga modules return plain objects, not strings.
 
+## Support
+
+- **Discord:** [join the community server](https://discord.com/invite/pTJvEHap7j) for quick help and module status chatter.
+- **GitHub Issues:** [report a broken module](https://github.com/xdfkenny/Sora-Modules/issues/new?template=broken-module.yml) or [request a new module](https://github.com/xdfkenny/Sora-Modules/issues/new?template=module-request.yml). Both templates are in `.github/ISSUE_TEMPLATE/`, and the site links to Discord and GitHub Issues instead of listing a personal email address.
+
 ## Developing
 
 - `AGENTS.md` — repo conventions, runtime constraints and module contracts (read this first)
 - `server.js` — local test harness: `node server.js` → `http://localhost:8765`, click a module card and run a media test; or `curl` the `/api/test` endpoint directly
-- `refresh-updated.js` — regenerates every `updated` field in `modules.json` from git history; run it after touching a module
-- Deploy: push to `main` → FTP deploy via `.github/workflows/deploy.yml`
+- `health-check.js` — automated smoke test used by `.github/workflows/health-check.yml`; writes `module-status.json` (`working` / `broken` + `lastChecked` per module)
+- `refresh-updated.js` — regenerates every `updated` field in `modules.json` from git history; `.github/workflows/refresh-updated.yml` runs it automatically on every push to `main` (you can still run it locally after touching a module)
+- Deploy: push to `main` — the live site at [sora-modules.xdfke.me](https://sora-modules.xdfke.me/) is served from this repository by a Cloudflare Worker. The legacy FTP deploy workflow and its secrets were retired.
 
 ## Documentation
 
 - [SORA_MODULES_GUIDE.md](SORA_MODULES_GUIDE.md) — the full spec: manifest fields, scraper contracts, the `soraFetch` pattern
 - [`documentation/`](documentation/) — how-to-test guides (video, novels, subtitles), client compatibility notes, and post-mortems
-- [`novel-examples/`](novel-examples/) — ready-to-fork novel manga-reader templates
+- [`novel-examples/`](novel-examples/) — ready-to-fork novel and manga-reader templates
 - [`test/`](test/) — harness snapshots and frozen baselines
 
 > **Caveats**: scrapers depend on fixed HTML/API patterns — provider updates can break them and need regex follow-ups. They run inside the host engine, not directly in Node (use the `server.js` shim to test). Use responsibly — these modules are for educational and interoperability purposes only.
