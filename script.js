@@ -37,6 +37,15 @@ function esc(s) {
   });
 }
 
+/* Remote favicon hosts are unreliable (dead domains, hotlink 403/ORB,
+   raw.githubusercontent outages). icon-map.js maps them to snapshotted local
+   files under assets/module-icons/; unmapped URLs pass through unchanged. */
+function resolveIcon(url) {
+  var u = String(url || '');
+  var map = window.ICON_MAP;
+  return (map && map[u]) ? map[u] : u;
+}
+
 function iconSvg(id) {
   return '<svg class="ico" aria-hidden="true"><use href="#ico-' +
     esc(String(id).replace(/:/g, '-')) + '"></use></svg>';
@@ -50,9 +59,9 @@ function iconSvg(id) {
 function cardIconImg(e, name) {
   var letter = String(name || e.name || '?').trim().charAt(0).toUpperCase();
   var chain = [];
-  if (e.iconUrl) chain.push(String(e.iconUrl));
+  if (e.iconUrl) chain.push(resolveIcon(e.iconUrl));
   var fb = e.iconFallbackUrl;
-  if (fb) (Array.isArray(fb) ? fb : [fb]).forEach(function (u) { if (u) chain.push(String(u)); });
+  if (fb) (Array.isArray(fb) ? fb : [fb]).forEach(function (u) { if (u) chain.push(resolveIcon(u)); });
   if (!chain.length) return '<span class="card-icon-fallback" aria-hidden="true">' + esc(letter) + '</span>';
   if (chain.length === 1) {
     return '<span class="card-icon-fallback" aria-hidden="true">' + esc(letter) + '</span>' +
@@ -658,7 +667,7 @@ function updateResultCount() {
  * Manifest values look like "Spanish (DUB/SUB)", "English (SUB/DUB)",
  * "Russian (HARDSUB)", "Multi (SUB/DUB)" or
  * "Asian (SUB) - Korean, Chinese, Japanese, Thai". */
-var PASSPORT_FLAGS = 'https://img.passportindex.org/flags/4x3/';
+var PASSPORT_FLAGS = 'assets/flags/';
 var LANG_TABLE = [
   { names: ['english'], label: 'English', code: 'gb' },
   { names: ['spanish', 'español'], label: 'Spanish', code: 'es' },
@@ -711,7 +720,7 @@ function flagImgs(info) {
     return '<span class="material-symbols-outlined icon-sm cufiy-globe" aria-hidden="true">language</span>';
   }
   return info.codes.map(function (c) {
-    return '<img class="flag" src="' + PASSPORT_FLAGS + c + '.svg" alt="' + esc(c) +
+    return '<img class="flag" src="' + PASSPORT_FLAGS + c + '.png" alt="' + esc(c) +
       '" loading="lazy" decoding="async" width="20" height="15" onerror="this.remove()">';
   }).join('');
 }
@@ -826,7 +835,7 @@ function hydrate(entry, m) {
   var wrap = document.createElement('div');
   wrap.innerHTML =
     '<div class="card-bottom"><div class="author">' +
-    (m.author && m.author.icon ? '<img src="' + esc(m.author.icon) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') +
+    (m.author && m.author.icon ? '<img src="' + esc(resolveIcon(m.author.icon)) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') +
     '<span style="color:var(--fg-muted);font-weight:500" data-role="by">' + esc(t('card.by')) + '</span>' +
     (m.author && m.author.url
       ? '<a href="' + esc(m.author.url) + '" target="_blank" rel="noopener">' + esc(m.author.name || '?') + '</a>'
@@ -1136,7 +1145,7 @@ function renderCufiyDetail() {
   if (iconHost) {
     var letter = String(c.name || '?').trim().charAt(0).toUpperCase();
     var ic = '<span class="card-icon-fallback" aria-hidden="true">' + esc(letter) + '</span>';
-    if (c.iconUrl) ic += '<img src="' + esc(c.iconUrl) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">';
+    if (c.iconUrl) ic += '<img src="' + esc(resolveIcon(c.iconUrl)) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">';
     iconHost.innerHTML = ic;
   }
   var branch = $('detailBranch'); if (branch) branch.textContent = 'original library · verified';
@@ -1528,9 +1537,9 @@ function cufiyCardHtml(m, i) {
   var quality = (m.quality && m.quality !== 'N/A') ? '<span class="chip">' + esc(m.quality) + '</span>' : '';
   var iconImg = m.iconUrl
     ? '<span class="card-icon-fallback" aria-hidden="true">' + esc((m.name || '?').trim().charAt(0).toUpperCase()) + '</span>' +
-      '<img src="' + esc(m.iconUrl) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
+      '<img src="' + esc(resolveIcon(m.iconUrl)) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
     : '<span class="card-icon-fallback" aria-hidden="true">' + esc((m.name || '?').trim().charAt(0).toUpperCase()) + '</span>';
-  var authorImg = m.authorIcon ? '<img src="' + esc(m.authorIcon) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '';
+  var authorImg = m.authorIcon ? '<img src="' + esc(resolveIcon(m.authorIcon)) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '';
   var authorName = m.author
     ? (m.authorUrl
       ? '<a href="' + esc(m.authorUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(m.author) + '</a>'
