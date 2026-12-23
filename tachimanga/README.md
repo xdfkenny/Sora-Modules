@@ -26,31 +26,54 @@ Requisitos y notas:
   `https://github.com/keiyoushi/extensions/raw/repo/index.pb`
 - Si quieres una sola extensión, Tachimanga permite instalar un `.jar` local desde el botón **+** de Extensions.
 
+## Arquitectura y alcance real
+
+Tachimanga no ejecuta módulos JavaScript de Sora. Su runtime carga extensiones **Kotlin/JVM `.jar`** del ecosistema Tachiyomi/Mihon dentro de un entorno JVM con una capa de compatibilidad Android, y esa capa **no implementa todas las APIs Android** (por ejemplo, no hay un WebView Android real).
+
+Por eso un índice válido y una firma correcta solo garantizan que la extensión se lista e instala. La compatibilidad de ejecución depende de las APIs Android que use cada extensión:
+
+- Extensiones que llaman a WebView/CookieManager/Cronet o UI Android nativa pueden fallar en Tachimanga aunque instalen.
+- Extensiones Kotlin/OkHttp/JSoup puras son las candidatas compatibles.
+- Este repositorio **no publica ni recompila** las extensiones; solo agrega enlaces a los `.jar` oficiales de Keiyoushi, por eso la `signingKey` del índice es la de Keiyoushi.
+
+Referencia del fallo de WebView en Tachimanga: [Keiyoushi extensions-source #15755](https://github.com/keiyoushi/extensions-source/issues/15755).
+
 ## Cobertura actual
+
+Solo se publican en el índice las extensiones sin dependencias Android específicas (Kotlin/OkHttp/JSoup):
 
 | Módulo en este repo | Extensión Keiyoushi | `packageName` |
 | :--- | :--- | :--- |
-| `allmanga-novels` | AllManga | `eu.kanade.tachiyomi.extension.en.allanime` |
-| `comix` | Comix | `eu.kanade.tachiyomi.extension.en.comix` |
-| `mangadex` | MangaDex | `eu.kanade.tachiyomi.extension.all.mangadex` |
+| `mangataro` | MangaTaro | `eu.kanade.tachiyomi.extension.all.mangataro` |
+| `kaliscan` | KaliScan.org (unoriginal) | `eu.kanade.tachiyomi.extension.en.kaliscanorg` |
+| `mangadot` | MangaDot | `eu.kanade.tachiyomi.extension.en.mangadotnet` |
 | `mangafreak` | Mangafreak | `eu.kanade.tachiyomi.extension.en.mangafreak` |
 | `mangaworld` | Mangaworld | `eu.kanade.tachiyomi.extension.it.mangaworld` |
-| `weebcentral` | Weeb Central | `eu.kanade.tachiyomi.extension.en.weebcentral` |
-| `kaliscan` | KaliScan.org (unoriginal) | `eu.kanade.tachiyomi.extension.en.kaliscanorg` |
-| `mangafire` | MangaFire | `eu.kanade.tachiyomi.extension.all.mangafire` |
-| `mangakatana` | MangaKatana | `eu.kanade.tachiyomi.extension.en.mangakatana` |
-| `mangataro` | MangaTaro | `eu.kanade.tachiyomi.extension.all.mangataro` |
 | `rumanhua1` | Rumanhua | `eu.kanade.tachiyomi.extension.zh.rumanhua` |
-| `mangaball` | Manga Ball | `eu.kanade.tachiyomi.extension.all.mangaball` |
-| `batcave` | BatCave | `eu.kanade.tachiyomi.extension.en.batcave` |
-| `mangadot` | MangaDot | `eu.kanade.tachiyomi.extension.en.mangadotnet` |
 
 Las variantes `-eclipse`, `allmanga-novels-shirox` y `weebcentral-kanzen` comparten la misma fuente que su módulo base, así que no necesitan una entrada adicional.
 
-Sin extensión equivalente en el índice actual de Keiyoushi (por eso no están en `mapping.json`):
+### Excluidas del índice (documentadas en `mapping.json`)
+
+| Módulo | Motivo arquitectónico |
+| :--- | :--- |
+| `comix` | Usa `runWebView` de WebView Android + `lib:cronet` para firmar/descifrar peticiones. Falla en Tachimanga (#15755). |
+| `mangafire` | `ChallengeSolverInterceptor` y `VrfSigner` usan `runWebViewBlocking` (WebView Android) para resolver anti-bot. |
+| `batcave` | `DleGuardResolver` usa `android.webkit.CookieManager` + `runWebViewBlocking`. |
+| `mangadex` | Usa `PreferenceManager`, `EditTextPreference`, `TextWatcher`, `Button` y `SharedPreferences`; requiere probar ajustes/UI en Tachimanga antes de publicarla. |
+| `allmanga-novels` | Usa `android.util.Base64` y `SharedPreferences`; compatible en teoría con la capa Android-compat, pendiente de prueba en dispositivo. |
+| `mangaball` | Usa `SharedPreferences`/`PreferenceScreen`; pendiente de prueba en dispositivo. |
+| `mangakatana` | Usa `SharedPreferences`; pendiente de prueba en dispositivo. |
+| `weebcentral` | Usa `SharedPreferences`; pendiente de prueba en dispositivo. |
+
+Estas quedan en `mapping.json` bajo `excluded.androidWebViewOrCronet` y `excluded.needsDeviceVerification` (con el `packageName` y el motivo), pero `build-index.js` **no** las incluye en `index.json`/`index.pb` y falla si un paquete aparece a la vez en `modules` y `excluded`.
+
+Sin extensión equivalente en el índice actual de Keiyoushi (por eso no aparecen):
 
 - `mangabuddy`: el paquete upstream `eu.kanade.tachiyomi.extension.en.mangabuddy` ahora corresponde a MangaK (`mangak.io`), no a MangaBuddy (`comizy.io`).
 - `scan-sama` y `readfreecomicsonline`: no aparecen en el índice de Keiyoushi.
+
+Si se prueba una extensión de `needsDeviceVerification` en Tachimanga y funciona (browse, detalle, capítulos y páginas), basta moverla de `excluded.needsDeviceVerification` a `modules` y regenerar.
 
 ## Formato del repositorio
 
