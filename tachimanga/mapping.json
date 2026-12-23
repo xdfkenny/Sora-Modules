@@ -1,0 +1,58 @@
+{
+  "repository": {
+    "name": "xdfkenny Sora Modules",
+    "badgeLabel": "XDF",
+    "website": "https://sora-modules.xdfke.me/",
+    "discord": "https://discord.com/invite/pTJvEHAP7j",
+    "iconUrl": "https://sora-modules.xdfke.me/og-image.png"
+  },
+  "upstream": {
+    "name": "Keiyoushi",
+    "indexUrl": "https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.json",
+    "signingKey": "9add655a78e96c4ec7a53ef89dccb557cb5d767489fac5e785d671a5a75d4da2"
+  },
+  "modules": {
+    "allmanga-novels": [
+      "eu.kanade.tachiyomi.extension.en.allanime"
+    ],
+    "comix": [
+      "eu.kanade.tachiyomi.extension.en.comix"
+    ],
+    "mangadex": [
+      "eu.kanade.tachiyomi.extension.all.mangadex"
+    ],
+    "mangafreak": [
+      "eu.kanade.tachiyomi.extension.en.mangafreak"
+    ],
+    "mangaworld": [
+      "eu.kanade.tachiyomi.extension.it.mangaworld"
+    ],
+    "weebcentral": [
+      "eu.kanade.tachiyomi.extension.en.weebcentral"
+    ],
+    "kaliscan": [
+      "eu.kanade.tachiyomi.extension.en.kaliscanorg"
+    ],
+    "mangafire": [
+      "eu.kanade.tachiyomi.extension.all.mangafire"
+    ],
+    "mangakatana": [
+      "eu.kanade.tachiyomi.extension.en.mangakatana"
+    ],
+    "mangataro": [
+      "eu.kanade.tachiyomi.extension.all.mangataro"
+    ],
+    "rumanhua1": [
+      "eu.kanade.tachiyomi.extension.zh.rumanhua"
+    ],
+    "mangaball": [
+      "eu.kanade.tachiyomi.extension.all.mangaball"
+    ],
+    "batcave": [
+      "eu.kanade.tachiyomi.extension.en.batcave"
+    ],
+    "mangadot": [
+      "eu.kanade.tachiyomi.extension.en.mangadotnet"
+    ]
+  }
+}
