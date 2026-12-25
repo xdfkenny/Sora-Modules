@@ -1,12 +1,12 @@
 {
   "sourceName": "ToonTales",
-  "iconUrl": "https://www.toontales.net/wp-content/uploads/cropped-favicon-192x192.png",
+  "iconUrl": "https://www.toontales.net/icon-192.png",
   "author": {
     "name": "xdfkenny",
     "icon": "https://avatars.githubusercontent.com/u/193771869?v=4",
     "url": "https://github.com/xdfkenny"
   },
-  "version": "1.0.2",
+  "version": "1.2.0",
   "language": "English",
   "languageType": [
     "Native"
@@ -15,7 +15,7 @@
   "encrypted": true,
   "quality": "1080p",
   "baseUrl": "https://www.toontales.net/",
-  "searchBaseUrl": "https://www.toontales.net/",
+  "searchBaseUrl": "https://www.toontales.net/search/?s=%s",
   "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/toontales/toontales.js",
   "type": "shows",
   "asyncJS": true,

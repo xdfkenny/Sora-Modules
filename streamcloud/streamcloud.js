@@ -266,24 +266,36 @@ async function multiExtractor(providers) {
 
   const streams = [];
   const providersCount = {};
-  for (let [url, provider] of Object.entries(providers)) {
+  const priorityOrder = ['supervideo', 'vidmoly', 'streamtape', 'bigwarp', 'filemoon', 'luluvdo', 'lulustream', 'uqload', 'vidoza', 'voe'];
+  const entries = Object.entries(providers).sort((a, b) => {
+    const ai = priorityOrder.findIndex(p => a[1].toLowerCase().includes(p));
+    const bi = priorityOrder.findIndex(p => b[1].toLowerCase().includes(p));
+    const av = ai === -1 ? 99 : ai;
+    const bv = bi === -1 ? 99 : bi;
+    return av - bv;
+  });
+  let attempted = 0;
+  for (let [url, provider] of entries) {
+    if (streams.length >= 3 || attempted >= 15) break;
+    if (/^(bit\.ly|rb\.gy|is\.gd|dl\.streamcloud)/i.test(provider)) continue;
+    attempted++;
     try {
       // if provider starts with "direct-", then add the url to the streams array directly
       if (provider.startsWith("direct-")) {
         const directName = provider.slice(7); // remove "direct-" prefix
         if (directName && directName.length > 0) {
-          streams.push(directName, url);
+          streams.push({ title: directName, streamUrl: url, headers: {} });
         } else {
-          streams.push("Direct", url); // fallback to "Direct" if no name is provided
+          streams.push({ title: "Direct", streamUrl: url, headers: {} }); // fallback to "Direct" if no name is provided
         }
         continue; // skip to the next provider
       }
       if (provider.startsWith("direct")) {
         provider = provider.slice(7); // remove "direct-" prefix
         if (provider && provider.length > 0) {
-          streams.push(provider, url);
+          streams.push({ title: provider, streamUrl: url, headers: {} });
         } else {
-          streams.push("Direct", url); // fallback to "Direct" if no name is provided
+          streams.push({ title: "Direct", streamUrl: url, headers: {} }); // fallback to "Direct" if no name is provided
         }
       }
 
@@ -325,19 +337,22 @@ async function multiExtractor(providers) {
 
       if (providersCount[provider]) {
         providersCount[provider]++;
-        streams.push(
-          provider.charAt(0).toUpperCase() +
+        streams.push({
+          title:
+            provider.charAt(0).toUpperCase() +
             provider.slice(1) +
             "-" +
             (providersCount[provider] - 1), // add a number to the provider name
-          streamUrl
-        );
+          streamUrl: streamUrl,
+          headers: {}
+        });
       } else {
         providersCount[provider] = 1;
-        streams.push(
-          provider.charAt(0).toUpperCase() + provider.slice(1),
-          streamUrl
-        );
+        streams.push({
+          title: provider.charAt(0).toUpperCase() + provider.slice(1),
+          streamUrl: streamUrl,
+          headers: {}
+        });
       }
     } catch (error) {
       // Ignore the error and try the next provider

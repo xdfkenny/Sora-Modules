@@ -6,7 +6,7 @@
     "icon": "https://avatars.githubusercontent.com/u/193771869?v=4",
     "url": "https://github.com/xdfkenny"
   },
-  "version": "1.0.6",
+  "version": "1.2.0",
   "language": "English",
   "languageType": [
     "Dubbed",
@@ -14,7 +14,7 @@
   ],
   "streamType": "HLS",
   "quality": "1080p",
-  "baseUrl": "https://vidmoly.to/",
+  "baseUrl": "https://animenosub.to/",
   "searchBaseUrl": "https://animenosub.to/?s=%s",
   "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animenosub/animenosub.js",
   "asyncJS": true,

@@ -1,8 +1,8 @@
 async function searchResults(keyword) {
     const uniqueResults = new Map();
 
-    for (let i = 1; i <= 5; i++) {
-        const url = `https://topcinema.to/search/?query=${encodeURIComponent(keyword)}&type=all&offset=${i}`;
+    for (let i = 1; i <= 2; i++) {
+        const url = `https://topcineema.guru/search/?query=${encodeURIComponent(keyword)}&type=all&offset=${i}`;
         const response2 = await soraFetch(url);
         const html2 = await response2.text();
 
@@ -201,7 +201,7 @@ async function extractStreamUrl(url) {
 
         // Derive the AJAX base from the watch page's own origin (the site has
         // rotated domains; .io now 301s). Falls back to the current live host.
-        const siteBase = (String(watchUrl).match(/^https?:\/\/[^\/]+/) || ["https://topcinema.to"])[0];
+        const siteBase = (String(watchUrl).match(/^https?:\/\/[^\/]+/) || ["https://topcineema.guru"])[0];
         const url2 = siteBase + "/wp-content/themes/movies2023/Ajaxat/Single/Server.php";
 
         const headers = {
@@ -307,7 +307,7 @@ async function extractStreamUrl(url) {
             const response3 = await soraFetch(streamEmbed, { 
                 headers: { 
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/244.178.44.111 Safari/537.36",
-                    "Referer": "https://topcinemaa.vip/",
+                    "Referer": "https://topcineema.guru/",
                     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" 
                 } 
             });
@@ -334,7 +334,7 @@ async function extractStreamUrl(url) {
             const response3 = await soraFetch(streamEmbed, { 
                 headers: { 
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/244.178.44.111 Safari/537.36",
-                    "Referer": "https://topcinemaa.vip/",
+                    "Referer": "https://topcineema.guru/",
                     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" 
                 } 
             });
@@ -411,7 +411,7 @@ async function extractStreamUrl(url) {
             const response3 = await soraFetch(streamEmbed, { 
                 headers: { 
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/244.178.44.111 Safari/537.36",
-                    "Referer": "https://topcinemaa.vip/",
+                    "Referer": "https://topcineema.guru/",
                     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" 
                 } 
             });
@@ -452,7 +452,7 @@ async function extractStreamUrl(url) {
             const response3 = await soraFetch(streamEmbed, { 
                 headers: { 
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/244.178.44.111 Safari/537.36",
-                    "Referer": "https://topcinemaa.vip/",
+                    "Referer": "https://topcineema.guru/",
                     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" 
                 } 
             });

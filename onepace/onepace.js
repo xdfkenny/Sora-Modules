@@ -955,63 +955,95 @@ async function searchResults(keyword) {
     return JSON.stringify(results);
 }
 
+const _onepaceArcCache = {};
+
 async function extractDetails(url) {
-    const match = url.match(/https:\/\/pixeldrain\.net\/l\/([^\/]+)/);
-    if (!match) throw new Error("Invalid URL format");
-            
-    const arcId = match[1];
+    try {
+        const arcId = await onepaceListId(url);
+        if (!arcId) {
+            return JSON.stringify([{ description: 'One Pace', aliases: 'One Pace', airdate: '' }]);
+        }
 
-    const response = await soraFetch(`https://pixeldrain.net/api/list/${arcId}`);
-    const data = await response.json();    
+        const response = await soraFetch(`https://pixeldrain.net/api/list/${arcId}`);
+        if (!response) {
+            return JSON.stringify([{ description: 'One Pace', aliases: 'One Pace', airdate: '' }]);
+        }
+        const data = await response.json();
 
-    const transformedResults = [{
-        description: `Title: ${data.title}\nFile Count: ${data.file_count}`,
-        aliases: `Title: ${data.title}\nFile Count: ${data.file_count}`,
-        airdate: ''
-    }];
+        const transformedResults = [{
+            description: `Title: ${data.title || 'One Pace'}\nFile Count: ${data.file_count || 0}`,
+            aliases: `Title: ${data.title || 'One Pace'}\nFile Count: ${data.file_count || 0}`,
+            airdate: ''
+        }];
 
-    console.log(`Details: ${JSON.stringify(transformedResults)}`);
-    return JSON.stringify(transformedResults);
+        console.log(`Details: ${JSON.stringify(transformedResults)}`);
+        return JSON.stringify(transformedResults);
+    } catch (error) {
+        console.log('Details error: ' + error);
+        return JSON.stringify([{ description: 'One Pace', aliases: 'One Pace', airdate: '' }]);
+    }
 }
 
 // Resolve any of our search href shapes to a pixeldrain list id:
 //   https://pixeldrain.net/l/<id>        (legacy direct link)
 //   https://onepace.net/go/<arc>?...    (current quality button; 302 -> /l/<id>)
 async function onepaceListId(url) {
-    const direct = String(url || '').match(/pixeldrain\.(?:net|com)\/l\/([A-Za-z0-9]+)/);
-    if (direct) return direct[1];
+    const key = String(url || '');
+    if (_onepaceArcCache[key]) return _onepaceArcCache[key];
 
-    if (/onepace\.net\/go\//.test(url)) {
-        const res = await soraFetch(url);
-        if (res) {
+    const direct = key.match(/pixeldrain\.(?:net|com)\/l\/([A-Za-z0-9]+)/);
+    if (direct) {
+        _onepaceArcCache[key] = direct[1];
+        return direct[1];
+    }
+
+    if (/onepace\.net\/go\//.test(key)) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const res = await soraFetch(key);
+            if (!res) continue;
+            const resUrl = res.url ? String(res.url) : '';
+            const urlMatch = resUrl.match(/\/l\/([A-Za-z0-9]+)/);
+            if (urlMatch) {
+                _onepaceArcCache[key] = urlMatch[1];
+                return urlMatch[1];
+            }
             const html = await res.text();
             // pixeldrain list pages embed the API payload:
             //   window.viewer_data = {"type":"list","api_response":{"id":"...",...}}
             const idm = html.match(/"api_response":\{"id":"([A-Za-z0-9]+)"/) ||
-                html.match(/pixeldrain\.(?:net|com)\/l\/([A-Za-z0-9]+)/) ||
-                (res.url ? String(res.url).match(/\/l\/([A-Za-z0-9]+)/) : null);
-            if (idm) return idm[1];
+                html.match(/pixeldrain\.(?:net|com)\/l\/([A-Za-z0-9]+)/);
+            if (idm) {
+                _onepaceArcCache[key] = idm[1];
+                return idm[1];
+            }
         }
     }
     return null;
 }
 
 async function extractEpisodes(url) {
-    const arcId = await onepaceListId(url);
-    if (!arcId) throw new Error("Invalid URL format");
+    try {
+        const arcId = await onepaceListId(url);
+        if (!arcId) return JSON.stringify([]);
 
-    const response = await soraFetch(`https://pixeldrain.net/api/list/${arcId}`);
-    const data = await response.json();
+        const response = await soraFetch(`https://pixeldrain.net/api/list/${arcId}`);
+        if (!response) return JSON.stringify([]);
+        const data = await response.json();
+        const files = (data && Array.isArray(data.files)) ? data.files : [];
 
-    const transformedResults = data.files.map((result, index) => {
-        return {
-            href: `${result.id}`,
-            number: index + 1,
-        };
-    });
+        const transformedResults = files.map((result, index) => {
+            return {
+                href: `${result.id}`,
+                number: index + 1,
+            };
+        });
 
-    console.log(`Episodes: ${JSON.stringify(transformedResults)}`);
-    return JSON.stringify(transformedResults);
+        console.log(`Episodes: ${JSON.stringify(transformedResults)}`);
+        return JSON.stringify(transformedResults);
+    } catch (error) {
+        console.log('Episodes error: ' + error);
+        return JSON.stringify([]);
+    }
 }
 
 // searchResults("all");
