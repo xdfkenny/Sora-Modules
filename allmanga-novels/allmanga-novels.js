@@ -19,8 +19,8 @@ if (typeof console === 'undefined' || !console) { var console = { log: function(
 
 const BASE_URL = 'https://allmanga.to';
 const API_URLS = [
-    'https://api.allanime.day/api',
-    'https://api.mkissa.net/api'
+    'https://api.mkissa.net/api',
+    'https://api.allanime.day/api'
 ];
 
 // ---- persisted query hashes (sha256 of the query texts below) --------------
@@ -832,7 +832,7 @@ async function apiRawQuery(queryText, variables, options) {
 
 async function mangaSearch(keyword) {
     const variables = {
-        search: { query: String(keyword || ''), isManga: true },
+        search: { query: String(keyword || ''), isManga: true, sortBy: 'Popular' },
         limit: 26,
         page: 1,
         translationType: 'sub',
@@ -1057,6 +1057,34 @@ function parseChapterUrl(url) {
 
 /* ---- novels contract ---------------------------------------------------------- */
 
+function searchKey(text) {
+    let s = String(text || '').toLowerCase();
+    if (typeof s.normalize === 'function') {
+        s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    return s.replace(/&[a-z0-9#]+;/gi, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function rankSearchMangas(edges, query) {
+    const queryKey = searchKey(query);
+    const queryTokens = queryKey ? queryKey.split(' ') : [];
+    return edges.map(function(show, index) {
+        const title = cleanText((show && (show.englishName || show.name || show.nativeName)) || '');
+        const titleKey = searchKey(title);
+        let score = 5;
+        if (titleKey) {
+            if (titleKey === queryKey) score = 0;
+            else if (queryKey && titleKey.indexOf(queryKey) === 0) score = 1;
+            else if (queryKey && titleKey.indexOf(queryKey) !== -1) score = 2;
+            else if (queryTokens.length && queryTokens.every(function(t) { return titleKey.indexOf(t) !== -1; })) score = 3;
+            else score = 4;
+        }
+        return { show: show, title: title, keyLength: titleKey.length, score: score, index: index };
+    }).sort(function(a, b) {
+        return (a.score - b.score) || (a.keyLength - b.keyLength) || (a.index - b.index);
+    });
+}
+
 async function searchResults(keyword, page = 0) {
     const key = 'search/' + String(keyword || '').toLowerCase();
     const cached = cacheGet(key);
@@ -1065,12 +1093,13 @@ async function searchResults(keyword, page = 0) {
         const edges = await mangaSearch(keyword);
         const results = [];
         const seen = new Set();
-        edges.forEach(function(show) {
+        rankSearchMangas(edges, keyword).forEach(function(item) {
+            const show = item.show;
             if (!show || !show._id) return;
             const id = BASE_URL + '/manga/' + show._id;
             if (seen.has(id)) return;
             seen.add(id);
-            const title = cleanText(show.englishName || show.name || show.nativeName || 'Unknown');
+            const title = item.title || 'Unknown';
             if (!title) return;
             results.push({ id: id, title: title, imageURL: normalizeImage(show.thumbnail) });
         });

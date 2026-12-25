@@ -1,7 +1,7 @@
 async function searchResults(keyword) {
     try {
         const encodedKeyword = encodeURIComponent(keyword);
-        const response = await soraFetch(`https://ristoanime.co/?s=${encodedKeyword}`);
+        const response = await soraFetch(`https://ristoanime.cc/?s=${encodedKeyword}`);
         const html = await response.text();
 
         const regex = /<div class="MovieItem">[\s\S]*?<a href="([^"]+)"[\s\S]*?background-image:\s*url\(([^)]+)\)[\s\S]*?<h4>(.*?)<\/h4>/g;
@@ -75,7 +75,7 @@ async function extractEpisodes(url) {
             });
         }
 
-        if (episodes.length > 0 && episodes[0].number !== "1") {
+        if (episodes.length > 0 && episodes[0].number !== 1) {
             episodes.reverse();
         }
 
