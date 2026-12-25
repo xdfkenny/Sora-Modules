@@ -105,8 +105,9 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/123anime/123anime.json",
       "sampleQuery": "one piece",
       "updated": "2026-12-23",
-      "needs_review": false,
-      "note": "2026-12-02 live fix (v1.0.7): embed moved to /sbv2 megaplay getSources (AES unchanged) and /hs now embeds the signed HLS in a <div id=\"sources\"> payload; One Piece S1E1 returns a playable master.m3u8 (nexabloom) verified 200."
+      "needs_review": true,
+      "note": "2026-12-25: 123animehub.cc is NXDOMAIN and 123animes.mobi redirects to router.parklogic.com (parked). Needs new live mirror if one appears.",
+      "discontinued": true
     },
     {
       "id": "yfsp",
@@ -153,7 +154,7 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/dessin-anime/dessin-anime.json",
       "sampleQuery": "naruto",
       "updated": "2026-12-02",
-      "note": "2026-12-05: re-confirmed — /tv/* still returns a CF managed challenge to curl/Node/headless Chromium. A real Chrome tab clears it and exposes an abysscdn iframe, which fetchv2 cannot reproduce; server-side stream extraction stays blocked.",
+      "note": "2026-12-25: upstream returns Cloudflare 403 challenge (Just a moment / Attention Required); not solvable in fetchv2-only runtime.",
       "needs_review": true
     },
     {
@@ -189,8 +190,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/flixlatam/flixlatam.json",
       "sampleQuery": "one piece",
       "updated": "2026-12-23",
-      "needs_review": false,
-      "note": "2026-12-02 live fix (v1.3.0): /vidurl/ pages are gone; episode pages iframe embed69.org / xupalace.org directly. Same LINK_CHALLENGE/SALT AES-256-CBC scheme reused; VidHide host rotated to morencius.com with hls2 as fallback. One Piece + Deadpool streams verified."
+      "needs_review": true,
+      "note": "2026-12-25: search (12) and episodes (891) work, but both embed69.org and xupalace.org iframes now return Cloudflare WAF \"Attention Required!\" blocks that fetchv2 cannot clear."
     },
     {
       "id": "allmanga-shirox",
@@ -213,8 +214,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/allmanga-novels/allmanga-novels.json",
       "sampleQuery": "angel next door",
       "needs_review": false,
-      "note": "2026-12-20 (v1.6.1): AllManga Manga is the image-chapter manga module (type mangas, not a text novel; AllAnime GraphQL has no text-novel endpoint). Fixed chapter listing via direct manga(_id){availableChaptersDetail} POST (APQ response is empty) and fixed chapter page images via the unauthenticated chaptersForRead GraphQL query (chapterPages now returns null-filled edges for old hashes). Verified live: One Piece ch1 57 pages, One-Punch Man ch1 192 pages, Angel Next Door ch1 14 pages.",
-      "updated": "2026-12-23"
+      "note": "2026-12-25 (v1.6.2): propagated sortBy:Popular + exact/prefix title relevance ranking and api.mkissa.net primary host from allmanga v1.16.0 (verified Angel Next Door ranks #1 with 159 chapters). Build 194 keygen + epoch 5 + chaptersForRead remain current.",
+      "updated": "2026-12-25"
     },
     {
       "id": "allmanga-novels-shirox",
@@ -224,8 +225,8 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/allmanga-novels-shirox/allmanga-novels-shirox.json",
       "sampleQuery": "one punch man",
-      "updated": "2026-12-23",
-      "note": "2026-12-20 (v1.8.1): AllManga Manga is the image-chapter manga module (type mangas, not a text novel; AllAnime GraphQL has no text-novel endpoint). Fixed chapter listing via direct manga(_id){availableChaptersDetail} POST (APQ response is empty) and fixed chapter page images via the unauthenticated chaptersForRead GraphQL query (chapterPages now returns null-filled edges for old hashes). Verified live: One Piece ch1 57 pages, One-Punch Man ch1 192 pages, Angel Next Door ch1 14 pages.",
+      "updated": "2026-12-25",
+      "note": "2026-12-25 (v1.8.2): propagated sortBy:Popular + exact/prefix title relevance ranking and api.mkissa.net primary host from allmanga-shirox v1.18.0. Build 194 keygen + epoch 5 + chaptersForRead remain current.",
       "needs_review": false
     },
     {
@@ -238,7 +239,7 @@
       "sampleQuery": "one piece",
       "needs_review": true,
       "updated": "2026-12-23",
-      "note": "2026-12-20 (v2.0.1): comix.to moved domains (domain-move page; live host comix.ws); switched BASE_URL/API host and URL handling. Session apicore decoder no longer matches the new chunk (decoder fn not found) — still needs_review."
+      "note": "2026-12-25: comix.ws moved API request signing out of apicore into secure-*.js (213 KB custom JSVMP bytecode VM); cannot be statically extracted in fetchv2."
     },
     {
       "id": "torrentio",
@@ -482,7 +483,7 @@
       "sampleQuery": "one piece",
       "updated": "2026-12-23",
       "needs_review": true,
-      "note": "2026-12-05 (v1.0.7): the WP REST search is reachable again but very slow (~15-20 s TTFB); switched to _embed=wp:featuredmedia with per_page=20 and episodes now read the page's own /watch/ links instead of the extra admin-ajax round-trip. Playback is still behind the /kr-video Cloudflare Turnstile POST gate (sitekey 0x4AAAAAAEDBBvMJK6CGDCQs), so extractStreamUrl honestly returns [] (it previously returned a literal \"...\" URL)."
+      "note": "2026-12-25: confirmed Cloudflare Turnstile gate on /kr-video/ player (already guarded in v1.0.x); not fixable in fetchv2-only runtime."
     },
     {
       "id": "anime-sama",
@@ -548,9 +549,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/animenosub/animenosub.json",
       "sampleQuery": "one piece",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "needs_review": false,
-      "note": "2026-12-05: re-probed live — search 10, episodes 2, vmpx HLS master HTTP 200 (application/vnd.apple.mpegurl). The 526 origin-TLS outage is over; needs_review cleared."
+      "note": "2026-12-25 (v1.2.0): URL-encoded search keyword, added exact/prefix title relevance ranking (so One Piece beats The One Piece), and added play.php -> megaplay.buzz AES-CBC stream resolver alongside Omega/vidmoly. Verified live on One Piece DUB: 10 hits, 1165 episodes, playable HLS master.m3u8."
     },
     {
       "id": "anineko",
@@ -584,7 +585,10 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/aniwave/aniwave.json",
       "sampleQuery": "one piece",
-      "updated": "2026-12-23"
+      "updated": "2026-12-23",
+      "discontinued": true,
+      "note": "2026-12-25: aniwaves.tv is now a parked domain for sale (lander.parity.domains) and /filter returns 404. Marked discontinued.",
+      "needs_review": true
     },
     {
       "id": "blackCloverPace",
@@ -793,7 +797,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/streamcloud/streamcloud.json",
       "sampleQuery": "one piece",
-      "updated": "2026-12-23"
+      "updated": "2026-12-25",
+      "needs_review": true,
+      "note": "2026-12-25: streamcloud.sx browse/watch JSON APIs work, but upstream voe.sx/streamtape.com/vidara.to hoster links return 404/timeouts."
     },
     {
       "id": "toontales",
@@ -802,8 +808,10 @@
       "category": "anime",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/toontales/toontales.json",
-      "sampleQuery": "one piece",
-      "updated": "2026-12-23"
+      "sampleQuery": "tom and jerry",
+      "updated": "2026-12-25",
+      "needs_review": false,
+      "note": "2026-12-25 (v1.2.0): rebuilt for the new Astro/static ToonTales site — parses embedded DATA series/characters on /search/, fetches matching /series/ or /characters/ cards (/short/*), and extracts direct <video src> / JSON-LD contentUrl MP4s. Verified live on tom and jerry (24 hits, MP4) and bugs bunny (24 hits, MP4)."
     },
     {
       "id": "vidcore",
@@ -894,8 +902,9 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/Nakastream/Nakastream.json",
       "sampleQuery": "one piece",
       "needs_review": true,
-      "note": "2026-12-02: site closed. nakastream.tv 301s to nakastream.wiki, a private \"Naka devient un espace prive\" landing; every /api/v1/* path returns that SPA HTML instead of JSON.",
-      "updated": "2026-12-23"
+      "note": "2026-12-25: upstream closed — nakastream.tv redirects to nakastream.wiki which displays \"Naka devient un espace privé. Rejoignez le Telegram ou le Discord pour rester au courant.\"",
+      "updated": "2026-12-23",
+      "discontinued": true
     },
     {
       "id": "anihq",
@@ -941,7 +950,7 @@
       "sampleQuery": "frieren",
       "updated": "2026-11-11",
       "needs_review": true,
-      "note": "2026-12-02: animesfhd.net returns a hard Cloudflare 403 WAF block (Playwright and an external-IP fetch also get 403). Module fixtures still pass; no mirror domains resolve."
+      "note": "2026-12-25: upstream returns Cloudflare 403 challenge (Just a moment / Attention Required); not solvable in fetchv2-only runtime."
     },
     {
       "id": "animesrbija",
@@ -964,7 +973,7 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/animeweek/animeweek.json",
       "sampleQuery": "원피스",
       "updated": "2026-12-23",
-      "note": "2026-12-02: aniweek.com 301s to a101.aniweek.com, which serves a CF managed challenge (only a101 resolves). fetchv2 cannot clear it; headless Playwright passes after ~8s.",
+      "note": "2026-12-25: upstream returns Cloudflare 403 challenge (Just a moment / Attention Required); not solvable in fetchv2-only runtime.",
       "needs_review": true
     },
     {
@@ -977,7 +986,7 @@
       "sampleQuery": "renegade",
       "updated": "2026-12-23",
       "needs_review": false,
-      "note": "Repaired 2026-10-21 (v1.0.3): the Dailymotion option-label filter was an exact list that no longer matched the live labels (which gained an \" AX\" engine suffix + an \"All Sub Player\" variant), so every option was skipped and extractStreamUrl returned []. Now matches on the \"Dailymotion\" substring and emits {title,streamUrl,headers:{Referer}} per option - verified to produce 3 cdndirector.dailymotion m3u8 objects on episode pages. Still needs_review because Dailymotion's cdndirector manifest answers 403 from this host (geo-restricted to the content's region); playable in reachable regions, not certifiable here. 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live."
+      "note": "2026-12-25: upstream returns Cloudflare 403 challenge (Just a moment / Attention Required); not solvable in fetchv2-only runtime."
     },
     {
       "id": "arabictoons",
@@ -1009,7 +1018,8 @@
       "sampleQuery": "one piece",
       "updated": "2026-12-23",
       "needs_review": true,
-      "note": "2026-12-02: catflix.su is a parked \"domain for sale\" page, so no embed data exists. Search/details/episodes still pass via the TMDB proxy api.jm26.net, but stream is dead until a new domain appears. catflix.xyz/.app are CF-challenged; catflix.co is unrelated."
+      "note": "2026-12-25: catflix.su displays \"This domain is for sale\"; its TMDB proxy api.jm26.net returns Cloudflare 403 Forbidden.",
+      "discontinued": true
     },
     {
       "id": "doramaland",
@@ -1021,7 +1031,7 @@
       "sampleQuery": "one piece",
       "updated": "2026-12-23",
       "needs_review": false,
-      "note": "Revived 2026-10-20 (v1.0.2): the player-tab regex required a data-label attribute that the site no longer emits (label now lives in the following <h3>, and the embed URL is &amp;-encoded), so zero tabs were collected and the stream step read empty. Fixed the tab parser and unescaped the jaswish embed URL; the live jaswish resolver (a.jaswish.com -> s1.jaswish.com m3u8) is intact and answers 200 with the jaswish Referer. 14 streams per episode."
+      "note": "2026-12-25: upstream returns Cloudflare 403 challenge (Just a moment / Attention Required); not solvable in fetchv2-only runtime."
     },
     {
       "id": "filmo",
@@ -1057,8 +1067,8 @@
       "sampleQuery": "soul",
       "updated": "2026-12-23",
       "discontinued": false,
-      "needs_review": false,
-      "note": "kaliscan.io DNS dead; module rebuilt on kaliscan.org (live Madara site, verified 2026-11-12: search/details/chapters/images all pass)"
+      "needs_review": true,
+      "note": "2026-12-25: kaliscan.org returns HTTP 503; kaliscan.net is a static landing page with no manga chapter links."
     },
     {
       "id": "latanime",
@@ -1214,8 +1224,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/onepace/onepace.json",
       "sampleQuery": "romance dawn",
-      "updated": "2026-12-23",
-      "note": "2026-12-05 (v2.0.12): the quality buttons moved from direct pixeldrain links to /go/<arc>?lang&type&res redirects. Search now parses both shapes, and extractEpisodes/extractStreamUrl resolve /go through the pixeldrain list page (window.viewer_data) to /api/file/<id>?download. Romance Dawn: 49 results, 4-file list, mp4 HTTP 200."
+      "updated": "2026-12-25",
+      "note": "2026-12-25 (v2.0.14): cached and retried onepaceListId /go/ redirect resolution and wrapped extractDetails/extractEpisodes in try/catch so transient redirect glitches do not throw Invalid URL format. Verified live: 49 results, 4 episodes, playable Pixeldrain stream.",
+      "needs_review": false
     },
     {
       "id": "otakutsu",
@@ -1225,9 +1236,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/otakutsu/otakutsu.json",
       "sampleQuery": "one piece",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "needs_review": false,
-      "note": "2026-12-05 (v1.2.1): the Next.js server-action id grew from 40 to 42 hex, so discovery truncated it and every POST answered \"Server action not found\" (0 streams). Discovery now reads the full createServerReference id and the fallback constant is refreshed. One Piece ep1 returns 5 streams (Otakutsu Prime + HD-1 sub/dub); all three unique URLs answered HTTP 200 with the module headers."
+      "note": "2026-12-25 (v1.2.2): updated rotated Next.js loadStreamSourcesAction server-action id (78151945b545bab03d0559d839042d75d54e04b5fd) and fixed discovery regex for bundler-wrapped (0,Q.createServerReference)(...) calls. Verified live on One Piece: 30 hits, 1180 episodes, 22 HLS streams."
     },
     {
       "id": "purstream",
@@ -1269,8 +1280,8 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/ristoanime/ristoanime.json",
       "sampleQuery": "naruto",
-      "updated": "2026-12-23",
-      "note": "2026-12-05 (v2.0.7): module healthy. sampleQuery moved to naruto because every One Piece ep1 hoster (vidmoly, sibnet, sendvid, uqload, listeamed, mp4upload) is dead upstream. Naruto ep1 resolves a vidmoly m3u8 (HTTP 200).",
+      "updated": "2026-12-25",
+      "note": "2026-12-25 (v2.0.7): domain migrated ristoanime.co/.org -> ristoanime.cc; fixed episode reverse comparison (number vs string). Verified WORKING via health-check.js (14540ms, vidmoly m3u8).",
       "needs_review": false
     },
     {
@@ -1314,7 +1325,8 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/spacepowerfans/spacepowerfans.json",
       "sampleQuery": "dragon",
-      "updated": "2026-12-23"
+      "updated": "2026-12-23",
+      "note": "2026-12-25: upstream returns Cloudflare 403 challenge (Just a moment / Attention Required); not solvable in fetchv2-only runtime."
     },
     {
       "id": "topcinema",
@@ -1324,8 +1336,8 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/topcinema/topcinema.json",
       "sampleQuery": "interstellar",
-      "updated": "2026-12-23",
-      "note": "2026-12-02 live fix (v1.1.4): canonical host is topcinema.to (topcinemaa.vip 301s via .one); server 0 resolver moved to down.vidtube.one (packed JW Player) and is active again. VideoTube HLS + UpDown MP4 verified. Some newest one-piece episode pages 404 upstream, so the sample moved to interstellar.",
+      "updated": "2026-12-25",
+      "note": "2026-12-25 (v1.1.6): updated search host topcinema.to -> web.topcinema.to (301 redirect) and capped search pagination to 2 pages to avoid 25s timeout. Verified live on interstellar: search 1, details ok, 1 episode, 2 streams.",
       "needs_review": false
     },
     {
@@ -1361,7 +1373,7 @@
       "sampleQuery": "one piece",
       "updated": "2026-12-23",
       "needs_review": false,
-      "note": "upstream xiaoxintv.cc 301-redirects to xiaoheimi.cc which is unreachable (checked 2026-10) 2026-11-26: needs_review cleared — full pipeline (search → details → episodes/chapters → stream/text/images) re-verified live."
+      "note": "2026-12-25: upstream returns Cloudflare 403 challenge (Just a moment / Attention Required); not solvable in fetchv2-only runtime."
     },
     {
       "id": "yuYuHakushoPace",
@@ -2005,8 +2017,8 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/allmanga-novels/allmanga-novels.json",
       "sampleQuery": "angel next door",
       "needs_review": false,
-      "note": "2026-12-20 (v1.8.1-e2): AllManga Manga is the image-chapter manga module (type mangas, not a text novel; AllAnime GraphQL has no text-novel endpoint). Fixed chapter listing via direct manga(_id){availableChaptersDetail} POST (APQ response is empty) and fixed chapter page images via the unauthenticated chaptersForRead GraphQL query (chapterPages now returns null-filled edges for old hashes). Verified live: One Piece ch1 57 pages, One-Punch Man ch1 192 pages, Angel Next Door ch1 14 pages.",
-      "updated": "2026-12-23"
+      "note": "2026-12-25 (v1.8.2-e2): propagated sortBy:Popular + exact/prefix title relevance ranking and api.mkissa.net primary host from allmanga-novels-shirox v1.8.2 (verified Angel Next Door ranks #1 with 159 chapters).",
+      "updated": "2026-12-25"
     },
     {
       "id": "chireads-eclipse",
@@ -2027,7 +2039,7 @@
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/eclipse/comix/comix.json",
       "sampleQuery": "one piece",
       "updated": "2026-12-23",
-      "note": "2026-12-20 (v1.2.1-e2): synced comix.ws domain update into Eclipse copy; same upstream decoder wall.",
+      "note": "2026-12-25: same comix.ws secure-*.js JSVMP bytecode VM wall as main comix module.",
       "needs_review": true
     },
     {
@@ -2040,8 +2052,8 @@
       "sampleQuery": "soul",
       "updated": "2026-12-23",
       "discontinued": false,
-      "needs_review": false,
-      "note": "kaliscan.io DNS dead; module rebuilt on kaliscan.org (live Madara site, verified 2026-11-12: search/details/chapters/images all pass)"
+      "needs_review": true,
+      "note": "2026-12-25: kaliscan.org returns HTTP 503; kaliscan.net has no manga chapter links."
     },
     {
       "id": "lightnovelworld-eclipse",
