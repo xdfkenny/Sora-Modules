@@ -1,9 +1,73 @@
-// animejara.com is behind a Cloudflare JS challenge for scripts (Oct 2026);
-// the original henaojara.com serves the same DooPlay app and is script-accessible.
-const BASE_URL = 'https://henaojara.com';
-const AJAX_URL = `${BASE_URL}/wp-admin/admin-ajax.php`;
-const CATALOG_URL = `${BASE_URL}/catalogo/?q=`;
-const SEARCH_URL = `${BASE_URL}/?s=`;
+// ww1.henaojara.net is the live HenaoJara mirror (henaojara.com & animejara.com are NXDOMAIN).
+const BASE_URL = 'https://ww1.henaojara.net';
+const AJAX_URL = `${BASE_URL}/hj`;
+const CATALOG_URL = `${BASE_URL}/animes?buscar=`;
+const SEARCH_URL = `${BASE_URL}/animes?buscar=`;
+
+function hex2a(hex) {
+    let out = '';
+    const s = String(hex || '').trim();
+    for (let i = 0; i + 1 < s.length; i += 2) {
+        const code = parseInt(s.substr(i, 2), 16);
+        if (!isNaN(code)) out += String.fromCharCode(code);
+    }
+    return out;
+}
+
+function rankSearchResults(items, query) {
+    const q = String(query || '').toLowerCase().trim();
+    return items.slice().sort((a, b) => {
+        const ta = String(a.title || '').toLowerCase().trim();
+        const tb = String(b.title || '').toLowerCase().trim();
+        const score = (t) => t === q ? 0 : (t.indexOf(q) === 0 ? 1 : (t.indexOf(q) !== -1 ? 2 : 3));
+        const d = score(ta) - score(tb);
+        if (d !== 0) return d;
+        return ta.length - tb.length;
+    });
+}
+
+function parseHenaoJaraNetCards(html, results, seen) {
+    const cardRe = /<article[^>]*class="[^"]*\bli\b[^"]*"[^>]*>([\s\S]*?)<\/article>/gi;
+    let m;
+    while ((m = cardRe.exec(html)) !== null) {
+        const block = m[1];
+        const hrefRaw = extractFirst(block, /href="([^"]*\/anime\/[^"]+)"/i);
+        if (!hrefRaw) continue;
+        const href = toAbsoluteUrl(BASE_URL + '/', decodeHtml(hrefRaw));
+        if (seen.has(href)) continue;
+        seen.add(href);
+        const titleRaw = extractFirst(block, /<h3[^>]*>[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/i)
+            || extractFirst(block, /alt="([^"]+)"/i)
+            || '';
+        const title = cleanText(titleRaw);
+        const imgRaw = extractFirst(block, /data-src="([^"]+)"/i)
+            || extractFirst(block, /<img[^>]+src="([^"]+)"/i)
+            || '';
+        const image = imgRaw ? toAbsoluteUrl(BASE_URL + '/', decodeHtml(imgRaw)) : '';
+        if (title && href) results.push({ title, image, href });
+    }
+}
+
+async function searchHenaoJaraNet(query) {
+    const qLower = String(query || '').toLowerCase().trim();
+    const url = `${BASE_URL}/animes?buscar=${encodeURIComponent(query)}`;
+    const response = await soraFetch(url);
+    if (!response) return [];
+    const html = await response.text();
+    const results = [];
+    const seen = new Set();
+    parseHenaoJaraNetCards(html, results, seen);
+
+    const hasExact = results.some(r => String(r.title || '').toLowerCase().trim() === qLower);
+    if (!hasExact && /pag=2/.test(html)) {
+        const resp2 = await soraFetch(`${url}&pag=2`);
+        if (resp2) {
+            const html2 = await resp2.text();
+            parseHenaoJaraNetCards(html2, results, seen);
+        }
+    }
+    return rankSearchResults(results, query);
+}
 
 /* MAIN FUNCTIONS */
 
@@ -11,6 +75,9 @@ async function searchResults(keyword) {
     try {
         const query = (keyword || '').trim();
         if (!query) return JSON.stringify([]);
+
+        const netResults = await searchHenaoJaraNet(query);
+        if (netResults.length > 0) return JSON.stringify(netResults);
 
         const catalogResults = await searchFromCatalog(query);
         if (catalogResults.length > 0) return JSON.stringify(catalogResults);
@@ -42,6 +109,9 @@ async function extractDetails(url) {
 
         const description = extractFirst(
             html,
+            /<div class="tx">\s*<p>([\s\S]*?)<\/p>/i
+        ) || extractFirst(
+            html,
             /<div class="anime-sinopsis-contenedor"[\s\S]*?<div[^>]*>([\s\S]*?)<\/div>\s*<\/div>/i
         ) || extractFirst(
             html,
@@ -57,6 +127,9 @@ async function extractDetails(url) {
             /<meta[^>]*property="og:description"[^>]*content="([^"]+)"/i
         );
         const airdate = extractFirst(
+            html,
+            /<ul class="dt">[\s\S]*?(?:Año|Estreno|Year|Aired)[^0-9]*((?:19|20)\d{2})[\s\S]*?<\/ul>/i
+        ) || extractFirst(
             html,
             /<i[^>]*fa-calendar-alt[^>]*>[^<]*<\/i>\s*<span>([^<]+)<\/span>/i
         ) || extractFirst(
@@ -107,6 +180,33 @@ async function extractEpisodes(url) {
         const html = await response.text();
         const episodes = [];
 
+        // ww1.henaojara.net: data-sl="<slug>" + var eps = [["1180","1",""], ...]
+        const netSlug = extractFirst(html, /data-sl="([^"]+)"/i);
+        const netEpsMatch = html.match(/var\s+eps\s*=\s*(\[[\s\S]*?\]);/);
+        if (netSlug && netEpsMatch && netEpsMatch[1]) {
+            try {
+                const netEps = JSON.parse(netEpsMatch[1]);
+                const seenNet = new Set();
+                for (let i = 0; i < netEps.length; i++) {
+                    const row = netEps[i];
+                    if (!Array.isArray(row) || row.length < 1) continue;
+                    const epStr = String(row[0]).trim();
+                    const cod = row.length >= 3 && row[2] ? String(row[2]).trim() : '';
+                    const href = `${BASE_URL}/ver/${netSlug}-${epStr}${cod ? '-' + cod : ''}`;
+                    if (seenNet.has(href)) continue;
+                    seenNet.add(href);
+                    const num = parseInt(epStr, 10);
+                    episodes.push({ href, number: isNaN(num) ? 0 : num });
+                }
+                if (episodes.length > 0) {
+                    episodes.sort((a, b) => a.number - b.number);
+                    return JSON.stringify(episodes);
+                }
+            } catch (netErr) {
+                console.log('Error parsing henaojara.net eps: ' + netErr);
+            }
+        }
+
         // Extract ANIME_SLUG
         const slugMatch = html.match(/ANIME_SLUG\s*=\s*['"]([^'"]+)['"]/);
         const slug = slugMatch ? slugMatch[1] : '';
@@ -122,8 +222,8 @@ async function extractEpisodes(url) {
                     const items = season.episodios || [];
                     items.forEach((ep) => {
                         const numEp = ep.numero_episodio;
-                        // URL pattern: https://animejara.com/episode/${ANIME_SLUG}-${numTemp}x${numEp}/
-                        const href = `https://animejara.com/episode/${slug}-${numTemp}x${numEp}/`;
+                        // URL pattern: ${BASE_URL}/episode/${ANIME_SLUG}-${numTemp}x${numEp}/
+                        const href = `${BASE_URL}/episode/${slug}-${numTemp}x${numEp}/`;
                         if (seen.has(href)) return;
                         seen.add(href);
                         
@@ -146,8 +246,8 @@ async function extractEpisodes(url) {
         if (episodes.length === 0) {
             const seen = new Set();
             const regexArr = [
-                /<a[^>]+href="(https:\/\/animejara\.com\/episode\/[^"]+)"[^>]*class="[^"]*episodio-link[^"]*"[\s\S]*?<div[^>]*>\s*(\d+)x(\d+)\s*<\/div>/gi,
-                /href="(https:\/\/animejara\.com\/episode\/([^"-]+)-(\d+)x(\d+)\/)"/gi
+                /<a[^>]+href="(https?:\/\/(?:henaojara|animejara)\.com\/episode\/[^"]+)"[^>]*class="[^"]*episodio-link[^"]*"[\s\S]*?<div[^>]*>\s*(\d+)x(\d+)\s*<\/div>/gi,
+                /href="(https?:\/\/(?:henaojara|animejara)\.com\/episode\/([^"-]+)-(\d+)x(\d+)\/)"/gi
             ];
 
             regexArr.forEach((regex) => {
@@ -214,6 +314,71 @@ async function extractEpisodes(url) {
 
 async function extractStreamUrl(url) {
     try {
+        // ww1.henaojara.net branch: <ul class="opt" data-encrypt="<hex>"> -> POST /hj (acc=opt&i=<hex>)
+        // returns <li encrypt="<hex>"> server embed URLs.
+        {
+            const dpResponse = await soraFetch(url);
+            if (dpResponse) {
+                const dpHtml = await dpResponse.text();
+                const optKey = extractFirst(dpHtml, /class="opt"[^>]*data-encrypt="([^"]+)"/i)
+                    || extractFirst(dpHtml, /data-encrypt="([^"]+)"/i);
+                if (optKey) {
+                    const optResp = await soraFetch(`${BASE_URL}/hj`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'Referer': url,
+                            'Origin': BASE_URL,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: `acc=opt&i=${encodeURIComponent(optKey)}`
+                    });
+                    if (optResp) {
+                        const optHtml = await optResp.text();
+                        const servers = [];
+                        const seenUrls = new Set();
+                        const liRe = /<li[^>]*encrypt="([0-9a-fA-F]+)"[^>]*>([\s\S]*?)<\/li>/gi;
+                        let liM;
+                        while ((liM = liRe.exec(optHtml)) !== null) {
+                            const embedUrl = normalizeExternalUrl(hex2a(liM[1]));
+                            if (!embedUrl || seenUrls.has(embedUrl)) continue;
+                            seenUrls.add(embedUrl);
+                            const label = cleanText(extractFirst(liM[2], /<span>([\s\S]*?)<\/span>/i) || liM[2]);
+                            servers.push({ name: label || 'Server', url: embedUrl });
+                        }
+                        if (servers.length > 0) {
+                            // Prefer fast, reliable resolvers first (voe, uqload, vidhide/filelions, streamwish, filemoon)
+                            const rank = (s) => {
+                                const k = (s.name + ' ' + s.url).toLowerCase();
+                                if (k.includes('uqload')) return 0;
+                                if (k.includes('voe')) return 1;
+                                if (k.includes('vidhide') || k.includes('filelions')) return 2;
+                                if (k.includes('streamwish')) return 3;
+                                if (k.includes('mp4upload')) return 4;
+                                if (k.includes('filemoon') || k.includes('byse')) return 5;
+                                return 6;
+                            };
+                            const picked = servers.sort((a, b) => rank(a) - rank(b)).slice(0, 10);
+                            const resolved = await Promise.all(picked.map(s => withTimeout(resolveServerToDirectUrl(s.url, s.name), 10000)));
+                            const streams = [];
+                            for (const r of resolved) {
+                                if (r && r.streamUrl && !streams.some(x => x.streamUrl === r.streamUrl)) {
+                                    streams.push({
+                                        title: r.title || 'HenaoJara',
+                                        streamUrl: r.streamUrl,
+                                        headers: r.headers || { Referer: BASE_URL + '/', Origin: BASE_URL }
+                                    });
+                                }
+                            }
+                            if (streams.length > 0) {
+                                return JSON.stringify({ streams, subtitle: "" });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // DooPlay branch (henaojara.com): episode AND movie pages embed players
         // through /?trembed=N&trid=X&trtype=N iframes whose inner iframe is the
         // actual server embed (e.g. multiplayer.streamhj.top).
@@ -1556,20 +1721,22 @@ function mergeHeaders(url, opts) {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
     };
     
-    // AnimeJara-specific headers
-    if (String(url || '').indexOf('animejara.com') !== -1) {
-        const isAjaxPost = method === 'POST' && String(url || '').indexOf('/wp-admin/admin-ajax.php') !== -1;
-        let referer = 'https://animejara.com/';
-        if (isAjaxPost) referer = 'https://animejara.com/catalogo/';
+    // HenaoJara-specific headers
+    const uStr = String(url || '');
+    const isSite = uStr.indexOf('henaojara.net') !== -1 || uStr.indexOf('henaojara.com') !== -1 || uStr.indexOf('animejara.com') !== -1;
+    if (isSite) {
+        const isAjaxPost = method === 'POST' && (uStr.indexOf('/hj') !== -1 || uStr.indexOf('/wp-admin/admin-ajax.php') !== -1);
+        let referer = `${BASE_URL}/`;
+        if (isAjaxPost && uStr.indexOf('/wp-admin/admin-ajax.php') !== -1) referer = `${BASE_URL}/catalogo/`;
         
         defaults['Accept'] = isAjaxPost ? '*/*' : 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8';
         defaults['Accept-Language'] = 'es-ES,es;q=0.9,en-US,en;q=0.8';
         defaults['Referer'] = referer;
-        defaults['Origin'] = 'https://animejara.com';
+        defaults['Origin'] = BASE_URL;
     }
     
     // External embed site headers - add referer if not present
-    if (String(url || '').indexOf('animejara.com') === -1 && !base['Referer']) {
+    if (!isSite && !base['Referer']) {
         try {
             const urlObj = new URL(url);
             defaults['Referer'] = urlObj.origin + '/';
