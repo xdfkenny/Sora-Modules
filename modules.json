@@ -259,16 +259,15 @@
     },
     {
       "id": "henaojara",
-      "name": "AnimeJara",
-      "iconUrl": "https://henaojara.com/wp-content/uploads/2020/02/cropped-HJ-192x192.png",
+      "name": "HenaoJara",
+      "iconUrl": "https://ww1.henaojara.net/cdn/img/favicon.ico",
       "category": "anime/movies",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/henaojara/henaojara.json",
       "sampleQuery": "one piece",
-      "updated": "2026-12-23",
-      "note": "2026-11-26: henaojara.com is NXDOMAIN and animejara.com no longer resolves. The only surviving mirror (ww1.henaojara.net) is a different app that does not expose the DooPlay/TEMPORADAS_DATA markup this module parses; henaojara.cyou/henaojara.top serve a JS shell. Marked discontinued.",
-      "discontinued": true,
-      "needs_review": true
+      "updated": "2026-12-26",
+      "note": "2026-12-26 (v1.2.0): revived as HenaoJara on the live ww1.henaojara.net mirror (henaojara.com and animejara.com are NXDOMAIN). Added /animes?buscar= search with relevance ranking, var eps episode extraction, and POST /hj (acc=opt&i=<hex>) hex-decoded server resolution feeding existing embed resolvers.",
+      "needs_review": false
     },
     {
       "id": "flixlatam",
