@@ -1,5 +1,5 @@
-// AnimesFHD v1.0.0 — public JSON API, Sora/Luna fetchv2 runtime.
-const ANIMESFHD_BASE = 'https://animesfhd.net';
+// AnimesFHD v1.0.1 — public JSON API, Sora/Luna fetchv2 runtime.
+const ANIMESFHD_BASE = 'https://animesfhd.org';
 const ANIMESFHD_HEADERS = {
     'Referer': ANIMESFHD_BASE + '/',
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
@@ -30,7 +30,7 @@ function animesfhdId(value) {
 }
 
 function animesfhdPageId(url, kind) {
-    const match = String(url || '').match(/^https:\/\/animesfhd\.net\/(serie|episod)\/(\d+)\/?(?:[?#].*)?$/);
+    const match = String(url || '').match(/^https:\/\/animesfhd\.(?:org|net)\/(serie|episod)\/(\d+)\/?(?:[?#].*)?$/);
     return match && match[1] === kind ? animesfhdId(match[2]) : '';
 }
 
