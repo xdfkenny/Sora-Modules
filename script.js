@@ -1066,26 +1066,43 @@ function hydrate(entry, m) {
   if (detailState && detailState.kind === 'module' && detailState.id === entry.id) renderDetail();
 }
 
+var lastGridOrderKey = '';
+
 function renderGrid() {
   if (!grid) return;
   if (!entries.length && !Object.keys(cufiyCards).length) return;
   var visible = 0;
   // Always keep active modules first, Cufiy cards after, and discontinued gray boxes at the very end.
-  var ordered = state.sort ? filtered() : entries.slice().sort(sortEntry);
+  // Only move DOM nodes when the order actually changes so cardPop does not replay on every filter/status update.
+  var ordered = entries.slice().sort(sortEntry);
   var activeEntries = ordered.filter(function (e) { return !e.discontinued; });
   var discontinuedEntries = ordered.filter(function (e) { return !!e.discontinued; });
-  activeEntries.forEach(function (e) {
-    var ref = cards[e.id];
-    if (ref && ref.card.parentNode === grid) grid.appendChild(ref.card);
-  });
-  Object.keys(cufiyCards).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (name) {
-    var c = cufiyCards[name];
-    if (c && c.card.parentNode === grid) grid.appendChild(c.card);
-  });
-  discontinuedEntries.forEach(function (e) {
-    var ref = cards[e.id];
-    if (ref && ref.card.parentNode === grid) grid.appendChild(ref.card);
-  });
+  var cufiyOrder = Object.keys(cufiyCards).sort(function (a, b) { return a.localeCompare(b); });
+  var orderKey = state.sort + '|' +
+    activeEntries.map(function (e) { return e.id; }).join(',') + '|' +
+    cufiyOrder.join(',') + '|' +
+    discontinuedEntries.map(function (e) { return e.id; }).join(',');
+  if (orderKey !== lastGridOrderKey) {
+    var shouldSuppressAnim = lastGridOrderKey !== '';
+    var targetNodes = [];
+    activeEntries.forEach(function (e) {
+      var ref = cards[e.id];
+      if (ref && ref.card.parentNode === grid) targetNodes.push(ref.card);
+    });
+    cufiyOrder.forEach(function (name) {
+      var c = cufiyCards[name];
+      if (c && c.card.parentNode === grid) targetNodes.push(c.card);
+    });
+    discontinuedEntries.forEach(function (e) {
+      var ref = cards[e.id];
+      if (ref && ref.card.parentNode === grid) targetNodes.push(ref.card);
+    });
+    targetNodes.forEach(function (node) {
+      if (shouldSuppressAnim) node.style.animation = 'none';
+      grid.appendChild(node);
+    });
+    lastGridOrderKey = orderKey;
+  }
   entries.forEach(function (e) {
     var ref = cards[e.id];
     if (!ref) return;
