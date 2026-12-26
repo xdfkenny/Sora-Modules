@@ -1,0 +1,39 @@
+{
+  "generated": "2026-12-25T07:31:57.702Z",
+  "summary": {
+    "total": 4,
+    "working": 4,
+    "broken": 0,
+    "unknown": 0
+  },
+  "modules": {
+    "animenosub": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:31:48.591Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 13804
+    },
+    "toontales": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:31:43.993Z",
+      "keyword": "tom",
+      "contract": "video",
+      "durationMs": 9207
+    },
+    "onepace": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:31:47.444Z",
+      "keyword": "romance dawn",
+      "contract": "video",
+      "durationMs": 12657
+    },
+    "topcinema": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:31:57.702Z",
+      "keyword": "interstellar",
+      "contract": "video",
+      "durationMs": 22914
+    }
+  }
+}

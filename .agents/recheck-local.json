@@ -1,0 +1,442 @@
+{
+  "generated": "2026-12-25T07:22:28.151Z",
+  "summary": {
+    "total": 51,
+    "working": 14,
+    "broken": 37,
+    "unknown": 0
+  },
+  "modules": {
+    "hydrahd": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:14.036Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 970,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "hydrahd-shirox": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:15.359Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 2291,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "123anime": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:16.556Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 3487,
+      "failedStep": "stream",
+      "error": "no playable streams"
+    },
+    "dessin-anime": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:14.816Z",
+      "keyword": "naruto",
+      "contract": "video",
+      "durationMs": 1747,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "flixlatam": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:22.935Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 9866,
+      "failedStep": "stream",
+      "error": "no playable streams"
+    },
+    "comix": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:19.953Z",
+      "keyword": "one piece",
+      "contract": "manga",
+      "durationMs": 6884,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "kisskh": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:21:23.926Z",
+      "keyword": "lovely runner",
+      "contract": "video",
+      "durationMs": 10857
+    },
+    "onetouch": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:21:40.089Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 27019
+    },
+    "AnimeUnity": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:21:19.918Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 5880
+    },
+    "airflix": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:22.324Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 7508,
+      "failedStep": "stream",
+      "error": "no playable streams"
+    },
+    "an1me": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:21.762Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 6403,
+      "failedStep": "stream",
+      "error": "no playable streams"
+    },
+    "animeland": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:23.105Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 6548,
+      "failedStep": "stream",
+      "error": "no playable streams"
+    },
+    "animenosub": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:28.127Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 8208,
+      "failedStep": "stream",
+      "error": "no playable streams"
+    },
+    "aniwave": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:20.724Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 770,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "gidonline": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:21:35.907Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 15182
+    },
+    "imdb": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:51.802Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 30039,
+      "failedStep": "episodes",
+      "error": "timeout 25000ms en episodes"
+    },
+    "streamcloud": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:42.888Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 20563,
+      "failedStep": "stream",
+      "error": "no playable streams"
+    },
+    "toontales": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:24.500Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 1564,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "vidcore": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:22:08.577Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 45470,
+      "failedStep": "stream",
+      "error": "timeout 40000ms en stream"
+    },
+    "videasy": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:28.715Z",
+      "keyword": "deadpool",
+      "contract": "video",
+      "durationMs": 4788,
+      "failedStep": "stream",
+      "error": "no playable streams"
+    },
+    "1tamilcrow": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:28.439Z",
+      "keyword": "kaala",
+      "contract": "video",
+      "durationMs": 3939,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "Nakastream": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:30.801Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 2673,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "animesfhd": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:29.142Z",
+      "keyword": "frieren",
+      "contract": "video",
+      "durationMs": 702,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "animesrbija": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:21:34.377Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 5661
+    },
+    "animeweek": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:30.009Z",
+      "keyword": "원피스",
+      "contract": "video",
+      "durationMs": 866,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "animexin": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:30.742Z",
+      "keyword": "renegade",
+      "contract": "video",
+      "durationMs": 732,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "arabictoons": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:21:38.014Z",
+      "keyword": "one",
+      "contract": "video",
+      "durationMs": 7272
+    },
+    "catflix": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:31.860Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 1059,
+      "failedStep": "details",
+      "error": "sin resultados de búsqueda"
+    },
+    "doramaland": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:33.591Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 1730,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "kaliscan": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:34.385Z",
+      "keyword": "soul",
+      "contract": "manga",
+      "durationMs": 794,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "latanime": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:21:48.607Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 14230
+    },
+    "lightnovelworld": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:21:39.947Z",
+      "keyword": "solo leveling",
+      "contract": "novel",
+      "durationMs": 5562
+    },
+    "miruro": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:38.304Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 2396,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "noveldot": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:51.754Z",
+      "keyword": "leveling",
+      "contract": "novel",
+      "durationMs": 13736,
+      "failedStep": "details",
+      "error": "sin resultados de búsqueda"
+    },
+    "onepace": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:45.164Z",
+      "keyword": "romance dawn",
+      "contract": "video",
+      "durationMs": 6860,
+      "failedStep": "details",
+      "error": "Invalid URL format"
+    },
+    "otakutsu": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:22:19.384Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 39437,
+      "failedStep": "stream",
+      "error": "no playable streams"
+    },
+    "ristoanime": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:21:48.890Z",
+      "keyword": "naruto",
+      "contract": "video",
+      "durationMs": 8800
+    },
+    "spacepowerfans": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:43.566Z",
+      "keyword": "dragon",
+      "contract": "video",
+      "durationMs": 677,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "topcinema": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:22:08.572Z",
+      "keyword": "interstellar",
+      "contract": "video",
+      "durationMs": 25005,
+      "failedStep": "search",
+      "error": "timeout 25000ms en search"
+    },
+    "uaserial": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:51.825Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 6660,
+      "failedStep": "stream",
+      "error": "no playable streams"
+    },
+    "xiaoxintv": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:52.272Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 3664,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "hdrezka": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:22:26.830Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 37940
+    },
+    "anizone": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:21:58.261Z",
+      "keyword": "one piece",
+      "contract": "video",
+      "durationMs": 6506
+    },
+    "donghuastream": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:22:02.835Z",
+      "keyword": "battle through the heavens",
+      "contract": "video",
+      "durationMs": 11033,
+      "failedStep": "stream",
+      "error": "no playable streams"
+    },
+    "mangaball": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:22:02.434Z",
+      "keyword": "one piece",
+      "contract": "manga",
+      "durationMs": 10609
+    },
+    "onepacedub": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:22:08.824Z",
+      "keyword": "wano",
+      "contract": "video",
+      "durationMs": 16551
+    },
+    "readfreecomicsonline": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:21:59.561Z",
+      "keyword": "one piece",
+      "contract": "manga",
+      "durationMs": 1300,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "comix-eclipse": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:22:03.146Z",
+      "keyword": "one piece",
+      "contract": "manga",
+      "durationMs": 3585,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "kaliscan-eclipse": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:22:03.238Z",
+      "keyword": "soul",
+      "contract": "manga",
+      "durationMs": 804,
+      "failedStep": "search",
+      "error": "no search results"
+    },
+    "lightnovelworld-eclipse": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:22:05.948Z",
+      "keyword": "solo leveling",
+      "contract": "novel",
+      "durationMs": 3112
+    },
+    "noveldot-eclipse": {
+      "status": "broken",
+      "lastChecked": "2026-12-25T07:22:28.151Z",
+      "keyword": "leveling",
+      "contract": "novel",
+      "durationMs": 25005,
+      "failedStep": "search",
+      "error": "timeout 25000ms en search"
+    }
+  }
+}

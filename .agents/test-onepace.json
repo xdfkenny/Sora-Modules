@@ -1,0 +1,18 @@
+{
+  "generated": "2026-12-25T07:25:49.756Z",
+  "summary": {
+    "total": 1,
+    "working": 1,
+    "broken": 0,
+    "unknown": 0
+  },
+  "modules": {
+    "onepace": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:25:49.754Z",
+      "keyword": "romance dawn",
+      "contract": "video",
+      "durationMs": 13900
+    }
+  }
+}

@@ -209,6 +209,9 @@ var I18N = {
     'state.loading': 'Loading module index…', 'state.fail': 'Could not load modules.json. Serve over HTTP or check GitHub Pages.',
     'cufiy.badge': 'Cufiy',
     'cufiy.open': 'Open in Cufiy',
+    'soon.title': 'More modules coming soon',
+    'soon.desc': "We're reaching out to community authors to bring more verified Sora, Luna, and Shirox modules here. Want to list your module? Open a pull request on GitHub and we'll review it.",
+    'soon.cta': 'Open a PR',
     'seo.t': "xdfkenny's Sora Modules Library",
     'seo.p': "xdfkenny's sora module library is a curated collection of sora modules for streaming anime, movies, manga and novels in Sora, Luna and Shirox. Install the whole sora modules library with one tap, or pick individual modules from the grid.",
     'seo.q1.t': 'What are sora modules?',
@@ -277,6 +280,9 @@ var I18N = {
     'state.loading': 'Cargando índice…', 'state.fail': 'No se pudo cargar modules.json. Sirve por HTTP o revisa GitHub Pages.',
     'cufiy.badge': 'Cufiy',
     'cufiy.open': 'Abrir en Cufiy',
+    'soon.title': 'Más módulos próximamente',
+    'soon.desc': 'Estamos contactando a autores de la comunidad para traer más módulos verificados de Sora, Luna y Shirox. ¿Quieres añadir tu módulo? Abre un pull request en GitHub y lo revisamos.',
+    'soon.cta': 'Abrir un PR',
     'seo.t': "La librería de módulos Sora de xdfkenny",
     'seo.p': "La librería de módulos Sora de xdfkenny es una colección curada de módulos sora para anime, películas, manga y novelas en Sora, Luna y Shirox. Instala la librería completa con un toque o elige módulos individuales desde la cuadrícula.",
     'seo.q1.t': '¿Qué son los módulos sora?',
@@ -769,6 +775,9 @@ function updatedStamp(e) {
 }
 
 function sortEntry(a, b) {
+  var da = a.discontinued ? 1 : 0;
+  var db = b.discontinued ? 1 : 0;
+  if (da !== db) return da - db;
   if (state.sort === 'recent') {
     var d = updatedStamp(b) - updatedStamp(a);
     return d !== 0 ? d : String(b.name || '').localeCompare(String(a.name || ''));
@@ -1061,19 +1070,22 @@ function renderGrid() {
   if (!grid) return;
   if (!entries.length && !Object.keys(cufiyCards).length) return;
   var visible = 0;
-  if (state.sort) {
-    // Float the visible cards to the front of the DOM in sort order;
-    // hidden cards stay put (they are invisible anyway).
-    filtered().forEach(function (e) {
-      var ref = cards[e.id];
-      if (ref && ref.card.parentNode === grid) grid.appendChild(ref.card);
-    });
-    // Cufiy cards carry no update date — pin them after our own, alphabetical.
-    Object.keys(cufiyCards).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (name) {
-      var c = cufiyCards[name];
-      if (c && c.card.parentNode === grid) grid.appendChild(c.card);
-    });
-  }
+  // Always keep active modules first, Cufiy cards after, and discontinued gray boxes at the very end.
+  var ordered = state.sort ? filtered() : entries.slice().sort(sortEntry);
+  var activeEntries = ordered.filter(function (e) { return !e.discontinued; });
+  var discontinuedEntries = ordered.filter(function (e) { return !!e.discontinued; });
+  activeEntries.forEach(function (e) {
+    var ref = cards[e.id];
+    if (ref && ref.card.parentNode === grid) grid.appendChild(ref.card);
+  });
+  Object.keys(cufiyCards).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (name) {
+    var c = cufiyCards[name];
+    if (c && c.card.parentNode === grid) grid.appendChild(c.card);
+  });
+  discontinuedEntries.forEach(function (e) {
+    var ref = cards[e.id];
+    if (ref && ref.card.parentNode === grid) grid.appendChild(ref.card);
+  });
   entries.forEach(function (e) {
     var ref = cards[e.id];
     if (!ref) return;

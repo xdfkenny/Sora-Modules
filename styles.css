@@ -2598,6 +2598,60 @@ html[data-theme="dark"] .btn-secondary:hover { background: #102236; }
 html[data-theme="dark"] .btn-ghost { color: #CCDCEC; }
 html[data-theme="dark"] .btn-ghost:hover { background: rgba(47, 163, 255, 0.1); color: #8ED0F0; }
 html[data-theme="dark"] .btn-soft { background: #12304C; color: #8ED0F0; }
+
+/* ----------------------- coming soon PR banner -------------------------- */
+
+.coming-soon-banner {
+  margin-top: 28px;
+  padding: 22px 24px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: linear-gradient(135deg, rgba(235, 245, 255, 0.92) 0%, rgba(214, 243, 231, 0.72) 100%);
+  border: 1px solid rgba(47, 163, 255, 0.18);
+  box-shadow: 0 8px 24px rgba(15, 35, 60, 0.06);
+}
+.coming-soon-icon {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(47, 163, 255, 0.14);
+  color: #0B63B8;
+}
+.coming-soon-copy { flex: 1; min-width: 0; }
+.coming-soon-copy h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--fg);
+}
+.coming-soon-copy p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+.coming-soon-cta { flex: 0 0 auto; white-space: nowrap; }
+
+@media (max-width: 680px) {
+  .coming-soon-banner { flex-direction: column; align-items: flex-start; padding: 18px 20px; }
+  .coming-soon-cta { width: 100%; justify-content: center; }
+}
+
+html[data-theme="dark"] .coming-soon-banner {
+  background: linear-gradient(135deg, rgba(13, 32, 54, 0.94) 0%, rgba(16, 48, 42, 0.78) 100%);
+  border-color: rgba(142, 208, 240, 0.16);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+html[data-theme="dark"] .coming-soon-icon {
+  background: rgba(47, 163, 255, 0.18);
+  color: #8ED0F0;
+}
 html[data-theme="dark"] .hero-sub { color: #CCDCEC; }
 html[data-theme="dark"] .hero-desc,
 html[data-theme="dark"] .hero-note { color: #9CB4CB; }
