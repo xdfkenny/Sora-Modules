@@ -1,0 +1,18 @@
+{
+  "generated": "2026-12-25T07:26:58.754Z",
+  "summary": {
+    "total": 1,
+    "working": 1,
+    "broken": 0,
+    "unknown": 0
+  },
+  "modules": {
+    "topcinema": {
+      "status": "working",
+      "lastChecked": "2026-12-25T07:26:58.751Z",
+      "keyword": "interstellar",
+      "contract": "video",
+      "durationMs": 21750
+    }
+  }
+}
