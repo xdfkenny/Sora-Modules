@@ -1,0 +1,33 @@
+{
+  "sourceName": "KAA",
+  "iconUrl": "https://kaa.al/favicon.ico",
+  "author": {
+    "name": "xdfkenny",
+    "icon": "https://avatars.githubusercontent.com/u/193771869?v=4",
+    "url": "https://github.com/xdfkenny"
+  },
+  "description": "KAA — new Sora module built from scratch (from 0) based on the Undefined Shirox drop module originally at https://undefined-shirox-module.vercel.app, pointing to https://kaa.al/ (KickAssAnime). Reimplements search via /api/fsearch, show details via /api/show, per-language episodes (ja-JP sub first, other locales as fallback), and direct HLS playback from the KAA cat-player (krussdomi) with multi-language subtitles. No dependency on the old Vercel proxy.",
+  "version": "1.0.0",
+  "language": "Japanese (Sub) / English (Dub)",
+  "streamType": "HLS",
+  "quality": "1080p",
+  "baseUrl": "https://kaa.al/",
+  "searchBaseUrl": "https://kaa.al/search?q=%s",
+  "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/kaa/kaa.js",
+  "scriptURL": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/kaa/kaa.js",
+  "type": "anime",
+  "asyncJS": true,
+  "softsub": true,
+  "downloadSupport": false,
+  "combo": false,
+  "streamAsyncJS": false,
+  "supportsSora": true,
+  "supportsLuna": true,
+  "supportsShirox": true,
+  "supportsEclipse": true,
+  "supportsTsumi": false,
+  "supportsHiyoku": false,
+  "supportsAnymex": false,
+  "supportsMojuru": false,
+  "supportsDartotsu": false
+}

@@ -9,9 +9,9 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/allmanga/allmanga.json",
       "sampleQuery": "frieren",
-      "updated": "2026-12-23",
+      "updated": "2026-12-26",
       "needs_review": false,
-      "note": "2026-12-23 (v1.16.0): search now requests sortBy:Popular and client-ranks exact/prefix title matches first, so queries like \"naruto\" / \"demon slayer\" lead with the series instead of movies/specials (the API default Latest_Update put movies first). Manifest searchBaseUrl switched to the site's ?query= param. Verified live: naruto -> Naruto; demon slayer -> Demon Slayer: Kimetsu no Yaiba; chainsaw man -> Chainsaw Man; one piece -> One Piece. 2026-12-05 (v1.15.0): playing an episode in a real Chrome session exposed the live GraphQL persisted-query hash as 670bbf38…, while the module still posted 7641f193… — that mismatch is what the API returned as NEED_CAPTCHA. EPISODE_QUERY now carries the site's full current document (the same text allmanga-shirox already had; hash verified byte-for-byte) and the resolver prefers Ok.ru, rejects mp4upload \"video removed\" shells and drops non-media clock links. Frieren ep1 returns a playable MP4 (HTTP 200, video bytes). One Piece ep1 has every provider dead upstream (mp4upload removed, wixmp 404, ok.ru error), so it stays 0 by content, not by module failure."
+      "note": "2026-12-26 (v1.16.1): stopped caching empty stream results for 5 min (so transient NEED_CAPTCHA/rate-limit failures recover on retry), skipped immediate rate-limit retry in timerless JavaScriptCore runtimes, and dropped blind legacy-IV re-burst on NEED_CAPTCHA that tripped the shared per-IP rate limiter. Build 194 / epoch 5 / k7 key and EPISODE_QUERY hash (670bbf38…) remain live and valid (verified WORKING on GitHub Actions run 51789027992 on 2026-12-25T13:01Z, 27796ms); some egress IPs receive NEED_CAPTCHA directly from api.mkissa.net / api.allanime.day."
     },
     {
       "id": "hydrahd",
@@ -146,6 +146,95 @@
       "note": "2026-11-26: search/details/episodes pass but stream returns 0 — same AllAnime episode-API throttle/captcha as the main module."
     },
     {
+      "id": "reanime",
+      "name": "Re:ANIME (Jay)",
+      "iconUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/Reanime/Icon.png",
+      "category": "anime",
+      "branch": "main",
+      "manifestUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/Reanime/Reanime.json",
+      "sampleQuery": "one piece",
+      "updated": null,
+      "badge": "new",
+      "note": "External module by JayGxnzalez (v1.0.4) — full pipeline verified 2026-12-26: resolves playable flixcloud HLS via on-device WASM/AES decryption (2 streams for One Piece ep 1). Distinct from the in-repo kuudere entry (marked discontinued) which only opens the site player."
+    },
+    {
+      "id": "penguplay",
+      "name": "PenguPlay",
+      "iconUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/PenguPlay/Icon.png",
+      "category": "movies/shows/anime",
+      "branch": "main",
+      "manifestUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/PenguPlay/PenguPlay.json",
+      "sampleQuery": "inception",
+      "updated": null,
+      "badge": "new",
+      "note": "External module by JayGxnzalez — full pipeline verified 2026-12-26: search 42, details/episodes OK, 32 streams resolved."
+    },
+    {
+      "id": "anipmdub",
+      "name": "ani.pm (DUB)",
+      "iconUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/Anipm/Icon.png",
+      "category": "anime",
+      "branch": "main",
+      "manifestUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/Anipm/anipm-dub.json",
+      "sampleQuery": "one piece",
+      "updated": null,
+      "badge": "new",
+      "needs_review": true,
+      "note": "External module by JayGxnzalez — search/details/episodes verified 2026-12-26 (52 One Piece results, 1180 episodes); stream returned 0 from the local harness."
+    },
+    {
+      "id": "anipmsub",
+      "name": "ani.pm (SUB)",
+      "iconUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/Anipm/Icon.png",
+      "category": "anime",
+      "branch": "main",
+      "manifestUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/Anipm/anipm-sub.json",
+      "sampleQuery": "one piece",
+      "updated": null,
+      "badge": "new",
+      "needs_review": true,
+      "note": "External module by JayGxnzalez — search/details/episodes verified 2026-12-26 (52 One Piece results, 1180 episodes); stream returned 0 from the local harness."
+    },
+    {
+      "id": "mapple",
+      "name": "Mapple",
+      "iconUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/Mapple/Icon.png",
+      "category": "movies/shows/anime",
+      "branch": "main",
+      "manifestUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/Mapple/Mapple.json",
+      "sampleQuery": "inception",
+      "updated": null,
+      "badge": "new",
+      "needs_review": true,
+      "note": "External module by JayGxnzalez — search/details/episodes verified 2026-12-26 (Inception, 14 results); stream bootstrap returned HTTP 403 to the local harness (may require in-app webview impersonation)."
+    },
+    {
+      "id": "torrentiodb",
+      "name": "TorrentioDB",
+      "iconUrl": "https://torrentio.strem.fun/images/logo_v1.png",
+      "category": "movies/shows/anime",
+      "branch": "main",
+      "manifestUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/TorrentioDB/TorrentioDB.json",
+      "sampleQuery": "inception",
+      "updated": null,
+      "badge": "new",
+      "needs_review": true,
+      "note": "External module by JayGxnzalez — search/details/episodes verified 2026-12-26; streams require pasting your own Torrentio install URL into TORRENTIO_URL in the script (ships with a placeholder)."
+    },
+    {
+      "id": "toonkotsu",
+      "name": "Toonkotsu",
+      "iconUrl": "https://www.google.com/s2/favicons?sz=128&domain=toonkotsu.com",
+      "category": "mangas",
+      "branch": "main",
+      "manifestUrl": "https://raw.githubusercontent.com/JayGxnzalez/Modules/refs/heads/main/Toonkotsu/toonkotsu.json",
+      "sampleQuery": "one piece",
+      "updated": null,
+      "badge": "new",
+      "needs_review": true,
+      "note": "External module by JayGxnzalez — toonkotsu.com returned Cloudflare HTTP 403 to the local harness on 2026-12-26 (search 0; may work in-app with webview impersonation)."
+    },
+    {
       "id": "dessin-anime",
       "name": "Dessin Anime",
       "iconUrl": "https://dessinanime.cc/apple-icon.png",
@@ -201,8 +290,8 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/allmanga-shirox/allmanga-shirox.json",
       "sampleQuery": "frieren",
-      "updated": "2026-12-23",
-      "note": "2026-12-23 (v1.18.0): same search fix as AllAnime — sortBy:Popular + client-side exact/prefix relevance ranking so the queried series leads instead of movies/specials; manifest searchBaseUrl now uses the site's ?query= param. 2026-12-05 (v1.17.0): same resolver fixes as AllAnime — prefer Ok.ru, reject mp4upload \"video removed\" shells, and drop non-media clock links. The persisted-query text here was already the live one (hash 670bbf38…), so once the dead-source filtering landed Frieren ep1 returns a playable MP4 (HTTP 200).",
+      "updated": "2026-12-26",
+      "note": "2026-12-26 (v1.18.1): same cache-poisoning and rate-limit retry fixes as allmanga v1.16.1. Verified WORKING on GitHub Actions run 51789027992 on 2026-12-25T13:01Z (23967ms).",
       "needs_review": false
     },
     {
@@ -2282,6 +2371,19 @@
       "sampleQuery": "zootopia",
       "updated": "2026-12-23",
       "badge": "new"
+    },
+    {
+      "id": "kaa",
+      "name": "KAA",
+      "iconUrl": "https://kaa.al/favicon.ico",
+      "category": "anime",
+      "branch": "main",
+      "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/kaa/kaa.json",
+      "sampleQuery": "frieren",
+      "updated": "2026-12-26",
+      "badge": "new",
+      "needs_review": false,
+      "note": "2026-12-26 (v1.0.0): KAA — new module built from scratch (from 0) based on the Undefined Shirox drop module at undefined-shirox-module.vercel.app, targeting https://kaa.al/ (KickAssAnime). Rewrites search (/api/fsearch), details (/api/show), per-locale episodes (ja-JP sub first, en-US/others fallback), and direct HLS streams from the krussdomi cat-player with Referer/Origin headers plus multi-language subtitles — no Vercel proxy. Verified live: frieren (3 hits, 28 eps, VidStreaming HLS, 12 subs) and one piece (36 hits, 1198 eps via pagination, CatStream HLS)."
     }
   ]
 }

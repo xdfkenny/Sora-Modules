@@ -79,7 +79,7 @@ const CDN_BASES = [
 
 let aaKeyCache = { keys: null, ts: 0 };
 
-if (typeof console !== 'undefined') console.log('allmanga module v1.16.0 (build 194 keygen, yearly epoch, k7 episode lane, Popular+relevance search)');
+if (typeof console !== 'undefined') console.log('allmanga module v1.16.1 (build 194 keygen, yearly epoch, k7 episode lane, Popular+relevance search)');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
@@ -273,7 +273,9 @@ async function extractStreamUrl(url) {
         } else {
             out = JSON.stringify({ streams, subtitle });
         }
-        aaStreamCacheSet(cacheKey, out);
+        if (streams.length > 0) {
+            aaStreamCacheSet(cacheKey, out);
+        }
         return out;
     } catch (error) {
         console.log('Stream error: ' + error);
@@ -525,6 +527,10 @@ async function aaEpisodeQuery(keys, showId, tt, episode) {
         console.log('Episode response from ' + host + ': tbp=' + hasTbp + ' err=' + (errMsg || '-').slice(0, 80) + ' data=' + dataKeys);
         if (errMsg.indexOf('Too many requests') === 0) {
             rateLimited = true;
+            if (typeof setTimeout !== 'function') {
+                console.log('Episode rate limited on ' + host + ' (no timers in runtime); skipping immediate retry');
+                continue;
+            }
             const m = errMsg.match(/(\d+)\s*seconds/);
             const waitSec = m ? parseInt(m[1], 10) : 2;
             console.log('Episode rate limited on ' + host + '; waiting ' + waitSec + 's then retrying');
@@ -544,21 +550,9 @@ async function aaEpisodeQuery(keys, showId, tt, episode) {
         }
         if (errMsg.indexOf('NEED_CAPTCHA') === 0) {
             rateLimited = true;
-            // The key/IV composition may be one revision behind the live site:
-            // retry with the legacy epoch:qh:ts IV before moving to next host.
-            const legacyExt = {
-                persistedQuery: { version: 1, sha256Hash: qh },
-                aaReq: aaBuildToken(keys, qh, ts, true),
-                k: keys.lane
-            };
-            let legacyJson = await aaSendEpisodeRequest(host, 'GET', null, variables, legacyExt, keys);
-            let legacyErr = (legacyJson && legacyJson.errors && legacyJson.errors[0] && legacyJson.errors[0].message) || '';
-            if (legacyJson && (legacyJson.data && (legacyJson.data.tobeparsed || legacyJson.data.episode))) return legacyJson;
-            if (legacyErr.indexOf('NEED_CAPTCHA') !== 0 && legacyErr.indexOf('Too many') !== 0 && !legacyErr) {
-                console.log('Episode legacy-IV response on ' + host + ': ' + legacyErr.slice(0, 80));
-                return legacyJson;
-            }
-            console.log('Episode NEED_CAPTCHA on ' + host + ' (both IVs); trying next host');
+            // Do not immediately burst a second legacy-IV request on the same
+            // host — that trips the shared per-IP rate limiter across hosts.
+            console.log('Episode NEED_CAPTCHA on ' + host + '; trying next host');
             continue;
         }
         if (errMsg.indexOf('AA_CRYPTO') === 0) {
