@@ -587,39 +587,74 @@ function formatChecked(value) {
   return m ? (m[1] + ' ' + m[2] + ' UTC') : s.slice(0, 16);
 }
 
+function cufiyNormName(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function cufiyStatusEntry(name) {
+  if (moduleStatus && moduleStatus.cufiy && moduleStatus.cufiy[name]) {
+    return moduleStatus.cufiy[name];
+  }
+  // Fallback before next health-check run: match by normalized name against modules.json status.
+  var key = cufiyNormName(name);
+  if (key === 'onigashimapaced') key = 'onigashima';
+  if (moduleStatus && moduleStatus.modules) {
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      if (cufiyNormName(e.name) === key || cufiyNormName(e.id) === key) {
+        return moduleStatus.modules[e.id] || null;
+      }
+    }
+  }
+  return null;
+}
+
+function cufiyStatusState(name) {
+  var rec = cufiyStatusEntry(name);
+  if (!rec) return 'unknown';
+  if (rec.status === 'working' || rec.status === 'broken') return rec.status;
+  return 'unknown';
+}
+
+function renderHealthBadgeEl(el, st, rec) {
+  if (!el) return;
+  if (!rec) {
+    el.textContent = '';
+    el.removeAttribute('data-status');
+    el.removeAttribute('aria-label');
+    el.title = '';
+    return;
+  }
+  var label = statusLabel(st);
+  el.textContent = label;
+  el.dataset.status = st;
+  var checked = formatChecked(rec.lastChecked);
+  var checkedText = checked ? t('status.checked', { d: checked }) : '';
+  el.title = checkedText;
+  el.setAttribute('aria-label', checkedText ? label + ' — ' + checkedText : label);
+}
+
 function applyStatusBadges() {
   entries.forEach(function (e) {
     var ref = cards[e.id];
     if (!ref || !ref.health) return;
     if (e.discontinued) {
-      ref.health.textContent = '';
-      ref.health.removeAttribute('data-status');
-      ref.health.removeAttribute('aria-label');
-      ref.health.title = '';
+      renderHealthBadgeEl(ref.health, 'unknown', null);
       return;
     }
     var rec = statusEntry(e.id);
-    if (!rec) {
-      ref.health.textContent = '';
-      ref.health.removeAttribute('data-status');
-      ref.health.removeAttribute('aria-label');
-      ref.health.title = '';
-      return;
-    }
-    var st = statusState(e.id);
-    var label = statusLabel(st);
-    ref.health.textContent = label;
-    ref.health.dataset.status = st;
-    var checked = formatChecked(rec.lastChecked);
-    var checkedText = checked ? t('status.checked', { d: checked }) : '';
-    ref.health.title = checkedText;
-    ref.health.setAttribute('aria-label', checkedText ? label + ' — ' + checkedText : label);
+    renderHealthBadgeEl(ref.health, statusState(e.id), rec);
   });
+  for (var name in cufiyCards) {
+    var cref = cufiyCards[name];
+    if (!cref || !cref.health) continue;
+    renderHealthBadgeEl(cref.health, cufiyStatusState(name), cufiyStatusEntry(name));
+  }
 }
 
 function applyStatus() {
   applyStatusBadges();
-  if (detailState && detailState.kind === 'module') renderDetail();
+  if (detailState && (detailState.kind === 'module' || detailState.kind === 'cufiy')) renderDetail();
   renderGrid();
 }
 
@@ -800,8 +835,9 @@ function updateResultCount() {
   var n = $('resultCount');
   if (!n) return;
   var ours = entries.length ? filtered().length : 0;
-  var cufiy = (state.savedOnly || state.workingOnly) ? 0 : cufiyMods.filter(function (m) {
-    return cufiyMatchCat(m, state.cat) && cufiyMatchSearch(m, state.q);
+  var cufiy = state.savedOnly ? 0 : cufiyMods.filter(function (m) {
+    return (!state.workingOnly || cufiyStatusState(m.name) === 'working') &&
+      cufiyMatchCat(m, state.cat) && cufiyMatchSearch(m, state.q);
   }).length;
   var ownText = ours === 1 ? t('results.one') : t('results', { n: ours });
   n.textContent = cufiy ? (ownText + ' + ' + cufiy + ' ' + t('cufiy.badge')) : ownText;
@@ -1050,7 +1086,9 @@ function renderGrid() {
   // Cufiy cards participate in the same search + category filters.
   for (var name in cufiyCards) {
     var c = cufiyCards[name];
-    var cshow = !state.savedOnly && !state.workingOnly && cufiyMatchCat(c.mod, state.cat) && cufiyMatchSearch(c.mod, state.q);
+    var cshow = !state.savedOnly &&
+      (!state.workingOnly || cufiyStatusState(name) === 'working') &&
+      cufiyMatchCat(c.mod, state.cat) && cufiyMatchSearch(c.mod, state.q);
     c.card.style.display = cshow ? '' : 'none';
     if (cshow) visible++;
   }
@@ -1386,9 +1424,11 @@ function renderCufiyDetail() {
   var title = $('detailTitle'); if (title) title.textContent = c.name;
 
   var verRow = $('detailVerRow');
+  var healthRec = cufiyStatusEntry(c.name);
   if (verRow) {
     var tags = [];
     if (formatVersion(c.version)) tags.push('<span class="ver">' + esc(formatVersion(c.version)) + '</span>');
+    if (healthRec) tags.push('<span class="health-badge detail-static-badge" data-status="' + esc(cufiyStatusState(c.name)) + '">' + esc(statusLabel(cufiyStatusState(c.name))) + '</span>');
     if (c.quality && c.quality !== 'N/A') tags.push('<span class="chip">' + esc(c.quality) + '</span>');
     if (c.status) tags.push('<span class="chip">' + esc(c.status) + '</span>');
     verRow.innerHTML = tags.join('');
@@ -1415,6 +1455,11 @@ function renderCufiyDetail() {
     row(t('detail.author'), c.author ? (c.authorUrl
       ? '<a href="' + esc(c.authorUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(c.author) + '</a>'
       : esc(c.author)) : '');
+    if (healthRec) {
+      var hLabel = statusLabel(cufiyStatusState(c.name));
+      var hChecked = formatChecked(healthRec.lastChecked);
+      row(t('detail.health'), '<span class="health-badge detail-static-badge" data-status="' + esc(cufiyStatusState(c.name)) + '">' + esc(hLabel) + '</span>' + (hChecked ? ' <span class="ver">' + esc(t('status.checked', { d: hChecked })) + '</span>' : ''));
+    }
     if (c.tested) {
       var bits = [];
       if (c.tested.evidence) bits.push(String(c.tested.evidence));
@@ -1785,7 +1830,7 @@ function cufiyCardHtml(m, i) {
     '<div class="cufiy-head-info"><div class="card-title-row">' +
     '<h3 class="card-title"><button type="button" class="card-title-btn" data-detail-cufiy="' + esc(m.name) + '" title="' + esc(m.name) + '">' + esc(m.name) + '</button></h3>' +
     (formatVersion(m.version) ? '<span class="ver">' + esc(formatVersion(m.version)) + '</span>' : '') +
-    '</div><div class="card-branch">original library</div></div>' +
+    '</div><div class="card-branch"><span>original library</span><span class="health-badge" data-role="health"></span></div></div>' +
     '<span class="cufiy-card-badge" title="Verified module from the original cufiy library"><span class="material-symbols-outlined icon-sm" aria-hidden="true">public</span> ' + esc(t('cufiy.badge')) + '</span>' +
     '</div>' +
     '<div class="card-body"><div class="meta"><span class="cufiy-flag" role="img" aria-label="' + esc(lang.label) + '">' + flagImgs(lang) + '</span>' +
@@ -1810,7 +1855,7 @@ function renderCufiyCards() {
     wrap.innerHTML = cufiyCardHtml(m, i);
     var el = wrap.firstElementChild;
     grid.appendChild(el);
-    cufiyCards[m.name] = { card: el, mod: m };
+    cufiyCards[m.name] = { card: el, mod: m, health: el.querySelector('[data-role="health"]') };
   });
 }
 

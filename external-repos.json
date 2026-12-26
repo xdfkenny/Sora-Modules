@@ -1,0 +1,390 @@
+{
+  "generated": "2026-12-26",
+  "note": "External Sora/Luna/Shirox module repositories discovered on GitHub. Repos with permissionStatus=\"pending\" are NOT added to modules.json until the author grants permission via a GitHub issue.",
+  "repos": [
+    {
+      "repo": "JayGxnzalez/Modules",
+      "url": "https://github.com/JayGxnzalez/Modules",
+      "branch": "main",
+      "permissionStatus": "listed",
+      "issueUrl": null,
+      "manifestCount": 33,
+      "note": "14 modules already listed in modules.json",
+      "manifests": [
+        "AllManga-DUB/allmanga-dub.json",
+        "AllManga-SUB/allmanga-sub.json",
+        "Anikoto-DUB/anikoto-dub.json",
+        "Anikoto-SUB/anikoto-sub.json",
+        "Animepahe-DUB/Animepahe-Dub.json",
+        "Animepahe-SUB/Animepahe-Sub.json",
+        "Animex-Dub/animex-dub.json",
+        "Animex/animex.json",
+        "Anineko/anineko.json",
+        "Anipm/anipm-dub.json",
+        "Anipm/anipm-sub.json",
+        "BatCave/batcave.json",
+        "IMDb/IMDb.json",
+        "KAA/KAA.json",
+        "MLB-Webcast/mlbwebcast.json",
+        "MangaBall/mangaball.json",
+        "MangaDot/mangadot.json",
+        "Mapple/Mapple.json",
+        "NFL-WebCast/nflwebcast.json",
+        "One-Pace-DUB/onepace-dub.json",
+        "PenguPlay/PenguPlay.json",
+        "ReadFreeComicsOnline/readfreecomicsonline.json",
+        "Reanime/Reanime.json",
+        "Toonkotsu/toonkotsu.json",
+        "TorrentioDB/TorrentioDB.json",
+        "USA-TV/usa-tv.json",
+        "Vidfast/vidfast.json",
+        "WeebCentral/WeebCentral-Shirox.json",
+        "WeebCentral/Weebcentral-Kanzen.json",
+        "anibd/anibd.json",
+        "anidb/anidb-dub.json",
+        "hydrahd/hydrahd.json",
+        "videasy/videasy.json"
+      ]
+    },
+    {
+      "repo": "cranci1/Sora-Modules",
+      "url": "https://github.com/cranci1/Sora-Modules",
+      "branch": "main",
+      "permissionStatus": "listed",
+      "issueUrl": null,
+      "manifestCount": 2,
+      "note": "Jellyfin & Emby already listed in modules.json",
+      "manifests": [
+        "Emby/Emby.json",
+        "JellyFin/jellyfin.json"
+      ]
+    },
+    {
+      "repo": "MXFia19/module-sora",
+      "url": "https://github.com/MXFia19/module-sora",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/MXFia19/module-sora/issues/2",
+      "manifestCount": 59,
+      "note": "Hosts 14 cufiy-bridge modules plus ~45 more Sora modules",
+      "manifests": [
+        "2embed/2embed.json",
+        "Nakastream/Nakastream.json",
+        "aether/aether.json",
+        "anichan/anichan.json",
+        "aniclipse/aniclipse.json",
+        "anidap/anidap.json",
+        "anikura/anikura.json",
+        "anime-kami/Anime-kami.json",
+        "anime-sama/anime-sama.json",
+        "anime-ultra/anime-ultra.json",
+        "animeparadise/animeparadise.json",
+        "animesalt/animesalt.json",
+        "b98/b98.json",
+        "bcine/bcine.json",
+        "bflix/bflix.json",
+        "bingebox/bingebox.json",
+        "cinepulse/cinepulse.json",
+        "dessin-anime/dessin-anime.json",
+        "dramahood/dramahood.json",
+        "einthusan/einthusan.json",
+        "filmo/filmo.json",
+        "filmu/filmu.json",
+        "fsharetv/fsharetv.json",
+        "hollymoviehd/hollymoviehd.json",
+        "internet-archive/internet-archive.json",
+        "kissasian/kissasian.json",
+        "kurono/kurono.json",
+        "levidia/levidia.json",
+        "livewatch/livewatch.json",
+        "luffytv/luffytv.json",
+        "megacartoons/megacartoons.json",
+        "miruro/miruro.json",
+        "movienestbd/movienestbd.json",
+        "moviepire/moviepire.json",
+        "moviesapi/moviesapi.json",
+        "movix/movix.json",
+        "myasiantv/myasiantv.json",
+        "nakanime/nakanime.json",
+        "nakios/nakios.json",
+        "piratexplay/piratexplay.json",
+        "pressplay/pressplay.json",
+        "purstream/purstream.json",
+        "rivestream/rivestream.json",
+        "scan-sama/scan-sama.json",
+        "subsl/subsl.json",
+        "supercartoons/supercartoons.json",
+        "toontales/toontales.json",
+        "twitch-no-sub/Twitch_nosub.json",
+        "vidhawk/vidhawk.json",
+        "vidlove/vidlove.json",
+        "vidnest/vidnest.json",
+        "vidplay/vidplay.json",
+        "vidrift/vidrift.json",
+        "vidrock/vidrock.json",
+        "vidy/vidy.json",
+        "vidzee/vidzee.json",
+        "voir-anime/voir-anime.json",
+        "xpass/xpass.json",
+        "yesmovies/yesmovies.json"
+      ]
+    },
+    {
+      "repo": "cheikhhachem/media-extentions",
+      "url": "https://github.com/cheikhhachem/media-extentions",
+      "branch": "master",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/cheikhhachem/media-extentions/issues/1",
+      "manifestCount": 8,
+      "note": "Hosts AnimeCloud, Okanime, Risto Anime (cufiy) plus 5 more Sora modules",
+      "manifests": [
+        "sora/aflaam/aflaam.json",
+        "sora/animecloud/animecloud.json",
+        "sora/animesonline/animesonline.json",
+        "sora/animewitcher/animewitcher.json",
+        "sora/imdb-su/imdb-su.json",
+        "sora/okanime/okanime.json",
+        "sora/ristoanime/ristoanime.json",
+        "sora/topcinema/topcinema.json"
+      ]
+    },
+    {
+      "repo": "sohailzmn/sora-modules",
+      "url": "https://github.com/sohailzmn/sora-modules",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/sohailzmn/sora-modules/issues/7",
+      "manifestCount": 18,
+      "note": "German Sora modules (AniWorld/s.to)",
+      "manifests": [
+        "AniWorldGerDub_v31.json",
+        "UnifiedGerman_v1.json",
+        "sToGerDub_IP_v1.json",
+        "sToGerDub_IP_v2.json",
+        "sToGerDub_v171.json",
+        "sToGerDub_v172.json",
+        "sToGerDub_v173.json",
+        "sToGerDub_v174.json",
+        "sToGerDub_v175.json",
+        "sToGerDub_v176.json",
+        "sToGerDub_v177.json",
+        "sToGerDub_v178.json",
+        "sToGerDub_v179.json",
+        "sToGerDub_v180.json",
+        "sToGerDub_v181.json",
+        "sToGerDub_v182.json",
+        "sToGerDub_v183.json",
+        "sToGerDub_v184.json"
+      ]
+    },
+    {
+      "repo": "mofongoler-pixel/shirox-modules",
+      "url": "https://github.com/mofongoler-pixel/shirox-modules",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/mofongoler-pixel/shirox-modules/issues/1",
+      "manifestCount": 5,
+      "note": "Shirox modules (AniDap, Reanime, universal)",
+      "manifests": [
+        "anidap-dub.json",
+        "anidap-sub.json",
+        "reanime-dub.json",
+        "reanime-sub.json",
+        "universal.json"
+      ]
+    },
+    {
+      "repo": "E5N97/Modules-E5N97",
+      "url": "https://github.com/E5N97/Modules-E5N97",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/E5N97/Modules-E5N97/issues/2",
+      "manifestCount": 3,
+      "note": "Shirox modules (anikura, bingebang, itachi)",
+      "manifests": [
+        "anikura.json",
+        "bingebang.json",
+        "itachi.json"
+      ]
+    },
+    {
+      "repo": "kcheff/sora-modules",
+      "url": "https://github.com/kcheff/sora-modules",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/kcheff/sora-modules/issues/1",
+      "manifestCount": 2,
+      "note": "Custom Sora modules (allmanga, mangadex)",
+      "manifests": [
+        "allmanga.json",
+        "mangadex.json"
+      ]
+    },
+    {
+      "repo": "fenomp12/HiAnime-module",
+      "url": "https://github.com/fenomp12/HiAnime-module",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/fenomp12/HiAnime-module/issues/1",
+      "manifestCount": 1,
+      "note": "HiAnime module for Sora",
+      "manifests": [
+        "HiAnimeManifest.json"
+      ]
+    },
+    {
+      "repo": "fenomp12/ArrowTV-module",
+      "url": "https://github.com/fenomp12/ArrowTV-module",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/fenomp12/ArrowTV-module/issues/1",
+      "manifestCount": 1,
+      "note": "ArrowTV module for Sora",
+      "manifests": [
+        "ArrowTVManifest.json"
+      ]
+    },
+    {
+      "repo": "alexrica/sora-modules",
+      "url": "https://github.com/alexrica/sora-modules",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/alexrica/sora-modules/issues/1",
+      "manifestCount": 1,
+      "note": "JKanime module (cufiy author)",
+      "manifests": [
+        "jkanime/module.json"
+      ]
+    },
+    {
+      "repo": "Soony5/MangaWorld",
+      "url": "https://github.com/Soony5/MangaWorld",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/Soony5/MangaWorld/issues/1",
+      "manifestCount": 1,
+      "note": "MangaWorld module (cufiy author)",
+      "manifests": [
+        "mangaworld.json"
+      ]
+    },
+    {
+      "repo": "Soony5/AniNeko",
+      "url": "https://github.com/Soony5/AniNeko",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/Soony5/AniNeko/issues/1",
+      "manifestCount": 1,
+      "note": "AniNeko module (cufiy author)",
+      "manifests": [
+        "anineko.json"
+      ]
+    },
+    {
+      "repo": "Soony5/Archive.org-module-for-sora",
+      "url": "https://github.com/Soony5/Archive.org-module-for-sora",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/Soony5/Archive.org-module-for-sora/issues/1",
+      "manifestCount": 1,
+      "note": "Archive.org module for Sora",
+      "manifests": [
+        "archive.org-sora.json"
+      ]
+    },
+    {
+      "repo": "3FrotoDev/kawaiianime",
+      "url": "https://github.com/3FrotoDev/kawaiianime",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/3FrotoDev/kawaiianime/issues/1",
+      "manifestCount": 1,
+      "note": "KawaiiAnime module (cufiy author)",
+      "manifests": [
+        "kawaiianime.json"
+      ]
+    },
+    {
+      "repo": "XGarciaC/Sora-Module",
+      "url": "https://github.com/XGarciaC/Sora-Module",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/XGarciaC/Sora-Module/issues/1",
+      "manifestCount": 1,
+      "note": "AnimeAV1 module for Sora",
+      "manifests": [
+        "animeav1.json"
+      ]
+    },
+    {
+      "repo": "brotherguns/luna-modules",
+      "url": "https://github.com/brotherguns/luna-modules",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/brotherguns/luna-modules/issues/1",
+      "manifestCount": 2,
+      "note": "Luna media player modules",
+      "manifests": [
+        "bingr.json",
+        "ee3.json"
+      ]
+    },
+    {
+      "repo": "0tun/shirox-modules",
+      "url": "https://github.com/0tun/shirox-modules",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/0tun/shirox-modules/issues/1",
+      "manifestCount": 2,
+      "note": "Shirox modules",
+      "manifests": [
+        "anikoto/anikoto-dub.json",
+        "anikoto/anikoto-sub.json"
+      ]
+    },
+    {
+      "repo": "Dorian6005/sora-animeworld-module",
+      "url": "https://github.com/Dorian6005/sora-animeworld-module",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/Dorian6005/sora-animeworld-module/issues/1",
+      "manifestCount": 3,
+      "note": "AnimeWorld module for Sora",
+      "manifests": [
+        "modules/animeworld/animeworld.json",
+        "modules/internet-archive/internet-archive.json",
+        "template/module.json"
+      ]
+    },
+    {
+      "repo": "zantaku/zantaku-modules",
+      "url": "https://github.com/zantaku/zantaku-modules",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/zantaku/zantaku-modules/issues/1",
+      "manifestCount": 0,
+      "note": "Zantaku modules",
+      "manifests": []
+    },
+    {
+      "repo": "ArthurRoux99/sora-modules",
+      "url": "https://github.com/ArthurRoux99/sora-modules",
+      "branch": "main",
+      "permissionStatus": "pending",
+      "issueUrl": "https://github.com/ArthurRoux99/sora-modules/issues/1",
+      "manifestCount": 9,
+      "note": "Contains AnimeMock & reanime under modules/ (ignore node_modules)",
+      "manifests": [
+        "modules/AnimeMock/module.json",
+        "modules/reanime/module.json",
+        "reports/animex_one_report.json",
+        "reports/reanime_home_data.json",
+        "reports/reanime_real_anime.json",
+        "reports/reanime_sample_detail.json",
+        "reports/reanime_to_report.json",
+        "reports/reanime_watch_data.json",
+        "reports/reanime_watch_nodes.json"
+      ]
+    }
+  ]
+}
