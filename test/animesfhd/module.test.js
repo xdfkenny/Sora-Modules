@@ -8,7 +8,7 @@ const { test } = require('node:test');
 
 const root = path.resolve(__dirname, '../..');
 const script = path.join(root, 'animesfhd/animesfhd.js');
-const base = 'https://animesfhd.net';
+const base = 'https://animesfhd.org';
 const seriesId = '1709160706373932';
 const movieId = '2110072639862535';
 const fixture = name => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', name + '.json'), 'utf8').replace(/^\uFEFF/, ''));
@@ -66,7 +66,7 @@ test('empty search uses popular titles and survives unavailable version metadata
     assert.equal(items.length, fixture('populares').series.length);
     assert.equal(new URL(calls[0].url).searchParams.get('sort'), 'popular');
     assert.equal(new URL(calls[0].url).searchParams.has('q'), false);
-    assert.ok(items.every(x => /^https:\/\/animesfhd.net\/serie\/\d+$/.test(x.href)));
+    assert.ok(items.every(x => /^https:\/\/animesfhd.org\/serie\/\d+$/.test(x.href)));
 });
 
 test('details map description, newline aliases and release date from the real series fixture', async () => {
