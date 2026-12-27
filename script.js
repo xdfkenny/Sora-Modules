@@ -180,7 +180,7 @@ var I18N = {
     'lib.sub-note': 'You can also browse the original library at <a href="https://library.cufiy.net/library" target="_blank" rel="noopener noreferrer">cufiy.net/library</a>',
     'support.prefix': 'Need help or found a broken module?', 'support.discord': 'Join Discord', 'support.issues': 'Open a GitHub issue',
     'search.ph': 'Search modules, languages, tags...',
-    'card.add': 'Add to Sora', 'card.copy': 'Copy JSON link', 'card.by': 'by ',
+    'card.add': 'Add', 'card.copy': 'Copy link', 'card.by': 'by ',
     'footer.tag': 'Verified modules, updated as sources change.',
     'toast.copied': 'Manifest URL copied', 'toast.copyFail': 'Copy failed',
     'filter.saved': 'Saved', 'filter.working': 'Working only', 'sort.az': 'Name A–Z', 'sort.random': 'Surprise me',
@@ -212,6 +212,17 @@ var I18N = {
     'soon.title': 'More modules coming soon',
     'soon.desc': "We're reaching out to community authors to bring more verified Sora, Luna, and Shirox modules here. Want to list your module? Open a pull request on GitHub and we'll review it.",
     'soon.cta': 'Open a PR',
+    'carousel.top': 'Top picks',
+    'carousel.topSub': 'Hand-picked favorites ready to install',
+    'carousel.broken': 'Needs fixing',
+    'carousel.brokenSub': "We're working on fixing these — you can help by ",
+    'carousel.brokenCta': 'opening a PR',
+    'carousel.discontinued': 'Discontinued',
+    'carousel.prev': 'Scroll left',
+    'carousel.next': 'Scroll right',
+    'menu.filters': 'Filters',
+    'menu.category': 'Category',
+    'menu.status': 'Status',
     'seo.t': "xdfkenny's Sora Modules Library",
     'seo.p': "xdfkenny's sora module library is a curated collection of sora modules for streaming anime, movies, manga and novels in Sora, Luna and Shirox. Install the whole sora modules library with one tap, or pick individual modules from the grid.",
     'seo.q1.t': 'What are sora modules?',
@@ -253,7 +264,7 @@ var I18N = {
     'lib.sub-note': 'También puedes explorar la librería original en <a href="https://library.cufiy.net/library" target="_blank" rel="noopener noreferrer">cufiy.net/library</a>',
     'support.prefix': '¿Necesitas ayuda o encontraste un módulo roto?', 'support.discord': 'Únete a Discord', 'support.issues': 'Abrir un issue en GitHub',
     'search.ph': 'Buscar módulos, idiomas, etiquetas...',
-    'card.add': 'Agregar a Sora', 'card.copy': 'Copiar enlace JSON', 'card.by': 'por ',
+    'card.add': 'Agregar', 'card.copy': 'Copiar enlace', 'card.by': 'por ',
     'footer.tag': 'Módulos verificados, actualizados cuando cambian las fuentes.',
     'toast.copied': 'URL copiada', 'toast.copyFail': 'No se pudo copiar',
     'filter.saved': 'Guardados', 'filter.working': 'Solo funcionales', 'sort.az': 'Nombre A–Z', 'sort.random': 'Sorpréndeme',
@@ -285,6 +296,17 @@ var I18N = {
     'soon.title': 'Más módulos próximamente',
     'soon.desc': 'Estamos contactando a autores de la comunidad para traer más módulos verificados de Sora, Luna y Shirox. ¿Quieres añadir tu módulo? Abre un pull request en GitHub y lo revisamos.',
     'soon.cta': 'Abrir un PR',
+    'carousel.top': 'Destacados',
+    'carousel.topSub': 'Selección recomendada lista para instalar',
+    'carousel.broken': 'En reparación',
+    'carousel.brokenSub': 'Estamos trabajando en arreglarlos — puedes ayudar ',
+    'carousel.brokenCta': 'abriendo un PR',
+    'carousel.discontinued': 'Descontinuados',
+    'carousel.prev': 'Desplazar a la izquierda',
+    'carousel.next': 'Desplazar a la derecha',
+    'menu.filters': 'Filtros',
+    'menu.category': 'Categoría',
+    'menu.status': 'Estado',
     'seo.t': "La librería de módulos Sora de xdfkenny",
     'seo.p': "La librería de módulos Sora de xdfkenny es una colección curada de módulos sora para anime, películas, manga y novelas en Sora, Luna y Shirox. Instala la librería completa con un toque o elige módulos individuales desde la cuadrícula.",
     'seo.q1.t': '¿Qué son los módulos sora?',
@@ -466,14 +488,73 @@ function syncNav() {
   });
 }
 
+var LIB_HEAD_KEY = 'xdf.libHeadSeen.v1';
+var libHeadTimer = null;
+
+var menusWired = false;
+
+function syncCompactFilterTitles() {
+  var dot = $('filtersActiveDot');
+  if (dot) {
+    var hasFilter = (state.cat && state.cat !== 'all') ||
+      state.savedOnly ||
+      state.workingOnly ||
+      Object.keys(state.apps || {}).some(function (k) { return state.apps[k]; });
+    dot.hidden = !hasFilter;
+  }
+  if (menusWired) return;
+  menusWired = true;
+  var drops = Array.prototype.slice.call(document.querySelectorAll('.menu-drop'));
+  drops.forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (!d.open) return;
+      drops.forEach(function (other) { if (other !== d) other.open = false; });
+    });
+  });
+  document.addEventListener('click', function (ev) {
+    drops.forEach(function (d) {
+      if (d.open && !d.contains(ev.target)) d.open = false;
+    });
+  });
+  var sortMenu = $('sortMenu');
+  if (sortMenu) {
+    sortMenu.addEventListener('click', function (ev) {
+      if (ev.target.closest('button')) sortMenu.open = false;
+    });
+  }
+}
+
+function initLibHeadAutoHide() {
+  syncCompactFilterTitles();
+  var head = document.querySelector('#modules > .section-head');
+  if (!head) return;
+  var seen = false;
+  try { seen = localStorage.getItem(LIB_HEAD_KEY) === '1'; } catch (e) { /* ignore */ }
+  if (seen) {
+    head.classList.add('is-dismissed');
+    return;
+  }
+  if (libHeadTimer) return;
+  libHeadTimer = setTimeout(function () {
+    libHeadTimer = null;
+    try { localStorage.setItem(LIB_HEAD_KEY, '1'); } catch (e) { /* ignore */ }
+    head.classList.add('is-hiding');
+    setTimeout(function () {
+      head.classList.add('is-dismissed');
+    }, 550);
+  }, 10000);
+}
+
 function route() {
   var lib = isLibraryRoute();
+  document.body.classList.toggle('route-library', lib);
   if (viewLanding) viewLanding.hidden = lib;
   if (viewLibrary) viewLibrary.hidden = !lib;
   syncNav();
   window.scrollTo(0, 0);
   syncDocumentTitle();
   if (lib) {
+    initLibHeadAutoHide();
     bootLibrary();
     syncDetailRoute();
   } else if (detailState) {
@@ -1055,13 +1136,13 @@ function hydrate(entry, m) {
       ? '<a href="' + esc(m.author.url) + '" target="_blank" rel="noopener">' + esc(m.author.name || '?') + '</a>'
       : '<span>' + esc((m.author && m.author.name) || '?') + '</span>') +
     '</div>' + appsHtml + '</div>' +
-    '<div class="split"><a class="add" href="' + esc(deepLink(app, target)) + '">' +
-    '<span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">add</span><span data-role="addlabel">' + esc(t('card.add')) + '</span></a>' +
+    '<div class="split"><button class="add" type="button" data-copy="' + esc(target) + '">' +
+    '<span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">link</span><span data-role="copylabel">' + esc(t('card.copy')) + '</span></button>' +
     '<button class="save" type="button" data-save="' + esc(entry.id) + '" aria-pressed="' + (saved[entry.id] ? 'true' : 'false') + '" aria-label="' + esc(saved[entry.id] ? t('card.saved') : t('card.save')) + '" title="' + esc(saved[entry.id] ? t('card.saved') : t('card.save')) + '">' +
     '<svg class="ico ico-star-empty" aria-hidden="true"><use href="#ico-mdi-star-outline"></use></svg>' +
     '<svg class="ico ico-star-full" aria-hidden="true"><use href="#ico-mdi-star"></use></svg></button>' +
-    '<button class="copy" type="button" data-copy="' + esc(target) + '" aria-label="' + esc(t('card.copy')) + '" title="' + esc(t('card.copy')) + '">' +
-    '<span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">link</span></button></div>';
+    '<a class="copy" href="' + esc(deepLink(app, target)) + '" aria-label="' + esc(t('card.add')) + '" title="' + esc(t('card.add')) + '">' +
+    '<span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">add</span></a></div>';
   var bottom = wrap.querySelector('.card-bottom');
   if (bottom) ref.links.appendChild(bottom);
   var split = wrap.querySelector('.split');
@@ -1070,66 +1151,254 @@ function hydrate(entry, m) {
   if (detailState && detailState.kind === 'module' && detailState.id === entry.id) renderDetail();
 }
 
-var lastGridOrderKey = '';
+var TOP_PICKS_IDS = [
+  'reanime', 'aniyan', 'allmanga', 'anikoto', 'anidb', 'atsumaru',
+  'henaojara', 'mangadex', 'weebcentral', 'kisskh', 'streamcloud',
+  'anime-sama', 'aniliberty', 'mangabuddy', 'mangafreak', 'novelfire',
+  'allmanga-novels'
+];
+
+var LANG_ORDER = [
+  'English', 'Spanish', 'French', 'Portuguese', 'Italian',
+  'German', 'Russian', 'Chinese', 'Arabic', 'Indonesian',
+  'Japanese', 'Korean', 'Multi', 'Other'
+];
+
+function primaryLanguageBucket(raw) {
+  var s = String(raw || '').toLowerCase();
+  if (!s || s === 'other') return 'Other';
+  if (/\bmulti\b|\ball\b|sub\/dub/.test(s) && !/english|spanish|french|italian|german|russian|chinese|arabic|portuguese/.test(s)) return 'Multi';
+  if (/english|\beng\b|\ben\b/.test(s)) return 'English';
+  if (/spanish|español|\bes\b/.test(s)) return 'Spanish';
+  if (/french|français|\bfr\b/.test(s)) return 'French';
+  if (/portuguese|português|\bpt\b/.test(s)) return 'Portuguese';
+  if (/italian|italiano|\bit\b/.test(s)) return 'Italian';
+  if (/german|deutsch|\bde\b/.test(s)) return 'German';
+  if (/russian|\bru\b/.test(s)) return 'Russian';
+  if (/chinese|\bzh\b/.test(s)) return 'Chinese';
+  if (/arabic|\bar\b/.test(s)) return 'Arabic';
+  if (/indonesian|\bid\b/.test(s)) return 'Indonesian';
+  if (/japanese|\bja\b/.test(s)) return 'Japanese';
+  if (/korean|\bko\b/.test(s)) return 'Korean';
+  if (/multi|asian/.test(s)) return 'Multi';
+  return 'Other';
+}
+
+function makeCarouselControls(track) {
+  var controls = document.createElement('div');
+  controls.className = 'carousel-controls';
+  var prev = document.createElement('button');
+  prev.type = 'button';
+  prev.className = 'carousel-btn';
+  prev.setAttribute('aria-label', t('carousel.prev'));
+  prev.innerHTML = '<span class="material-symbols-outlined icon-sm" aria-hidden="true">chevron_left</span>';
+  var next = document.createElement('button');
+  next.type = 'button';
+  next.className = 'carousel-btn';
+  next.setAttribute('aria-label', t('carousel.next'));
+  next.innerHTML = '<span class="material-symbols-outlined icon-sm" aria-hidden="true">chevron_right</span>';
+  prev.addEventListener('click', function () {
+    track.scrollBy({ left: -Math.max(320, track.clientWidth * 0.8), behavior: 'smooth' });
+  });
+  next.addEventListener('click', function () {
+    track.scrollBy({ left: Math.max(320, track.clientWidth * 0.8), behavior: 'smooth' });
+  });
+  controls.appendChild(prev);
+  controls.appendChild(next);
+  return controls;
+}
+
+function buildTopPickCard(e) {
+  var m = manifests[e.id] || {};
+  var st = statusState(e.id);
+  var badge = statusEntry(e.id)
+    ? '<span class="health-badge" data-status="' + esc(st) + '">' + esc(statusLabel(st)) + '</span>'
+    : '';
+  var card = document.createElement('div');
+  card.className = 'top-pick-card';
+  card.setAttribute('data-top-pick', e.id);
+  card.innerHTML =
+    '<button type="button" class="top-pick-main" data-detail="' + esc(e.id) + '">' +
+      '<div class="card-icon top-pick-icon">' + cardIconImg(e, e.name) + '</div>' +
+      '<div class="top-pick-info">' +
+        '<div class="top-pick-title">' + esc(e.name) + '</div>' +
+        '<div class="top-pick-meta">' + esc(e.category || m.type || '') + (badge ? ' ' + badge : '') + '</div>' +
+      '</div>' +
+    '</button>' +
+    '<button type="button" class="top-pick-add" data-copy="' + esc(e.manifestUrl) + '" aria-label="' + esc(t('card.copy')) + '" title="' + esc(t('card.copy')) + '">' +
+      '<span class="material-symbols-outlined icon-sm" aria-hidden="true">link</span>' +
+    '</button>';
+  return card;
+}
+
+var lastCarouselKey = '';
 
 function renderGrid() {
   if (!grid) return;
   if (!entries.length && !Object.keys(cufiyCards).length) return;
+  grid.classList.add('grid-carousels');
+
   var visible = 0;
-  // Always keep active modules first, Cufiy cards after, and discontinued gray boxes at the very end.
-  // Only move DOM nodes when the order actually changes so cardPop does not replay on every filter/status update.
   var ordered = entries.slice().sort(sortEntry);
-  var activeEntries = ordered.filter(function (e) { return !e.discontinued; });
-  var discontinuedEntries = ordered.filter(function (e) { return !!e.discontinued; });
-  var cufiyOrder = Object.keys(cufiyCards).sort(function (a, b) { return a.localeCompare(b); });
-  var orderKey = state.sort + '|' +
-    activeEntries.map(function (e) { return e.id; }).join(',') + '|' +
-    cufiyOrder.join(',') + '|' +
-    discontinuedEntries.map(function (e) { return e.id; }).join(',');
-  if (orderKey !== lastGridOrderKey) {
-    var shouldSuppressAnim = lastGridOrderKey !== '';
-    var targetNodes = [];
-    activeEntries.forEach(function (e) {
-      var ref = cards[e.id];
-      if (ref && ref.card.parentNode === grid) targetNodes.push(ref.card);
-    });
-    cufiyOrder.forEach(function (name) {
-      var c = cufiyCards[name];
-      if (c && c.card.parentNode === grid) targetNodes.push(c.card);
-    });
-    discontinuedEntries.forEach(function (e) {
-      var ref = cards[e.id];
-      if (ref && ref.card.parentNode === grid) targetNodes.push(ref.card);
-    });
-    targetNodes.forEach(function (node) {
-      if (shouldSuppressAnim) node.style.animation = 'none';
-      grid.appendChild(node);
-    });
-    lastGridOrderKey = orderKey;
-  }
-  entries.forEach(function (e) {
+
+  // Filter visibility: active/working go into language carousels,
+  // broken modules go into their own "Needs fixing" carousel before Discontinued.
+  var visibleActive = [];
+  var visibleBroken = [];
+  var visibleDiscontinued = [];
+  ordered.forEach(function (e) {
     var ref = cards[e.id];
     if (!ref) return;
     var show = matchCat(e) && matchApp(e) && matchSearch(e) && matchStatus(e) && (!state.savedOnly || !!saved[e.id]);
     ref.card.style.display = show ? '' : 'none';
     if (ref.updated) ref.updated.textContent = t('card.updated', { d: e.updated });
-    if (show) visible++;
+    if (show) {
+      visible++;
+      if (e.discontinued) visibleDiscontinued.push(e);
+      else if (statusState(e.id) === 'broken') visibleBroken.push({ key: 'm:' + e.id, node: ref.card });
+      else visibleActive.push(e);
+    }
   });
+
   applyStatusBadges();
-  // Cufiy cards participate in the same search + category filters.
-  for (var name in cufiyCards) {
+
+  var visibleCufiy = [];
+  Object.keys(cufiyCards).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (name) {
     var c = cufiyCards[name];
+    var st = cufiyStatusState(name);
     var cshow = !state.savedOnly &&
-      (!state.workingOnly || cufiyStatusState(name) === 'working') &&
+      (!state.workingOnly || st === 'working') &&
       cufiyMatchCat(c.mod, state.cat) && cufiyMatchSearch(c.mod, state.q);
     c.card.style.display = cshow ? '' : 'none';
-    if (cshow) visible++;
+    if (cshow) {
+      visible++;
+      if (st === 'broken') visibleBroken.push({ key: 'c:' + name, node: c.card });
+      else visibleCufiy.push({ name: name, ref: c });
+    }
+  });
+
+  // Group visible active + cufiy cards by primary language.
+  var groups = {};
+  visibleActive.forEach(function (e) {
+    var m = manifests[e.id] || {};
+    var b = primaryLanguageBucket(m.language || e.language || '');
+    if (!groups[b]) groups[b] = [];
+    groups[b].push({ key: 'm:' + e.id, node: cards[e.id].card });
+  });
+  visibleCufiy.forEach(function (item) {
+    var b = primaryLanguageBucket(item.ref.mod.language || '');
+    if (!groups[b]) groups[b] = [];
+    groups[b].push({ key: 'c:' + item.name, node: item.ref.card });
+  });
+
+  // Build Top Picks list (visible non-discontinued, non-broken).
+  var entryById = {};
+  visibleActive.forEach(function (e) { entryById[e.id] = e; });
+  var topPicks = [];
+  TOP_PICKS_IDS.forEach(function (id) {
+    if (entryById[id]) topPicks.push(entryById[id]);
+  });
+
+  var langKeys = Object.keys(groups).sort(function (a, b) {
+    var ia = LANG_ORDER.indexOf(a);
+    var ib = LANG_ORDER.indexOf(b);
+    if (ia === -1) ia = 999;
+    if (ib === -1) ib = 999;
+    return ia !== ib ? ia - ib : a.localeCompare(b);
+  });
+
+  var structKey = [
+    lang,
+    topPicks.map(function (e) { return e.id; }).join(','),
+    langKeys.map(function (lk) { return lk + ':' + groups[lk].map(function (x) { return x.key; }).join(','); }).join(';'),
+    visibleBroken.map(function (x) { return x.key; }).join(','),
+    visibleDiscontinued.map(function (e) { return e.id; }).join(',')
+  ].join('||');
+
+  if (structKey !== lastCarouselKey) {
+    var shouldSuppressAnim = lastCarouselKey !== '';
+    // Detach existing sections safely without destroying cached card nodes.
+    grid.querySelectorAll('.carousel-section').forEach(function (sec) { sec.remove(); });
+    var emptyOld = grid.querySelector('.empty');
+
+    function appendSection(title, subtitleHtml, count, nodes, extraClass, iconHtml) {
+      var sec = document.createElement('section');
+      sec.className = 'carousel-section' + (extraClass ? ' ' + extraClass : '');
+      var head = document.createElement('div');
+      head.className = 'carousel-head';
+      var left = document.createElement('div');
+      left.className = 'carousel-head-copy';
+      left.innerHTML = '<h3 class="carousel-title">' + (iconHtml || '') + esc(title) +
+        ' <span class="carousel-count">' + count + '</span></h3>' +
+        (subtitleHtml ? '<p class="carousel-sub">' + subtitleHtml + '</p>' : '');
+      var track = document.createElement('div');
+      track.className = 'carousel-track';
+      head.appendChild(left);
+      head.appendChild(makeCarouselControls(track));
+      nodes.forEach(function (node) {
+        if (shouldSuppressAnim && node.style) node.style.animation = 'none';
+        track.appendChild(node);
+      });
+      sec.appendChild(head);
+      sec.appendChild(track);
+      if (emptyOld) grid.insertBefore(sec, emptyOld);
+      else grid.appendChild(sec);
+    }
+
+    if (topPicks.length) {
+      appendSection(
+        t('carousel.top'),
+        esc(t('carousel.topSub')),
+        topPicks.length,
+        topPicks.map(buildTopPickCard),
+        'carousel-featured',
+        '<span class="material-symbols-outlined carousel-head-icon is-star" aria-hidden="true">star</span>'
+      );
+    }
+
+    langKeys.forEach(function (lk) {
+      var list = groups[lk];
+      var icon = (lk === 'Multi' || lk === 'Other')
+        ? '<span class="material-symbols-outlined carousel-head-icon is-globe" aria-hidden="true">language</span>'
+        : '<span class="carousel-flag" aria-hidden="true">' + flagImgs(parseLanguage(lk)) + '</span>';
+      appendSection(lk, '', list.length, list.map(function (x) { return x.node; }), '', icon);
+    });
+
+    if (visibleBroken.length) {
+      appendSection(
+        t('carousel.broken'),
+        esc(t('carousel.brokenSub')) + '<a class="carousel-sub-link" href="https://github.com/xdfkenny/Sora-Modules/pulls" target="_blank" rel="noopener noreferrer">' + esc(t('carousel.brokenCta')) + '</a>',
+        visibleBroken.length,
+        visibleBroken.map(function (x) { return x.node; }),
+        'is-broken',
+        '<span class="material-symbols-outlined carousel-head-icon is-broken" aria-hidden="true">build</span>'
+      );
+    }
+
+    if (visibleDiscontinued.length) {
+      appendSection(
+        t('carousel.discontinued'),
+        '',
+        visibleDiscontinued.length,
+        visibleDiscontinued.map(function (e) { return cards[e.id].card; }),
+        'is-discontinued',
+        '<span class="material-symbols-outlined carousel-head-icon is-muted" aria-hidden="true">block</span>'
+      );
+    }
+
+    lastCarouselKey = structKey;
   }
+
   // Refresh labels baked at hydrate time so the lang switch applies to cards.
+  grid.querySelectorAll('[data-role="copylabel"]').forEach(function (n) { n.textContent = t('card.copy'); });
   grid.querySelectorAll('[data-role="addlabel"]').forEach(function (n) { n.textContent = t('card.add'); });
   grid.querySelectorAll('[data-role="by"]').forEach(function (n) { n.textContent = t('card.by'); });
   grid.querySelectorAll('[data-role="cufiy-open"]').forEach(function (n) { n.textContent = t('cufiy.open'); });
-  grid.querySelectorAll('.split .copy').forEach(function (b) {
+  grid.querySelectorAll('.split a.copy').forEach(function (b) {
+    b.title = t('card.add');
+    b.setAttribute('aria-label', t('card.add'));
+  });
+  grid.querySelectorAll('.split button.copy').forEach(function (b) {
     b.title = t('card.copy');
     b.setAttribute('aria-label', t('card.copy'));
   });
@@ -1157,6 +1426,7 @@ function renderGrid() {
   }
   updateSavedUi();
   updateResultCount();
+  syncCompactFilterTitles();
 }
 
 /* ---------------- saved list (localStorage) ---------------- */
@@ -1413,35 +1683,44 @@ function renderDetail() {
     facts.innerHTML = rows.join('');
   }
 
+  var saveTop = $('detailSaveTop');
+  if (saveTop) {
+    if (entry.discontinued) {
+      saveTop.hidden = true;
+      saveTop.removeAttribute('data-save');
+    } else {
+      saveTop.hidden = false;
+      saveTop.setAttribute('data-save', entry.id);
+      syncSaveButton(saveTop, !!saved[entry.id]);
+    }
+  }
+
   var actions = $('detailActions');
   if (actions) {
     var html = '';
     if (!m) {
       html += '<span class="detail-loading"><span class="spinner spinner-sm"></span>' + esc(t('state.loading')) + '</span>';
     } else {
+      html += '<button type="button" class="detail-primary" data-copy="' + esc(entry.manifestUrl) + '"><span class="material-symbols-outlined" aria-hidden="true">link</span>' + esc(t('detail.copy')) + '</button>';
       if (entry.discontinued) {
-        html += '<span class="detail-primary is-disabled"><span class="material-symbols-outlined" aria-hidden="true">block</span>' + esc(t('detail.discontinued')) + '</span>';
+        html += '<span class="detail-btn is-disabled"><span class="material-symbols-outlined icon-sm" aria-hidden="true">block</span>' + esc(t('detail.discontinued')) + '</span>';
       } else {
         var app = primaryApp(m);
-        html += '<a class="detail-primary" href="' + esc(deepLink(app, entry.manifestUrl)) + '">' +
-          '<span class="material-symbols-outlined" aria-hidden="true">add</span>' + esc(t('detail.install')) + '</a>';
+        html += '<a class="detail-btn" href="' + esc(deepLink(app, entry.manifestUrl)) + '">' +
+          '<span class="material-symbols-outlined icon-sm" aria-hidden="true">add</span>' + esc(t('detail.install')) + '</a>';
       }
-      html += '<button type="button" class="detail-btn" data-copy="' + esc(entry.manifestUrl) + '"><span class="material-symbols-outlined icon-sm" aria-hidden="true">link</span>' + esc(t('detail.copy')) + '</button>';
       html += '<button type="button" class="detail-btn" data-copy="' + esc(detailShareUrl('module', entry.id)) + '" data-copy-toast="toast.linkCopied"><span class="material-symbols-outlined icon-sm" aria-hidden="true">share</span>' + esc(t('detail.share')) + '</button>';
-      if (!entry.discontinued) {
-        html += '<button type="button" class="detail-btn detail-save" data-save="' + esc(entry.id) + '" aria-pressed="false">' +
-          '<svg class="ico ico-star-empty" aria-hidden="true"><use href="#ico-mdi-star-outline"></use></svg>' +
-          '<svg class="ico ico-star-full" aria-hidden="true"><use href="#ico-mdi-star"></use></svg>' +
-          '<span data-save-label>' + esc(t('detail.save')) + '</span></button>';
-      }
     }
     actions.innerHTML = html;
-    var saveBtn = actions.querySelector('[data-save]');
-    if (saveBtn) syncSaveButton(saveBtn, !!saved[entry.id]);
   }
 }
 
 function renderCufiyDetail() {
+  var saveTop = $('detailSaveTop');
+  if (saveTop) {
+    saveTop.hidden = true;
+    saveTop.removeAttribute('data-save');
+  }
   var name = detailState.id;
   var c = cufiyMods.filter(function (m) { return m.name === name; })[0];
   if (!c) return;

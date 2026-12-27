@@ -455,46 +455,69 @@
             <button type="button" id="libSearchClear" class="search-clear" aria-label="Clear search" hidden><span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span></button>
           </div>
 
-          <div class="filter-pills-row">
-            <div class="filter-group chips" id="categoryFilters" role="group" aria-label="Category">
-              <button type="button" class="filter-pill active" data-category="all" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#ico-material-symbols-apps-rounded"></use></svg> <span data-i18n="cat.all">All</span></button>
-              <button type="button" class="filter-pill" data-category="anime" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-television-play"></use></svg> <span data-i18n="cat.anime">Anime</span></button>
-              <button type="button" class="filter-pill" data-category="movie" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-movie-open-outline"></use></svg> <span data-i18n="cat.movie">Movies</span></button>
-              <button type="button" class="filter-pill" data-category="manga" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-book-open-page-variant-outline"></use></svg> <span data-i18n="cat.manga">Manga</span></button>
-              <button type="button" class="filter-pill" data-category="novel" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-script-text-outline"></use></svg> <span data-i18n="cat.novel">Novels</span></button>
-              <button type="button" class="filter-pill" data-category="torrent" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-magnet"></use></svg> <span data-i18n="cat.torrent">Torrents</span></button>
-              <button type="button" class="filter-pill filter-pill-saved" id="savedFilter" aria-pressed="false" title="Show only saved modules"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-star"></use></svg> <span data-i18n="filter.saved">Saved</span> <span class="saved-count" id="savedCount">0</span></button>
-            </div>
+          <div class="toolbar-menus">
+            <details class="menu-drop" id="filtersMenu">
+              <summary class="menu-btn" aria-label="Filters">
+                <span class="material-symbols-outlined icon-sm" aria-hidden="true">tune</span>
+                <span class="menu-btn-label" data-i18n="menu.filters">Filters</span>
+                <span class="menu-active-dot" id="filtersActiveDot" hidden></span>
+              </summary>
+              <div class="menu-panel">
+                <div class="menu-section">
+                  <span class="menu-section-label" data-i18n="menu.category">Category</span>
+                  <div class="filter-group menu-grid" id="categoryFilters" role="group" aria-label="Category">
+                    <button type="button" class="filter-pill active" data-category="all" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#ico-material-symbols-apps-rounded"></use></svg> <span data-i18n="cat.all">All</span></button>
+                    <button type="button" class="filter-pill" data-category="anime" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-television-play"></use></svg> <span data-i18n="cat.anime">Anime</span></button>
+                    <button type="button" class="filter-pill" data-category="movie" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-movie-open-outline"></use></svg> <span data-i18n="cat.movie">Movies</span></button>
+                    <button type="button" class="filter-pill" data-category="manga" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-book-open-page-variant-outline"></use></svg> <span data-i18n="cat.manga">Manga</span></button>
+                    <button type="button" class="filter-pill" data-category="novel" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-script-text-outline"></use></svg> <span data-i18n="cat.novel">Novels</span></button>
+                    <button type="button" class="filter-pill" data-category="torrent" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-magnet"></use></svg> <span data-i18n="cat.torrent">Torrents</span></button>
+                    <button type="button" class="filter-pill filter-pill-saved" id="savedFilter" aria-pressed="false" title="Show only saved modules"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-star"></use></svg> <span data-i18n="filter.saved">Saved</span> <span class="saved-count" id="savedCount">0</span></button>
+                  </div>
+                </div>
+                <div class="menu-section">
+                  <span class="menu-section-label">App</span>
+                  <div class="filter-group menu-grid" id="appFilters" role="group" aria-label="App">
+                    <button type="button" class="filter-pill filter-pill-app" data-app="sora" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-cloud-outline"></use></svg> Sora</button>
+                    <button type="button" class="filter-pill filter-pill-app" data-app="luna" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-moon-waning-crescent"></use></svg> Luna</button>
+                    <button type="button" class="filter-pill filter-pill-app" data-app="shirox" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-star-four-points-outline"></use></svg> Shirox</button>
+                    <button type="button" class="filter-pill filter-pill-app" data-app="eclipse" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-circle-half-full"></use></svg> Eclipse</button>
+                  </div>
+                </div>
+                <div class="menu-section">
+                  <span class="menu-section-label" data-i18n="menu.status">Status</span>
+                  <div class="filter-group menu-grid">
+                    <button type="button" class="filter-pill filter-pill-sort filter-pill-status" id="workingFilter" aria-pressed="false" title="Show only modules whose latest health check passed">
+                      <span class="material-symbols-outlined icon-sm" aria-hidden="true">verified</span>
+                      <span data-i18n="filter.working">Working only</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </details>
 
-            <div class="filter-group filter-group-apps chips" id="appFilters" role="group" aria-label="App">
-              <span class="filter-label">App:</span>
-              <button type="button" class="filter-pill filter-pill-app" data-app="sora" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-cloud-outline"></use></svg> Sora</button>
-              <button type="button" class="filter-pill filter-pill-app" data-app="luna" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-moon-waning-crescent"></use></svg> Luna</button>
-              <button type="button" class="filter-pill filter-pill-app" data-app="shirox" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-star-four-points-outline"></use></svg> Shirox</button>
-              <button type="button" class="filter-pill filter-pill-app" data-app="eclipse" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ico-mdi-circle-half-full"></use></svg> Eclipse</button>
-            </div>
-          </div>
-
-          <div class="filter-pills-row filter-pills-row-sort">
-            <div class="filter-group chips" id="sortFilters" role="group" aria-label="Sort">
-              <span class="filter-label" data-i18n="sort.label">Sort:</span>
-              <button type="button" class="filter-pill filter-pill-sort" data-sort="recent" aria-pressed="false">
-                <svg class="ico" aria-hidden="true"><use href="#ico-mdi-clock-outline"></use></svg>
-                <span data-i18n="sort.recent">Recently Updated</span>
-              </button>
-              <button type="button" class="filter-pill filter-pill-sort" data-sort="az" aria-pressed="false">
-                <span class="material-symbols-outlined icon-sm" aria-hidden="true">sort_by_alpha</span>
-                <span data-i18n="sort.az">Name A–Z</span>
-              </button>
-              <button type="button" class="filter-pill filter-pill-sort filter-pill-status" id="workingFilter" aria-pressed="false" title="Show only modules whose latest health check passed">
-                <span class="material-symbols-outlined icon-sm" aria-hidden="true">verified</span>
-                <span data-i18n="filter.working">Working only</span>
-              </button>
-              <button type="button" class="filter-pill filter-pill-sort" id="randomPick" title="Open a random module from the current filters">
-                <span class="material-symbols-outlined icon-sm" aria-hidden="true">casino</span>
-                <span data-i18n="sort.random">Surprise me</span>
-              </button>
-            </div>
+            <details class="menu-drop" id="sortMenu">
+              <summary class="menu-btn" aria-label="Sort">
+                <span class="material-symbols-outlined icon-sm" aria-hidden="true">swap_vert</span>
+                <span class="menu-btn-label" data-i18n="sort.label">Sort</span>
+              </summary>
+              <div class="menu-panel menu-panel-sm">
+                <div class="filter-group menu-list" id="sortFilters" role="group" aria-label="Sort">
+                  <button type="button" class="filter-pill filter-pill-sort" data-sort="recent" aria-pressed="false">
+                    <svg class="ico" aria-hidden="true"><use href="#ico-mdi-clock-outline"></use></svg>
+                    <span data-i18n="sort.recent">Recently Updated</span>
+                  </button>
+                  <button type="button" class="filter-pill filter-pill-sort" data-sort="az" aria-pressed="false">
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">sort_by_alpha</span>
+                    <span data-i18n="sort.az">Name A–Z</span>
+                  </button>
+                  <button type="button" class="filter-pill filter-pill-sort" id="randomPick" title="Open a random module from the current filters">
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">casino</span>
+                    <span data-i18n="sort.random">Surprise me</span>
+                  </button>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
 
@@ -540,7 +563,7 @@
           <span class="material-symbols-outlined icon-sm" aria-hidden="true">bug_report</span> GitHub Issues
         </a>
       </div>
-      <p class="footer-credit">App icons belong to their projects. Genshin Impact artwork © HoYoverse.</p>
+      <p class="footer-credit">App icons belong to their respective projects.</p>
     </div>
     <div class="footer-bottom">© 2026 xdfkenny · GitHub · MixGeekers · <a href="https://library.cufiy.net/library" target="_blank" rel="noopener noreferrer">OG Library</a></div>
   </footer>
@@ -549,9 +572,15 @@
   <div class="detail-modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailDesc" hidden>
     <div class="detail-backdrop" data-detail-close></div>
     <div class="detail-sheet" role="document">
-      <button class="detail-close" type="button" data-detail-close id="detailClose" aria-label="Close">
-        <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
-      </button>
+      <div class="detail-top-actions">
+        <button class="detail-top-save save" type="button" id="detailSaveTop" aria-pressed="false" hidden>
+          <svg class="ico ico-star-empty" aria-hidden="true"><use href="#ico-mdi-star-outline"></use></svg>
+          <svg class="ico ico-star-full" aria-hidden="true"><use href="#ico-mdi-star"></use></svg>
+        </button>
+        <button class="detail-close" type="button" data-detail-close id="detailClose" aria-label="Close">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+        </button>
+      </div>
       <div class="detail-head">
         <div class="detail-icon" id="detailIcon" aria-hidden="true"></div>
         <div class="detail-heading">
