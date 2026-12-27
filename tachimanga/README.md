@@ -9,7 +9,7 @@ Este directorio publica un **repositorio curado para Tachimanga** que agrega las
 URL del repositorio:
 
 ```text
-https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/tachimanga/index.pb
+https://raw.githubusercontent.com/xdfkenny/xdfkenny-Modules/main/tachimanga/index.pb
 ```
 
 1. Abre **Tachimanga → Browse → Extensions**.

@@ -1,6 +1,6 @@
 # SoftSubs Javascript mode
 
-For more examples see the [Modules Repo](https://github.com/xdfkenny/Sora-Modules)
+For more examples see the [Modules Repo](https://github.com/xdfkenny/xdfkenny-Modules)
 
 In the softsub mode you extract the subtitles alongside the stream, usually you'd need to have async or streamAsync mode activated for this too.
 

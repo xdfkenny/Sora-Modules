@@ -5,7 +5,7 @@
   "language": "English",
   "baseUrl": "https://readfreecomicsonline.com",
   "searchBaseUrl": "https://readfreecomicsonline.com/?s=%s",
-  "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/readfreecomicsonline/readfreecomicsonline.js",
+  "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-Modules/main/readfreecomicsonline/readfreecomicsonline.js",
   "author": {
     "name": "Jay",
     "iconURL": "https://avatars.githubusercontent.com/JayGxnzalez?s=400"

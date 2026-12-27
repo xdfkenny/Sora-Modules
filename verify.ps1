@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 
-$repo = 'xdfkenny/Sora-Modules'
+$repo = 'xdfkenny/xdfkenny-Modules'
 $module = 'yfsp'
 $api = "https://api.github.com/repos/$repo/contents"
 

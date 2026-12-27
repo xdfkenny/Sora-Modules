@@ -10,7 +10,7 @@
   <p>
     <a href="https://modules.xdfke.me/"><img src="https://img.shields.io/badge/web%20library-modules.xdfke.me-0077D8?style=flat-square" alt="Web library" /></a>
     <a href="https://discord.com/invite/pTJvEHap7j"><img src="https://img.shields.io/badge/discord-join%20community-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Discord" /></a>
-    <a href="https://github.com/xdfkenny/Sora-Modules/issues/new/choose"><img src="https://img.shields.io/github/issues/xdfkenny/Sora-Modules?style=flat-square&color=2FA3FF" alt="GitHub Issues" /></a>
+    <a href="https://github.com/xdfkenny/xdfkenny-Modules/issues/new/choose"><img src="https://img.shields.io/github/issues/xdfkenny/xdfkenny-Modules?style=flat-square&color=2FA3FF" alt="GitHub Issues" /></a>
     <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MITNC--1.0-1D3550?style=flat-square" alt="License: MITNC-1.0" /></a>
   </p>
 
@@ -43,7 +43,7 @@ A curated collection of lightweight JavaScript scraper modules for **Sora**, **L
 | **Browse the library** | [modules.xdfke.me](https://modules.xdfke.me/) (served by a Cloudflare Worker) |
 | **Install the full library** | `sora://default_page?url=<library URL>` |
 | **Install a single module** | `sora://module?url=<manifest URL>` |
-| **GitHub repository** | [xdfkenny/Sora-Modules](https://github.com/xdfkenny/Sora-Modules) |
+| **GitHub repository** | [xdfkenny/xdfkenny-Modules](https://github.com/xdfkenny/xdfkenny-Modules) |
 
 > **Tip:** Open the library site and sort by **Recently Updated** (backed by per-entry `updated` fields in [`modules.json`](modules.json)) to see what changed last.
 
@@ -94,7 +94,7 @@ Tachimanga uses Tachiyomi/Mihon `.jar` extensions rather than Sora JS modules. F
 1. Open **Browse → Extensions → Extension Repos → +** in Tachimanga.
 2. Paste:
    ```text
-   https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/tachimanga/index.pb
+   https://raw.githubusercontent.com/xdfkenny/xdfkenny-Modules/main/tachimanga/index.pb
    ```
 3. Refresh and install the sources you want.
 
@@ -128,7 +128,7 @@ Novels replace the last two with `extractChapters(url)` and `extractText(url)` (
 ## Support
 
 - **Discord:** [Join the community server](https://discord.com/invite/pTJvEHap7j) for help and module status updates.
-- **GitHub Issues:** [Report a broken module](https://github.com/xdfkenny/Sora-Modules/issues/new?template=broken-module.yml) or [request a new module](https://github.com/xdfkenny/Sora-Modules/issues/new?template=module-request.yml).
+- **GitHub Issues:** [Report a broken module](https://github.com/xdfkenny/xdfkenny-Modules/issues/new?template=broken-module.yml) or [request a new module](https://github.com/xdfkenny/xdfkenny-Modules/issues/new?template=module-request.yml).
 
 ## Developing
 

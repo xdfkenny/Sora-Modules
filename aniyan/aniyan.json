@@ -13,7 +13,7 @@
   "quality": "1080p",
   "baseUrl": "https://aniyan.to/",
   "searchBaseUrl": "https://aniyan.to/search?keyword=%s",
-  "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/aniyan/aniyan.js",
+  "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-Modules/main/aniyan/aniyan.js",
   "type": "anime",
   "downloadSupport": false,
   "asyncJS": true,

@@ -118,7 +118,7 @@ function evaluate(contract, result) {
 }
 
 function isOurManifest(entry) {
-  return /raw\.githubusercontent\.com\/xdfkenny\/(?:Sora-Modules|xdfkenny-sora-modules)\//.test(String(entry.manifestUrl || ''));
+  return /raw\.githubusercontent\.com\/xdfkenny\/(?:xdfkenny-Modules|Sora-Modules|xdfkenny-sora-modules)\//.test(String(entry.manifestUrl || ''));
 }
 
 async function testEntry(entry) {

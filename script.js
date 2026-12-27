@@ -16,7 +16,7 @@
 
 'use strict';
 
-var RAW_REPO = 'https://raw.githubusercontent.com/xdfkenny/Sora-Modules';
+var RAW_REPO = 'https://raw.githubusercontent.com/xdfkenny/xdfkenny-Modules';
 var MANIFEST_TTL = 10 * 60 * 1000;
 var CONCURRENCY = 8;
 
@@ -1390,7 +1390,7 @@ function renderGrid() {
     if (visibleBroken.length) {
       appendSection(
         t('carousel.broken'),
-        esc(t('carousel.brokenSub')) + '<a class="carousel-sub-link" href="https://github.com/xdfkenny/Sora-Modules/pulls" target="_blank" rel="noopener noreferrer">' + esc(t('carousel.brokenCta')) + '</a>',
+        esc(t('carousel.brokenSub')) + '<a class="carousel-sub-link" href="https://github.com/xdfkenny/xdfkenny-Modules/pulls" target="_blank" rel="noopener noreferrer">' + esc(t('carousel.brokenCta')) + '</a>',
         visibleBroken.length,
         visibleBroken.map(function (x) { return x.node; }),
         'is-broken',

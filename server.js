@@ -78,6 +78,7 @@ async function loadSource(scriptUrl) {
    Returns null for URLs that don't belong to this repo. */
 function localPathFromOurRawUrl(url) {
   const markers = [
+    '/xdfkenny/xdfkenny-Modules/main/',
     '/xdfkenny/Sora-Modules/main/',
     '/xdfkenny/xdfkenny-sora-modules/main/'
   ];
