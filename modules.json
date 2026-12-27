@@ -2224,7 +2224,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-Modules/main/readfreecomicsonline/readfreecomicsonline.json",
       "sampleQuery": "one piece",
-      "updated": "2026-11-13",
+      "updated": "2026-12-27",
       "note": "rebuild v2.0.0 (2026-11-12): upstream single-post theme now uses h1.single-title + comic-pages container; module brought in-repo, chapters/images verified"
     },
     {
