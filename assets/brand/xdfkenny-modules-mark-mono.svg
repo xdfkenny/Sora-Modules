@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="xdfkenny Modules monochrome mark">
+  <g fill="currentColor" stroke="currentColor" stroke-linejoin="round">
+    <polygon points="64,14 107.3,39 107.3,89 64,114 20.7,89 20.7,39"
+             fill="none" stroke-width="4.5" stroke-opacity="0.34"/>
+    <polygon points="64,26 95,43.8 64,61.6 33,43.8" stroke-width="2"/>
+    <path fill-rule="evenodd" d="M31.5,50.5 L61.5,67.8 L61.5,101.8 L31.5,84.5 Z M42.8,68.2 L54.2,74.8 L42.8,81.4 Z"
+          stroke="none"/>
+    <polygon points="96.5,50.5 66.5,67.8 66.5,101.8 96.5,84.5" stroke="none" fill-opacity="0.72"/>
+  </g>
+</svg>

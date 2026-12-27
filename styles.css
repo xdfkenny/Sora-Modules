@@ -1234,6 +1234,25 @@ button, input, select { font: inherit; }
   object-position: 50% 28%;
 }
 
+.phone-feature-brand {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 22px;
+  background:
+    radial-gradient(circle at 28% 18%, rgba(47, 163, 255, 0.34), transparent 58%),
+    radial-gradient(circle at 82% 16%, rgba(86, 185, 149, 0.22), transparent 50%),
+    linear-gradient(155deg, #0D223A 0%, #06111F 100%);
+  border: 1px solid rgba(47, 163, 255, 0.24);
+}
+.phone-feature-brand img.phone-feature-logo {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.42));
+}
+
 .phone-feature::after {
   content: "";
   position: absolute;
@@ -2651,6 +2670,47 @@ html[data-theme="dark"] .coming-soon-banner {
 html[data-theme="dark"] .coming-soon-icon {
   background: rgba(47, 163, 255, 0.18);
   color: #8ED0F0;
+}
+
+/* --------------------- Soft Cryo v3 brand lockups ----------------------- */
+
+.brand-sub {
+  font-weight: 500;
+  color: #0077D8;
+}
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #0665B4;
+  background: #E7F3FF;
+  border: 1px solid rgba(0, 119, 216, 0.32);
+  margin-left: 2px;
+}
+html[data-theme="dark"] .brand-sub { color: #7CC7FF; }
+html[data-theme="dark"] .brand-pill {
+  color: #8ED0F0;
+  background: #12304C;
+  border-color: rgba(47, 163, 255, 0.5);
+}
+
+.footer-wordmark {
+  display: block;
+  width: min(272px, 80vw);
+  height: auto;
+  margin: 0 auto;
+}
+.footer-wordmark-dark { display: none; }
+html[data-theme="dark"] .footer-wordmark-light { display: none; }
+html[data-theme="dark"] .footer-wordmark-dark { display: block; }
+
+@media (max-width: 480px) {
+  .brand-pill { display: none; }
 }
 html[data-theme="dark"] .hero-sub { color: #CCDCEC; }
 html[data-theme="dark"] .hero-desc,

@@ -1,15 +1,17 @@
 <div align="center">
-  <img src="assets/banner.png" alt="xdfkenny modules banner" width="420" />
-
-  <h1>xdfkenny modules</h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/xdfkenny-modules-wordmark-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/xdfkenny-modules-wordmark-light.svg" />
+    <img src="assets/brand/xdfkenny-modules-wordmark-dark.svg" alt="xdfkenny Modules — LIB" width="520" />
+  </picture>
 
   <p><strong>Curated streaming modules for anime, movies, shows, manga, and novels.</strong></p>
 
   <p>
-    <a href="https://modules.xdfke.me/"><img src="https://img.shields.io/badge/web%20library-modules.xdfke.me-0099FF?style=flat-square" alt="Web library" /></a>
+    <a href="https://modules.xdfke.me/"><img src="https://img.shields.io/badge/web%20library-modules.xdfke.me-0077D8?style=flat-square" alt="Web library" /></a>
     <a href="https://discord.com/invite/pTJvEHap7j"><img src="https://img.shields.io/badge/discord-join%20community-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Discord" /></a>
-    <a href="https://github.com/xdfkenny/Sora-Modules/issues/new/choose"><img src="https://img.shields.io/github/issues/xdfkenny/Sora-Modules?style=flat-square&color=0EA5E9" alt="GitHub Issues" /></a>
-    <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MITNC--1.0-334155?style=flat-square" alt="License: MITNC-1.0" /></a>
+    <a href="https://github.com/xdfkenny/Sora-Modules/issues/new/choose"><img src="https://img.shields.io/github/issues/xdfkenny/Sora-Modules?style=flat-square&color=2FA3FF" alt="GitHub Issues" /></a>
+    <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MITNC--1.0-1D3550?style=flat-square" alt="License: MITNC-1.0" /></a>
   </p>
 
   <p>
