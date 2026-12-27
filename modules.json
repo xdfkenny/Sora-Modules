@@ -1031,7 +1031,7 @@
     {
       "id": "animesfhd",
       "name": "AnimesFHD",
-      "iconUrl": "https://animesfhd.net/assets/img/pwa/icon-192.png",
+      "iconUrl": "https://animesfhd.org/assets/img/pwa/icon-192.png",
       "category": "anime",
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/animesfhd/animesfhd.json",
