@@ -24,3 +24,9 @@ boot-both.mjs
 test-results.json
 dec_hdmovie.json
 /image_*.png
+
+# local agent scaffolding
+.agents/
+AGENTS.md
+DESIGN.md
+PRODUCT.md

@@ -132,7 +132,7 @@ Novels replace the last two with `extractChapters(url)` and `extractText(url)` (
 
 ## Developing
 
-Start by reading [`AGENTS.md`](AGENTS.md) for repository conventions, runtime constraints, and module contracts.
+Start by reading [`SORA_MODULES_GUIDE.md`](SORA_MODULES_GUIDE.md) for module contracts, manifest fields, and runtime constraints.
 
 ### Local test harness
 
@@ -162,7 +162,6 @@ curl -s -X POST http://localhost:8765/api/test \
 ## Documentation
 
 - [`SORA_MODULES_GUIDE.md`](SORA_MODULES_GUIDE.md) — full module specification, manifest fields, contracts, and `soraFetch` pattern
-- [`AGENTS.md`](AGENTS.md) — runtime constraints, verification steps, gotchas, and known dead ends
 - [`documentation/`](documentation/) — testing guides (video, novels, subtitles), compatibility notes, and post-mortems
 - [`novel-examples/`](novel-examples/) — starter templates for novel and manga modules
 - [`tachimanga/README.md`](tachimanga/README.md) — Tachimanga extension index documentation
