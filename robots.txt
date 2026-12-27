@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
 
+# Keep crawlers focused on the canonical site instead of repo internals
+Disallow: /.github/
+Disallow: /.agents/
+Disallow: /test/
+Disallow: /patches/
+Disallow: /redirect-site/
+Disallow: /cufiy-test/
+
 Sitemap: https://sora-modules.xdfke.me/sitemap.xml
