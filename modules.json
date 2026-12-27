@@ -538,7 +538,7 @@
       "sampleQuery": "wonder coach",
       "needs_review": false,
       "note": "2026-12-20 (v2.0.2): canonical host redirects kissasian.ng -> ww1.kissasian.ng; base URL/manifest updated and search regex made host-agnostic. Verified search, details, 10 episodes, decrypted HLS stream.",
-      "updated": "2026-12-23"
+      "updated": "2026-12-27"
     },
     {
       "id": "aniliberty",
