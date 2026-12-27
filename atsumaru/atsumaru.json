@@ -1,0 +1,31 @@
+{
+  "sourceName": "Atsumaru",
+  "iconURL": "https://atsu.moe/favicon.ico",
+  "iconUrl": "https://atsu.moe/favicon.ico",
+  "version": "1.0.0",
+  "language": "English",
+  "languageType": [
+    "Translated"
+  ],
+  "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/atsumaru/atsumaru.js",
+  "scriptURL": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/atsumaru/atsumaru.js",
+  "author": {
+    "name": "xdfkenny",
+    "iconURL": "https://avatars.githubusercontent.com/u/193771869?v=4",
+    "icon": "https://avatars.githubusercontent.com/u/193771869?v=4",
+    "url": "https://github.com/xdfkenny"
+  },
+  "description": "Read manga, manhwa, and manhua from Atsumaru (atsu.moe).",
+  "type": "mangas",
+  "streamType": "mangas",
+  "quality": "N/A",
+  "asyncJS": true,
+  "supportsSora": true,
+  "supportsLuna": true,
+  "supportsShirox": true,
+  "supportsDartotsu": true,
+  "supportsAnymex": true,
+  "supportsEclipse": true,
+  "baseUrl": "https://atsu.moe/",
+  "searchBaseUrl": "https://atsu.moe/api/rs/search/series?q=%s&limit=20"
+}

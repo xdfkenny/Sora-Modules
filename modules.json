@@ -2,6 +2,32 @@
   "repo": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules",
   "modules": [
     {
+      "id": "aniyan",
+      "name": "Aniyan",
+      "iconUrl": "https://aniyan.to/favicon.png",
+      "category": "anime",
+      "branch": "main",
+      "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/aniyan/aniyan.json",
+      "sampleQuery": "one piece",
+      "updated": "2026-12-27",
+      "badge": "new",
+      "needs_review": false,
+      "note": "2026-12-27 (v1.0.0): added from EverythingMoe top-ranked anime list. Uses aniyan.to /data/ JSON endpoints (/data/suggest, /data/anime, /data/servers) + verified megaplay.buzz AES-256-CBC/HMAC-SHA256 resolver."
+    },
+    {
+      "id": "atsumaru",
+      "name": "Atsumaru",
+      "iconUrl": "https://atsu.moe/favicon.ico",
+      "category": "mangas",
+      "branch": "main",
+      "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/atsumaru/atsumaru.json",
+      "sampleQuery": "one piece",
+      "updated": "2026-12-27",
+      "badge": "new",
+      "needs_review": false,
+      "note": "2026-12-27 (v1.0.0): added from EverythingMoe top-ranked manga list. Uses atsu.moe JSON API (/api/rs/search/series, /api/manga/page, /api/manga/allChapters, /api/read/chapter) and cdn.atsu.moe for poster/page images (HTTP 200 without Referer)."
+    },
+    {
       "id": "allmanga",
       "name": "AllAnime",
       "iconUrl": "https://allmanga.to/pics/avatar-w.png",
