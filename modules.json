@@ -1036,7 +1036,7 @@
       "branch": "main",
       "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/animesfhd/animesfhd.json",
       "sampleQuery": "frieren",
-      "updated": "2026-11-11",
+      "updated": "2026-12-26",
       "needs_review": true,
       "note": "2026-12-25: upstream returns Cloudflare 403 challenge (Just a moment / Attention Required); not solvable in fetchv2-only runtime."
     },
