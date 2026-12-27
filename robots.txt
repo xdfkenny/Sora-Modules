@@ -9,4 +9,4 @@ Disallow: /patches/
 Disallow: /redirect-site/
 Disallow: /cufiy-test/
 
-Sitemap: https://sora-modules.xdfke.me/sitemap.xml
+Sitemap: https://modules.xdfke.me/sitemap.xml

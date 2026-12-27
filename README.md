@@ -6,7 +6,7 @@
   <p><strong>Curated streaming modules for anime, movies, shows, manga, and novels.</strong></p>
 
   <p>
-    <a href="https://sora-modules.xdfke.me/"><img src="https://img.shields.io/badge/web%20library-sora--modules.xdfke.me-0099FF?style=flat-square" alt="Web library" /></a>
+    <a href="https://modules.xdfke.me/"><img src="https://img.shields.io/badge/web%20library-modules.xdfke.me-0099FF?style=flat-square" alt="Web library" /></a>
     <a href="https://discord.com/invite/pTJvEHap7j"><img src="https://img.shields.io/badge/discord-join%20community-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Discord" /></a>
     <a href="https://github.com/xdfkenny/Sora-Modules/issues/new/choose"><img src="https://img.shields.io/github/issues/xdfkenny/Sora-Modules?style=flat-square&color=0EA5E9" alt="GitHub Issues" /></a>
     <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MITNC--1.0-334155?style=flat-square" alt="License: MITNC-1.0" /></a>
@@ -38,7 +38,7 @@ A curated collection of lightweight JavaScript scraper modules for **Sora**, **L
 
 | Action | Link / Scheme |
 | :--- | :--- |
-| **Browse the library** | [sora-modules.xdfke.me](https://sora-modules.xdfke.me/) (served by a Cloudflare Worker) |
+| **Browse the library** | [modules.xdfke.me](https://modules.xdfke.me/) (served by a Cloudflare Worker) |
 | **Install the full library** | `sora://default_page?url=<library URL>` |
 | **Install a single module** | `sora://module?url=<manifest URL>` |
 | **GitHub repository** | [xdfkenny/Sora-Modules](https://github.com/xdfkenny/Sora-Modules) |
@@ -155,7 +155,7 @@ curl -s -X POST http://localhost:8765/api/test \
 | [`refresh-updated.js`](refresh-updated.js) · [`refresh-updated.yml`](.github/workflows/refresh-updated.yml) | Push to `main` | Regenerates per-entry `updated` dates in [`modules.json`](modules.json) from git history |
 | [`tachimanga/build-index.js`](tachimanga/build-index.js) · [`tachimanga-index.yml`](.github/workflows/tachimanga-index.yml) | Weekly (Mon `05:17 UTC`) | Rebuilds `tachimanga/index.{json,pb}` and `repo.json` from Keiyoushi |
 
-**Deploy:** Push to `main`. The live site at [sora-modules.xdfke.me](https://sora-modules.xdfke.me/) is served directly from this repository by a Cloudflare Worker.
+**Deploy:** Push to `main`. The live site at [modules.xdfke.me](https://modules.xdfke.me/) is served directly from this repository by a Cloudflare Worker.
 
 ## Documentation
 

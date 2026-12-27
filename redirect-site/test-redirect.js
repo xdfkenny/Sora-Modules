@@ -11,7 +11,7 @@ const path = require('path');
 const vm = require('vm');
 
 const SRC = fs.readFileSync(path.join(__dirname, 'redirect.js'), 'utf8');
-const BASE = 'https://sora-modules.xdfke.me/';
+const BASE = 'https://modules.xdfke.me/';
 
 function runWith(hash) {
   const calls = { replace: [], assign: [] };
