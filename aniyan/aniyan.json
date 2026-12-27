@@ -1,0 +1,26 @@
+{
+  "sourceName": "Aniyan",
+  "iconUrl": "https://aniyan.to/favicon.png",
+  "author": {
+    "name": "xdfkenny",
+    "icon": "https://avatars.githubusercontent.com/u/193771869?v=4",
+    "url": "https://github.com/xdfkenny"
+  },
+  "description": "Aniyan (aniyan.to) — HD anime streaming with SUB & DUB via megaplay HLS.",
+  "version": "1.0.0",
+  "language": "English (SUB/DUB)",
+  "streamType": "HLS",
+  "quality": "1080p",
+  "baseUrl": "https://aniyan.to/",
+  "searchBaseUrl": "https://aniyan.to/search?keyword=%s",
+  "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/aniyan/aniyan.js",
+  "type": "anime",
+  "downloadSupport": false,
+  "asyncJS": true,
+  "streamAsyncJS": false,
+  "softsub": true,
+  "supportsSora": true,
+  "supportsLuna": true,
+  "supportsShirox": true,
+  "supportsEclipse": true
+}
