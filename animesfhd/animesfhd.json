@@ -1,12 +1,12 @@
 {
   "sourceName": "AnimesFHD",
-  "iconUrl": "https://animesfhd.net/assets/img/pwa/icon-192.png",
+  "iconUrl": "https://animesfhd.org/assets/img/pwa/icon-192.png",
   "author": {
     "name": "animesfhd",
     "icon": "https://github.com/animesfhd.png",
     "url": "https://github.com/animesfhd"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "language": "Portuguese",
   "languageType": [
     "Subbed",
@@ -14,8 +14,8 @@
   ],
   "streamType": "HLS",
   "quality": "1080p",
-  "baseUrl": "https://animesfhd.net",
-  "searchBaseUrl": "https://animesfhd.net/api/series?pagination=1&page=1&per_page=24&q=%s",
+  "baseUrl": "https://animesfhd.org",
+  "searchBaseUrl": "https://animesfhd.org/api/series?pagination=1&page=1&per_page=24&q=%s",
   "scriptUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animesfhd/animesfhd.js",
   "type": "anime",
   "asyncJS": true,

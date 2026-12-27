@@ -21,6 +21,7 @@ window.ICON_MAP = {
   "https://animesalt.cx/wp-content/uploads/cropped-AnimeSalticon-32x32.png": "assets/module-icons/animesalt-b6c7c.png",
   "https://animesdigital.org/wp-content/uploads/2025/03/cropped-logo-e1740827992823-192x192.png": "assets/module-icons/animesdigital.png",
   "https://animesfhd.net/assets/img/pwa/icon-192.png": "assets/module-icons/animesfhd.png",
+  "https://animesfhd.org/assets/img/pwa/icon-192.png": "assets/module-icons/animesfhd.png",
   "https://animevost.org/apple-touch-icon.png": "assets/module-icons/animevost.png",
   "https://animex.one/assets/logo.png": "assets/module-icons/animex-dub.png",
   "https://animexin.dev/wp-content/uploads/2020/06/cropped-index-192x192.jpg": "assets/module-icons/animexin.png",
