@@ -3,10 +3,10 @@
   "badgeLabel": "XDF",
   "signingKey": "9add655a78e96c4ec7a53ef89dccb557cb5d767489fac5e785d671a5a75d4da2",
   "contact": {
-    "website": "https://sora-modules.xdfke.me/",
+    "website": "https://modules.xdfke.me/",
     "discord": "https://discord.com/invite/pTJvEHAP7j"
   },
-  "iconUrl": "https://sora-modules.xdfke.me/og-image.png",
+  "iconUrl": "https://modules.xdfke.me/og-image.png",
   "extensionList": {
     "extensions": [
       {

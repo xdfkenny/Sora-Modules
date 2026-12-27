@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping keep the library healthy! Please include the module name and a search term that reproduces the problem. If you can, check whether the module is already marked **Broken** on the [library site](https://sora-modules.xdfke.me/) — the daily health check writes `module-status.json`.
+        Thanks for helping keep the library healthy! Please include the module name and a search term that reproduces the problem. If you can, check whether the module is already marked **Broken** on the [library site](https://modules.xdfke.me/) — the daily health check writes `module-status.json`.
   - type: input
     id: module
     attributes:

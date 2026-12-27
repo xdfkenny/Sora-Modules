@@ -5,10 +5,10 @@
        noindex redirect stub (meta robots=noindex in modules/index.html) and is
        intentionally excluded. -->
   <url>
-    <loc>https://sora-modules.xdfke.me/</loc>
+    <loc>https://modules.xdfke.me/</loc>
     <lastmod>2026-12-27</lastmod>
     <image:image>
-      <image:loc>https://sora-modules.xdfke.me/og-image.png</image:loc>
+      <image:loc>https://modules.xdfke.me/og-image.png</image:loc>
       <image:title>Module Library for Sora, Luna &amp; Shirox</image:title>
     </image:image>
   </url>

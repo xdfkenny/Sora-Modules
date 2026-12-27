@@ -6,13 +6,13 @@
  */
 (function () {
   'use strict';
-  var BASE = 'https://sora-modules.xdfke.me/';
+  var BASE = 'https://modules.xdfke.me/';
   var hash = window.location.hash || '';
   var target = BASE + hash;
 
   var status = document.getElementById('status');
   var link = document.getElementById('fallback');
-  if (status) status.textContent = 'Redirecting to sora-modules.xdfke.me' + (hash ? ' (' + hash + ')' : '') + '\u2026';
+  if (status) status.textContent = 'Redirecting to modules.xdfke.me' + (hash ? ' (' + hash + ')' : '') + '\u2026';
   if (link) link.setAttribute('href', target);
 
   // Leave immediately. replace() drops the bridge page from history so the
