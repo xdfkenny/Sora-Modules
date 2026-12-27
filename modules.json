@@ -1222,7 +1222,7 @@
       "iconUrl": "https://animesfhd.org/assets/img/pwa/icon-192.png",
       "category": "anime",
       "branch": "main",
-      "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/Sora-Modules/main/animesfhd/animesfhd.json",
+      "manifestUrl": "https://raw.githubusercontent.com/xdfkenny/xdfkenny-sora-modules/main/animesfhd/animesfhd.json",
       "sampleQuery": "frieren",
       "updated": "2026-12-26",
       "needs_review": true,
