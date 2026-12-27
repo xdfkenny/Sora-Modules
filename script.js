@@ -218,8 +218,10 @@ var I18N = {
     'seo.q1.d': 'Sora modules are lightweight JavaScript scrapers that plug streaming sources (anime, movies, manga, novels) into the Sora app (and Luna / Shirox). Every module in this library is verified before it ships: modules curated here are maintained by xdfkenny and community authors (credited on each card), while mirrored Cufiy entries credit their original library authors.',
     'seo.q2.t': 'How do I install sora modules?',
     'seo.q2.d': 'One tap: use the "Add All to Sora" button (or the Add button on any card), which opens a sora:// deep link that installs the xdfkenny sora modules library straight into the app. No copy-pasting manifest URLs.',
-    'seo.q3.t': 'Is the xdfkenny sora module library free?',
-    'seo.q3.d': 'Yes. The sora modules library is completely free to browse and install. Optional donations help keep the xdfkenny sora module collection verified and alive.'
+    'seo.q3.t': 'Does the xdfkenny sora module library work in Luna and Shirox?',
+    'seo.q3.d': 'Yes. The sora modules library covers Sora, Luna, Shirox and Eclipse. Each card in the library shows which apps it supports, so you can filter by your app.',
+    'seo.q4.t': 'Is the xdfkenny sora module library free?',
+    'seo.q4.d': 'Yes. The sora modules library is completely free to browse and install. Optional donations help keep the xdfkenny sora module collection verified and alive.'
   },
   es: {
     'nav.home': 'Inicio', 'nav.library': 'Librería',
@@ -289,8 +291,10 @@ var I18N = {
     'seo.q1.d': 'Los módulos sora son scripts JavaScript que añaden fuentes de streaming (anime, películas, manga, novelas) a la app Sora (y Luna / Shirox). Cada módulo de esta librería se verifica antes de publicarse: los módulos curados aquí los mantienen xdfkenny y autores de la comunidad (acreditados en cada tarjeta), mientras que las entradas reflejadas de Cufiy acreditan a sus autores originales.',
     'seo.q2.t': '¿Cómo instalo los módulos sora?',
     'seo.q2.d': 'Con un toque: usa el botón "Agregar todo a Sora" (o el botón Agregar de cada tarjeta), que abre un enlace sora:// e instala la librería de módulos sora de xdfkenny directamente en la app, sin copiar URLs de manifiesto.',
-    'seo.q3.t': '¿La librería de módulos sora de xdfkenny es gratis?',
-    'seo.q3.d': 'Sí. La librería de módulos sora es totalmente gratuita. Las donaciones opcionales ayudan a mantener la colección de módulos xdfkenny verificada y viva.'
+    'seo.q3.t': '¿La librería de módulos sora de xdfkenny funciona en Luna y Shirox?',
+    'seo.q3.d': 'Sí. La librería de módulos sora cubre Sora, Luna, Shirox y Eclipse. Cada tarjeta muestra qué apps soporta, así que puedes filtrar por tu app.',
+    'seo.q4.t': '¿La librería de módulos sora de xdfkenny es gratis?',
+    'seo.q4.d': 'Sí. La librería de módulos sora es totalmente gratuita. Las donaciones opcionales ayudan a mantener la colección de módulos xdfkenny verificada y viva.'
   }
 };
 var LANG_LABELS = { en: 'EN', es: 'ES' };
