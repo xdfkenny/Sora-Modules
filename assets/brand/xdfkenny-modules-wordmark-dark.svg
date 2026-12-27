@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 544 128" width="544" height="128" role="img" aria-label="xdfkenny Modules dark wordmark lockup">
+  <defs>
+    <radialGradient id="xmw-bg-dark" cx="28%" cy="18%" r="92%">
+      <stop offset="0%" stop-color="#133357"/>
+      <stop offset="52%" stop-color="#0A1A2C"/>
+      <stop offset="100%" stop-color="#06111F"/>
+    </radialGradient>
+    <linearGradient id="xmw-border-dark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2FA3FF" stop-opacity="0.72"/>
+      <stop offset="52%" stop-color="#1D3550" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#102236" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="xmw-top-dark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D6ECFF"/>
+      <stop offset="55%" stop-color="#9FD4FF"/>
+      <stop offset="100%" stop-color="#56B6FF"/>
+    </linearGradient>
+    <linearGradient id="xmw-left-dark" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#2FA3FF"/>
+      <stop offset="100%" stop-color="#0A6BC0"/>
+    </linearGradient>
+    <linearGradient id="xmw-right-dark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A6BC0"/>
+      <stop offset="100%" stop-color="#064A8A"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(18, 18) scale(0.71875)">
+    <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#xmw-bg-dark)" stroke="url(#xmw-border-dark)" stroke-width="2.5"/>
+    <polygon points="64,21 101.2,42.5 101.2,85.5 64,107 26.8,85.5 26.8,42.5"
+             fill="#2FA3FF" fill-opacity="0.06" stroke="#7CC7FF" stroke-opacity="0.34" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="64,31 90,46 64,60.6 38,46" fill="url(#xmw-top-dark)" stroke="#E9F2FB" stroke-opacity="0.4" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="36.5,51.2 61.8,65.8 61.8,94.6 36.5,80" fill="url(#xmw-left-dark)"/>
+    <polygon points="91.5,51.2 66.2,65.8 66.2,94.6 91.5,80" fill="url(#xmw-right-dark)"/>
+    <path d="M46.2,66.2 L55.4,71.5 L46.2,76.8 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+    <line x1="72" y1="70.2" x2="84.5" y2="63" stroke="#9FD4FF" stroke-width="3" stroke-linecap="round"/>
+    <line x1="72" y1="77.2" x2="81.2" y2="71.9" stroke="#7CC7FF" stroke-width="3" stroke-linecap="round" opacity="0.62"/>
+    <circle cx="96" cy="31" r="4.5" fill="#56B995"/>
+    <circle cx="98" cy="98" r="11" fill="#06111F"/>
+    <circle cx="98" cy="98" r="7.2" fill="#4ADE80"/>
+  </g>
+
+  <text x="128" y="69" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.03em" fill="#E9F2FB">
+    xdfkenny<tspan fill="#7CC7FF" font-weight="500"> Modules</tspan>
+  </text>
+
+  <rect x="462" y="42" width="60" height="26" rx="13" fill="#12304C" stroke="#2FA3FF" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="492" y="59.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11.2" font-weight="600" letter-spacing="0.08em" fill="#8ED0F0">LIB</text>
+
+  <text x="130" y="92" font-family="'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11.2" font-weight="500" letter-spacing="0.11em" fill="#9CB4CB">
+    ANIME · MOVIES · MANGA · NOVELS
+  </text>
+</svg>

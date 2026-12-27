@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="xdfkenny Modules favicon">
+  <defs>
+    <linearGradient id="xm-fav-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7CC7FF"/>
+      <stop offset="50%" stop-color="#0099FF"/>
+      <stop offset="100%" stop-color="#0665B4"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="9" fill="url(#xm-fav-bg)"/>
+  <polygon points="16,5.8 25.2,11.1 16,16.2 6.8,11.1" fill="#FFFFFF" opacity="0.98"/>
+  <polygon points="6.2,13.2 15,18.3 15,27 6.2,21.9" fill="#E7F3FF" opacity="0.88"/>
+  <polygon points="25.8,13.2 17,18.3 17,27 25.8,21.9" fill="#064A8A" opacity="0.52"/>
+  <circle cx="25.5" cy="25.5" r="4.2" fill="#0665B4"/>
+  <circle cx="25.5" cy="25.5" r="2.8" fill="#4ADE80"/>
+</svg>
