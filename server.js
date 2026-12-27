@@ -268,8 +268,42 @@ function normalizeArray(value) {
   return [];
 }
 
-/* Stream responses vary between the legacy [{quality,url}] format and the
-   modern {streams:[{title,streamUrl,headers}], subtitle} envelope. */
+/* Extract a playable stream target from either Sora ({url, streamUrl}),
+   modified Stremio/Shirox torrent ({infoHash, fileIdx, magnet, magnetUrl,
+   magnetLink}), or Stremio externalUrl stream objects. */
+function extractStreamTarget(s) {
+  if (!s || typeof s !== 'object') return '';
+  if (s.url) return String(s.url);
+  if (s.streamUrl) return String(s.streamUrl);
+  if (s.magnet) return String(s.magnet);
+  if (s.magnetUrl) return String(s.magnetUrl);
+  if (s.magnetLink) return String(s.magnetLink);
+  if (s.infoHash) {
+    let magnet = 'magnet:?xt=urn:btih:' + String(s.infoHash).trim();
+    if (s.fileIdx !== undefined && s.fileIdx !== null && s.fileIdx !== '') {
+      magnet += '&ix=' + encodeURIComponent(String(s.fileIdx));
+    }
+    return magnet;
+  }
+  if (s.externalUrl) return String(s.externalUrl);
+  return '';
+}
+
+function isStremioManifest(manifest) {
+  if (!manifest || typeof manifest !== 'object') return false;
+  if (manifest.scriptUrl || manifest.scriptURL) return false;
+  return Boolean(manifest.id) && (Array.isArray(manifest.resources) || Array.isArray(manifest.types));
+}
+
+function hasStremioResource(manifest, name) {
+  if (!Array.isArray(manifest && manifest.resources)) return false;
+  return manifest.resources.some(r => (typeof r === 'string' ? r : (r && r.name)) === name);
+}
+
+/* Stream responses vary between the legacy [{quality,url}] format, the
+   modern {streams:[{title,streamUrl,headers}], subtitle} envelope, and
+   Stremio/Shirox torrent responses ({streams:[{infoHash,fileIdx,...}]} or
+   {torrents:[...]} / {sources:[...]}). */
 function normalizeStreams(value) {
   if (Array.isArray(value)) return value;
   if (typeof value === 'string') {
@@ -278,7 +312,9 @@ function normalizeStreams(value) {
   }
   if (value && typeof value === 'object') {
     if (Array.isArray(value.streams)) return value.streams;
-    if (value.streamUrl || value.url) return [value];
+    if (Array.isArray(value.torrents)) return value.torrents;
+    if (Array.isArray(value.sources)) return value.sources;
+    if (extractStreamTarget(value)) return [value];
     return [value];
   }
   return [];
@@ -286,10 +322,12 @@ function normalizeStreams(value) {
 
 function mapStream(s) {
   const out = {
-    quality: s.quality || s.title || '',
-    url: s.url || s.streamUrl || '',
+    quality: s.quality || s.title || s.name || '',
+    url: extractStreamTarget(s),
     subtitles: Array.isArray(s.subtitles) ? s.subtitles.join(', ') : (s.subtitles || '')
   };
+  if (s.infoHash) out.infoHash = String(s.infoHash);
+  if (s.fileIdx !== undefined && s.fileIdx !== null) out.fileIdx = s.fileIdx;
   if (s.headers && typeof s.headers === 'object') out.headers = s.headers;
   return out;
 }
@@ -307,6 +345,90 @@ function withTimeout(promise, ms, label) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
+async function runStremioTest(entry, manifest, keyword) {
+  const out = { module: entry.id, keyword, contract: 'stremio', search: null, details: null, episodes: null, stream: null };
+  const baseUrl = String(entry.manifestUrl || '').split('?')[0].replace(/\/manifest\.json$/i, '').replace(/\/+$/, '');
+  if (!baseUrl) {
+    out.search = { ok: false, error: 'URL de manifiesto Stremio inválida' };
+    return out;
+  }
+
+  const catalogs = Array.isArray(manifest.catalogs) ? manifest.catalogs : [];
+  const searchable = catalogs.find(c =>
+    Array.isArray(c && c.extra) && c.extra.some(x => x && x.name === 'search')
+  ) || catalogs[0];
+  if (!searchable || !searchable.type || !searchable.id) {
+    // Stream-only Stremio addons (no catalog) are still valid if they declare
+    // the "stream" resource; report ok without fabricating a catalog probe.
+    if (hasStremioResource(manifest, 'stream')) {
+      const msg = 'stream-only Stremio addon (no catalog)';
+      out.search = { ok: true, count: 1, items: [], skipped: true, note: msg };
+      out.details = { ok: true, skipped: true };
+      out.episodes = { ok: true, count: 1, skipped: true };
+      out.stream = { ok: true, count: 1, skipped: true, note: msg };
+      return out;
+    }
+    out.search = { ok: false, error: 'no catalog or stream resource in Stremio manifest' };
+    return out;
+  }
+
+  let metas = [];
+  try {
+    const catUrl = `${baseUrl}/catalog/${encodeURIComponent(searchable.type)}/${encodeURIComponent(searchable.id)}/search=${encodeURIComponent(keyword)}.json`;
+    const json = JSON.parse(await withTimeout(fetchText(catUrl), 25000, 'search'));
+    metas = Array.isArray(json && json.metas) ? json.metas : [];
+    out.search = {
+      ok: true,
+      count: metas.length,
+      items: metas.slice(0, 5).map(m => ({ title: m.name || m.title || '', href: m.id, image: m.poster || '' }))
+    };
+  } catch (e) {
+    out.search = { ok: false, error: errText(e) };
+  }
+
+  const first = metas[0];
+  if (!first || !first.id) {
+    out.details = { ok: false, error: 'sin resultados de búsqueda' };
+    out.episodes = { ok: false, error: 'sin resultados de búsqueda' };
+    out.stream = { ok: false, error: 'sin resultados de búsqueda' };
+    return out;
+  }
+
+  const itemType = first.type || searchable.type;
+  let streamId = first.id;
+  if (hasStremioResource(manifest, 'meta')) {
+    try {
+      const metaUrl = `${baseUrl}/meta/${encodeURIComponent(itemType)}/${encodeURIComponent(first.id)}.json`;
+      const json = JSON.parse(await withTimeout(fetchText(metaUrl), 25000, 'details'));
+      const meta = (json && json.meta) || {};
+      out.details = { ok: true, description: meta.description || '', aliases: '', airdate: meta.releaseInfo || '' };
+      if (Array.isArray(meta.videos) && meta.videos.length) {
+        const v0 = meta.videos[0];
+        if (v0 && v0.id) streamId = v0.id;
+        out.episodes = { ok: true, count: meta.videos.length, items: meta.videos.slice(0, 8).map(v => ({ number: v.episode || v.number || 1, href: v.id })) };
+      } else {
+        out.episodes = { ok: true, count: 1, items: [{ number: 1, href: first.id }] };
+      }
+    } catch (e) {
+      out.details = { ok: false, error: errText(e) };
+      out.episodes = { ok: true, count: 1, items: [{ number: 1, href: first.id }] };
+    }
+  } else {
+    out.details = { ok: true, skipped: true };
+    out.episodes = { ok: true, count: 1, items: [{ number: 1, href: first.id }] };
+  }
+
+  try {
+    const streamUrl = `${baseUrl}/stream/${encodeURIComponent(itemType)}/${encodeURIComponent(streamId)}.json`;
+    const json = JSON.parse(await withTimeout(fetchText(streamUrl), 40000, 'stream'));
+    const arr = normalizeStreams(json).filter(s => !!extractStreamTarget(s));
+    out.stream = { ok: true, count: arr.length, items: arr.slice(0, 6).map(mapStream) };
+  } catch (e) {
+    out.stream = { ok: false, error: errText(e) };
+  }
+  return out;
+}
+
 async function runMediaTest(entry, keyword) {
   const out = { module: entry.id, keyword, search: null, details: null };
 
@@ -314,6 +436,9 @@ async function runMediaTest(entry, keyword) {
   let mod;
   try {
     manifest = await loadManifest(entry.manifestUrl);
+    if (isStremioManifest(manifest)) {
+      return await runStremioTest(entry, manifest, keyword);
+    }
     // Some external manifests spell the key `scriptURL` (uppercase U) — accept both.
     const src = await loadSource(manifest.scriptUrl || manifest.scriptURL);
     mod = loadModule(src);
@@ -476,9 +601,9 @@ async function runMediaTest(entry, keyword) {
   try {
     const streams = await withTimeout(mod.extractStreamUrl(streamSource), 40000, 'stream');
     // Some modules answer a placeholder object ({type:"none"}) instead of an
-    // empty list. Count only entries that actually carry a URL so "ok" means
-    // the app can hand the player something playable.
-    const arr = normalizeStreams(streams).filter(s => s && (s.url || s.streamUrl));
+    // empty list. Count only entries that carry a playable URL, magnet, or
+    // Stremio infoHash / externalUrl so "ok" matches what Shirox/Sora accept.
+    const arr = normalizeStreams(streams).filter(s => !!extractStreamTarget(s));
     out.stream = {
       ok: true,
       count: arr.length,
@@ -583,4 +708,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, runMediaTest, withTimeout, fetchText, localPathFromOurRawUrl, normalizeArray, loadModule, makeFetcher };
+module.exports = { server, runMediaTest, withTimeout, fetchText, localPathFromOurRawUrl, normalizeArray, normalizeStreams, extractStreamTarget, isStremioManifest, loadModule, makeFetcher };

@@ -18,7 +18,8 @@ const path = require('path');
 const {
   runMediaTest,
   withTimeout,
-  localPathFromOurRawUrl
+  localPathFromOurRawUrl,
+  isStremioManifest
 } = require('./server.js');
 
 const ROOT = __dirname;
@@ -68,6 +69,7 @@ function readLocalManifest(entry) {
 }
 
 function contractOf(entry, manifest) {
+  if (isStremioManifest(manifest)) return 'stremio';
   const type = String((manifest && manifest.type) || entry.category || '').toLowerCase();
   if ((manifest && manifest.novel === true) || type.includes('novel')) return 'novel';
   if ((manifest && manifest.manga === true) || type === 'mangas' || type.includes('manga')) return 'manga';

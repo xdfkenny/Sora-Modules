@@ -1161,27 +1161,36 @@ var TOP_PICKS_IDS = [
 var LANG_ORDER = [
   'English', 'Spanish', 'French', 'Portuguese', 'Italian',
   'German', 'Russian', 'Chinese', 'Arabic', 'Indonesian',
-  'Japanese', 'Korean', 'Multi', 'Other'
+  'Japanese', 'Korean', 'Thai', 'Multi', 'Other'
 ];
 
-function primaryLanguageBucket(raw) {
+var LANG_BUCKET_PATTERNS = [
+  ['English', /english|\beng\b|\ben\b/],
+  ['Spanish', /spanish|español|\bes\b/],
+  ['French', /french|français|\bfr\b/],
+  ['Portuguese', /portuguese|português|\bpt\b/],
+  ['Italian', /italian|italiano|\bit\b/],
+  ['German', /german|deutsch|\bde\b/],
+  ['Russian', /russian|\bru\b/],
+  ['Chinese', /chinese|\bzh\b/],
+  ['Arabic', /arabic|\bar\b/],
+  ['Indonesian', /indonesian|\bid\b/],
+  ['Japanese', /japanese|\bja\b/],
+  ['Korean', /korean|\bko\b/],
+  ['Thai', /thai|\bth\b/]
+];
+
+function languageBuckets(raw) {
   var s = String(raw || '').toLowerCase();
-  if (!s || s === 'other') return 'Other';
-  if (/\bmulti\b|\ball\b|sub\/dub/.test(s) && !/english|spanish|french|italian|german|russian|chinese|arabic|portuguese/.test(s)) return 'Multi';
-  if (/english|\beng\b|\ben\b/.test(s)) return 'English';
-  if (/spanish|español|\bes\b/.test(s)) return 'Spanish';
-  if (/french|français|\bfr\b/.test(s)) return 'French';
-  if (/portuguese|português|\bpt\b/.test(s)) return 'Portuguese';
-  if (/italian|italiano|\bit\b/.test(s)) return 'Italian';
-  if (/german|deutsch|\bde\b/.test(s)) return 'German';
-  if (/russian|\bru\b/.test(s)) return 'Russian';
-  if (/chinese|\bzh\b/.test(s)) return 'Chinese';
-  if (/arabic|\bar\b/.test(s)) return 'Arabic';
-  if (/indonesian|\bid\b/.test(s)) return 'Indonesian';
-  if (/japanese|\bja\b/.test(s)) return 'Japanese';
-  if (/korean|\bko\b/.test(s)) return 'Korean';
-  if (/multi|asian/.test(s)) return 'Multi';
-  return 'Other';
+  if (!s || s === 'other') return ['Other'];
+  var out = [];
+  for (var i = 0; i < LANG_BUCKET_PATTERNS.length; i++) {
+    if (LANG_BUCKET_PATTERNS[i][1].test(s)) out.push(LANG_BUCKET_PATTERNS[i][0]);
+  }
+  if (/\bmulti\b|\ball\b|asian/.test(s) || (!out.length && /sub\/dub/.test(s))) {
+    if (out.indexOf('Multi') === -1) out.push('Multi');
+  }
+  return out.length ? out : ['Other'];
 }
 
 function makeCarouselControls(track) {
@@ -1277,18 +1286,22 @@ function renderGrid() {
     }
   });
 
-  // Group visible active + cufiy cards by primary language.
+  // Group visible active + cufiy cards into every matching language carousel.
   var groups = {};
+  function addToGroups(rawLang, key, node) {
+    var buckets = languageBuckets(rawLang);
+    for (var i = 0; i < buckets.length; i++) {
+      var b = buckets[i];
+      if (!groups[b]) groups[b] = [];
+      groups[b].push({ key: key, node: node });
+    }
+  }
   visibleActive.forEach(function (e) {
     var m = manifests[e.id] || {};
-    var b = primaryLanguageBucket(m.language || e.language || '');
-    if (!groups[b]) groups[b] = [];
-    groups[b].push({ key: 'm:' + e.id, node: cards[e.id].card });
+    addToGroups(m.language || e.language || '', 'm:' + e.id, cards[e.id].card);
   });
   visibleCufiy.forEach(function (item) {
-    var b = primaryLanguageBucket(item.ref.mod.language || '');
-    if (!groups[b]) groups[b] = [];
-    groups[b].push({ key: 'c:' + item.name, node: item.ref.card });
+    addToGroups(item.ref.mod.language || '', 'c:' + item.name, item.ref.card);
   });
 
   // Build Top Picks list (visible non-discontinued, non-broken).
@@ -1356,12 +1369,22 @@ function renderGrid() {
       );
     }
 
+    var usedNodes = new Set();
     langKeys.forEach(function (lk) {
       var list = groups[lk];
       var icon = (lk === 'Multi' || lk === 'Other')
         ? '<span class="material-symbols-outlined carousel-head-icon is-globe" aria-hidden="true">language</span>'
         : '<span class="carousel-flag" aria-hidden="true">' + flagImgs(parseLanguage(lk)) + '</span>';
-      appendSection(lk, '', list.length, list.map(function (x) { return x.node; }), '', icon);
+      var nodes = list.map(function (x) {
+        if (!usedNodes.has(x.node)) {
+          usedNodes.add(x.node);
+          return x.node;
+        }
+        var clone = x.node.cloneNode(true);
+        clone.setAttribute('data-clone', '1');
+        return clone;
+      });
+      appendSection(lk, '', list.length, nodes, '', icon);
     });
 
     if (visibleBroken.length) {

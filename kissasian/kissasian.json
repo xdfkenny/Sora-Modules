@@ -7,8 +7,8 @@
     "url": "https://github.com/xdfkenny"
   },
   "description": "Modulo de KissAsian (kissasian.ng, sucesor de kissasian.su) — doramas asiaticos con subtitulos en ingles. Busqueda via WordPress ?s=, episodios via lista Madara y streams HLS desencriptados (AES-128-CBC) desde el player de dramavideo.se.",
-  "version": "2.0.2",
-  "language": "Asian (SUB) - Korean, Chinese, Japanese, Thai",
+  "version": "2.0.3",
+  "language": "Multi (Chinese / Japanese / Korean / Thai)",
   "streamType": "HLS",
   "quality": "1080p",
   "baseUrl": "https://ww1.kissasian.ng/",
