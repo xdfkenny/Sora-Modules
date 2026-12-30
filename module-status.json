@@ -1,87 +1,87 @@
 {
-  "generated": "2026-12-29T13:48:31.855Z",
+  "generated": "2026-12-30T13:02:25.951Z",
   "summary": {
     "total": 198,
-    "working": 109,
-    "broken": 67,
+    "working": 110,
+    "broken": 66,
     "unknown": 22
   },
   "modules": {
     "aniyan": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:44:55.184Z",
+      "lastChecked": "2026-12-30T12:58:47.122Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1155
+      "durationMs": 1343
     },
     "atsumaru": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:44:54.114Z",
+      "lastChecked": "2026-12-30T12:58:45.890Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 84,
+      "durationMs": 110,
       "failedStep": "search",
       "error": "no search results"
     },
     "allmanga": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:17.734Z",
+      "lastChecked": "2026-12-30T12:59:06.716Z",
       "keyword": "frieren",
       "contract": "video",
-      "durationMs": 23704
+      "durationMs": 20936
     },
     "hydrahd": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:09.716Z",
+      "lastChecked": "2026-12-30T12:59:10.118Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 15686,
+      "durationMs": 24338,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "hydrahd-shirox": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:09.463Z",
+      "lastChecked": "2026-12-30T12:59:16.885Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 15433,
+      "durationMs": 31105,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "anidb": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:44:59.041Z",
+      "lastChecked": "2026-12-30T12:58:57.505Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 5011
+      "durationMs": 11724
     },
     "anikoto": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:44:55.043Z",
+      "lastChecked": "2026-12-30T12:58:47.195Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 929
+      "durationMs": 1305
     },
     "anikotodub": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:44:55.999Z",
+      "lastChecked": "2026-12-30T12:58:48.164Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 955
+      "durationMs": 1042
     },
     "anikotosub": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:44:56.292Z",
+      "lastChecked": "2026-12-30T12:58:48.293Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1108
+      "durationMs": 1098
     },
     "anidub": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:00.807Z",
+      "lastChecked": "2026-12-30T12:59:00.134Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 4808
+      "durationMs": 11970
     },
     "123anime": {
       "status": "unknown",
@@ -90,196 +90,194 @@
     },
     "yfsp": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:44:57.608Z",
+      "lastChecked": "2026-12-30T12:58:49.689Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1316
+      "durationMs": 1396
     },
     "allmangadub": {
-      "status": "broken",
-      "lastChecked": "2026-12-29T13:45:00.918Z",
+      "status": "working",
+      "lastChecked": "2026-12-30T12:59:07.251Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 3310,
-      "failedStep": "stream",
-      "error": "no playable streams"
+      "durationMs": 17561
     },
     "allmangasub": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:01.887Z",
+      "lastChecked": "2026-12-30T12:59:04.690Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2846,
+      "durationMs": 7185,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "reanime": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:09.697Z",
+      "lastChecked": "2026-12-30T12:59:05.196Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 8890
+      "durationMs": 5062
     },
     "penguplay": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:08.773Z",
+      "lastChecked": "2026-12-30T12:59:07.799Z",
       "keyword": "inception",
       "contract": "video",
-      "durationMs": 7855
+      "durationMs": 3109
     },
     "anipmdub": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:11.122Z",
+      "lastChecked": "2026-12-30T12:59:11.554Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 9235
+      "durationMs": 6358
     },
     "anipmsub": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:17.753Z",
+      "lastChecked": "2026-12-30T12:59:17.343Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 8980
+      "durationMs": 10627
     },
     "mapple": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:18.632Z",
+      "lastChecked": "2026-12-30T12:59:18.205Z",
       "keyword": "inception",
       "contract": "video",
-      "durationMs": 9169,
+      "durationMs": 10953,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "torrentiodb": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:10.379Z",
+      "lastChecked": "2026-12-30T12:59:10.261Z",
       "keyword": "inception",
       "contract": "video",
-      "durationMs": 682,
+      "durationMs": 2462,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "toonkotsu": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:10.246Z",
+      "lastChecked": "2026-12-30T12:59:10.589Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 530,
+      "durationMs": 471,
       "failedStep": "search",
       "error": "no search results"
     },
     "kaa-jay": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:11.184Z",
+      "lastChecked": "2026-12-30T12:59:11.322Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 938,
+      "durationMs": 1061,
       "failedStep": "search",
       "error": "no search results"
     },
     "anineko-jay": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:35.712Z",
+      "lastChecked": "2026-12-30T12:59:35.867Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 25333,
+      "durationMs": 25278,
       "failedStep": "search",
       "error": "timeout 25000ms en search"
     },
     "anidb-dub": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:17.753Z",
+      "lastChecked": "2026-12-30T12:59:17.780Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 6631,
+      "durationMs": 6458,
       "failedStep": "search",
       "error": "no search results"
     },
     "onepacedub-jay": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:11.561Z",
+      "lastChecked": "2026-12-30T12:59:17.094Z",
       "keyword": "wano",
       "contract": "video",
-      "durationMs": 377,
+      "durationMs": 5540,
       "failedStep": "details",
       "error": "sin resultados de búsqueda"
     },
     "imdb-jay": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:22.883Z",
+      "lastChecked": "2026-12-30T12:59:24.277Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 11322,
+      "durationMs": 7392,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "hydrahd-jay": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:33.872Z",
+      "lastChecked": "2026-12-30T12:59:35.975Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 16138,
+      "durationMs": 18881,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "vidfast-jay": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:23.842Z",
+      "lastChecked": "2026-12-30T12:59:24.237Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 6089,
+      "durationMs": 6894,
       "failedStep": "stream",
       "error": "Could not find data in page"
     },
     "videasy-jay": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:19.649Z",
+      "lastChecked": "2026-12-30T12:59:19.514Z",
       "keyword": "deadpool",
       "contract": "video",
-      "durationMs": 1896,
+      "durationMs": 1734,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "mangaball-jay": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:19.618Z",
+      "lastChecked": "2026-12-30T12:59:19.246Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 986,
+      "durationMs": 1041,
       "failedStep": "search",
       "error": "no search results"
     },
     "readfreecomicsonline-jay": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:26.500Z",
+      "lastChecked": "2026-12-30T12:59:23.282Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 6881,
+      "durationMs": 4036,
       "failedStep": "chapters",
       "error": "chapters failed"
     },
     "weebcentral-shirox": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:20.076Z",
+      "lastChecked": "2026-12-30T12:59:19.876Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 427,
+      "durationMs": 362,
       "failedStep": "search",
       "error": "no search results"
     },
     "usatv-jay": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:23.239Z",
+      "lastChecked": "2026-12-30T12:59:21.741Z",
       "keyword": "espn",
       "contract": "video",
-      "durationMs": 3163
+      "durationMs": 1865
     },
     "dessin-anime": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:23.137Z",
+      "lastChecked": "2026-12-30T12:59:21.939Z",
       "keyword": "naruto",
       "contract": "video",
-      "durationMs": 253,
+      "durationMs": 198,
       "failedStep": "search",
       "error": "no search results"
     },
@@ -290,47 +288,47 @@
     },
     "henaojara": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:33.823Z",
+      "lastChecked": "2026-12-30T12:59:33.208Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 10685
+      "durationMs": 11269
     },
     "flixlatam": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:31.661Z",
+      "lastChecked": "2026-12-30T12:59:33.142Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 8421,
+      "durationMs": 9860,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "allmanga-shirox": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:42.511Z",
+      "lastChecked": "2026-12-30T12:59:48.008Z",
       "keyword": "frieren",
       "contract": "video",
-      "durationMs": 18668
+      "durationMs": 23771
     },
     "allmanga-novels": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:32.601Z",
+      "lastChecked": "2026-12-30T12:59:25.957Z",
       "keyword": "angel next door",
       "contract": "manga",
-      "durationMs": 6101
+      "durationMs": 1680
     },
     "allmanga-novels-shirox": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:33.114Z",
+      "lastChecked": "2026-12-30T12:59:27.741Z",
       "keyword": "one punch man",
       "contract": "manga",
-      "durationMs": 1453
+      "durationMs": 1784
     },
     "comix": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:33.388Z",
+      "lastChecked": "2026-12-30T12:59:33.545Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 786,
+      "durationMs": 5804,
       "failedStep": "search",
       "error": "no search results"
     },
@@ -341,54 +339,52 @@
     },
     "kissasian": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:50.893Z",
+      "lastChecked": "2026-12-30T12:59:51.037Z",
       "keyword": "wonder coach",
       "contract": "video",
-      "durationMs": 17778
+      "durationMs": 17895
     },
     "aniliberty": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:34.633Z",
+      "lastChecked": "2026-12-30T12:59:34.509Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1245
+      "durationMs": 1301
     },
     "animegg": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:07.833Z",
+      "lastChecked": "2026-12-30T12:59:52.185Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 34009
+      "durationMs": 18640
     },
     "animevost": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:35.028Z",
+      "lastChecked": "2026-12-30T12:59:36.011Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1156
+      "durationMs": 1502
     },
     "iptv-org": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:34.892Z",
+      "lastChecked": "2026-12-30T12:59:36.155Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 259
+      "durationMs": 287
     },
     "kisskh": {
-      "status": "broken",
-      "lastChecked": "2026-12-29T13:46:15.982Z",
+      "status": "working",
+      "lastChecked": "2026-12-30T12:59:54.507Z",
       "keyword": "lovely runner",
       "contract": "video",
-      "durationMs": 41090,
-      "failedStep": "stream",
-      "error": "timeout 40000ms en stream"
+      "durationMs": 18532
     },
     "lmanime": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:48.455Z",
+      "lastChecked": "2026-12-30T12:59:48.144Z",
       "keyword": "swallowed star",
       "contract": "video",
-      "durationMs": 13427
+      "durationMs": 12133
     },
     "lncrawler": {
       "status": "unknown",
@@ -397,162 +393,162 @@
     },
     "mangadex": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:50.290Z",
+      "lastChecked": "2026-12-30T12:59:50.167Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 14578
+      "durationMs": 14012
     },
     "nimegami": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:49.386Z",
+      "lastChecked": "2026-12-30T12:59:52.965Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 6875
+      "durationMs": 4956
     },
     "nivod": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:50.733Z",
+      "lastChecked": "2026-12-30T12:59:50.312Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2278
+      "durationMs": 2167
     },
     "onetouch": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:14.421Z",
+      "lastChecked": "2026-12-30T13:00:49.675Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 25035,
-      "failedStep": "search",
-      "error": "timeout 25000ms en search"
+      "durationMs": 59508,
+      "failedStep": "episodes",
+      "error": "timeout 25000ms en episodes"
     },
     "onwave": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:52.413Z",
+      "lastChecked": "2026-12-30T12:59:53.085Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2122
+      "durationMs": 2772
     },
     "yummyanime": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:52.724Z",
+      "lastChecked": "2026-12-30T12:59:54.019Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1991
+      "durationMs": 2982
     },
     "AnimeUnity": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:52.681Z",
+      "lastChecked": "2026-12-30T12:59:55.052Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1788
+      "durationMs": 2867
     },
     "AnimeWorld": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:54.867Z",
+      "lastChecked": "2026-12-30T12:59:56.668Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2454
+      "durationMs": 3703
     },
     "StreamingUnity": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:58.581Z",
+      "lastChecked": "2026-12-30T13:00:01.836Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 5900
+      "durationMs": 8751
     },
     "aether": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:01.692Z",
+      "lastChecked": "2026-12-30T13:00:09.551Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 8968,
+      "durationMs": 15531,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "airflix": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:56.502Z",
+      "lastChecked": "2026-12-30T12:59:56.704Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1634,
+      "durationMs": 2196,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "aksv": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:05.234Z",
+      "lastChecked": "2026-12-30T12:59:58.711Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 8731
+      "durationMs": 3659
     },
     "an1me": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:03.732Z",
+      "lastChecked": "2026-12-30T13:00:02.872Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 5151,
+      "durationMs": 6204,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "anime-sama": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:08.824Z",
+      "lastChecked": "2026-12-30T13:00:06.397Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 7132
+      "durationMs": 9693
     },
     "animeav1": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:06.598Z",
+      "lastChecked": "2026-12-30T13:00:01.800Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2866
+      "durationMs": 3089
     },
     "animedefenders": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:07.396Z",
+      "lastChecked": "2026-12-30T13:00:04.631Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2162
+      "durationMs": 2831
     },
     "animeland": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:07.483Z",
+      "lastChecked": "2026-12-30T13:00:03.336Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 885,
+      "durationMs": 1500,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "animelib": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:11.049Z",
+      "lastChecked": "2026-12-30T13:00:08.649Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 3653
+      "durationMs": 5777
     },
     "animenosub": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:07.565Z",
+      "lastChecked": "2026-12-30T13:00:03.431Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 81,
+      "durationMs": 95,
       "failedStep": "search",
       "error": "no search results"
     },
     "anineko": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:11.530Z",
+      "lastChecked": "2026-12-30T13:00:08.731Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 3965
+      "durationMs": 5300
     },
     "anitube": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:11.398Z",
+      "lastChecked": "2026-12-30T13:00:09.296Z",
       "keyword": "one piece dublado",
       "contract": "video",
-      "durationMs": 3565
+      "durationMs": 4665
     },
     "aniwave": {
       "status": "unknown",
@@ -561,91 +557,91 @@
     },
     "blackCloverPace": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:10.063Z",
+      "lastChecked": "2026-12-30T13:00:08.459Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1238
+      "durationMs": 2061
     },
     "borucut": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:11.130Z",
+      "lastChecked": "2026-12-30T13:00:10.300Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1067
+      "durationMs": 1841
     },
     "chireads": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:17.405Z",
+      "lastChecked": "2026-12-30T13:00:15.998Z",
       "keyword": "solo leveling",
       "contract": "novel",
-      "durationMs": 6356
+      "durationMs": 7348
     },
     "concentratedBleach": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:12.019Z",
+      "lastChecked": "2026-12-30T13:00:10.699Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 889
+      "durationMs": 1968
     },
     "dbzRecut": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:12.272Z",
+      "lastChecked": "2026-12-30T13:00:10.912Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 873
+      "durationMs": 1616
     },
     "dragonballrecut": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:13.264Z",
+      "lastChecked": "2026-12-30T13:00:10.083Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1733
+      "durationMs": 532
     },
     "gidonline": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:22.871Z",
+      "lastChecked": "2026-12-30T13:00:19.764Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 10852,
+      "durationMs": 9681,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "imdb": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:13.836Z",
+      "lastChecked": "2026-12-30T13:00:17.082Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1564,
+      "durationMs": 6782,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "mangabuddy": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:14.285Z",
+      "lastChecked": "2026-12-30T13:00:11.851Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 1021
+      "durationMs": 1152
     },
     "mangafreak": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:14.524Z",
+      "lastChecked": "2026-12-30T13:00:11.635Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 688
+      "durationMs": 723
     },
     "mangaworld": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:16.247Z",
+      "lastChecked": "2026-12-30T13:00:14.104Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 1961
+      "durationMs": 2469
     },
     "monoschinos2": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:17.316Z",
+      "lastChecked": "2026-12-30T13:00:16.639Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2895
+      "durationMs": 4788
     },
     "nakanime": {
       "status": "unknown",
@@ -654,105 +650,107 @@
     },
     "onigashima": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:15.284Z",
+      "lastChecked": "2026-12-30T13:00:15.444Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 759
+      "durationMs": 1339
     },
     "otaku-streamers": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:18.927Z",
+      "lastChecked": "2026-12-30T13:00:20.431Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 3643
+      "durationMs": 4987
     },
     "peachify": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:22.158Z",
+      "lastChecked": "2026-12-30T13:00:20.344Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 6175
+      "durationMs": 4346
     },
     "readnovels": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:19.150Z",
+      "lastChecked": "2026-12-30T13:00:20.170Z",
       "keyword": "solo leveling",
       "contract": "novel",
-      "durationMs": 2902
+      "durationMs": 3530
     },
     "scan-sama": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:19.334Z",
+      "lastChecked": "2026-12-30T13:00:19.893Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 2018
+      "durationMs": 2812
     },
     "streamcloud": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:20.308Z",
+      "lastChecked": "2026-12-30T13:00:23.715Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2903
+      "durationMs": 3950
     },
     "toontales": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:22.047Z",
+      "lastChecked": "2026-12-30T13:00:23.284Z",
       "keyword": "tom and jerry",
       "contract": "video",
-      "durationMs": 3120
+      "durationMs": 3390
     },
     "vidcore": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:59.119Z",
+      "lastChecked": "2026-12-30T13:01:01.060Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 39968
+      "durationMs": 40890
     },
     "videasy": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:24.339Z",
+      "lastChecked": "2026-12-30T13:00:23.872Z",
       "keyword": "deadpool",
       "contract": "video",
-      "durationMs": 5005,
+      "durationMs": 3528,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "vidfast": {
-      "status": "working",
-      "lastChecked": "2026-12-29T13:46:47.816Z",
+      "status": "broken",
+      "lastChecked": "2026-12-30T13:01:02.104Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 27508
+      "durationMs": 41673,
+      "failedStep": "stream",
+      "error": "timeout 40000ms en stream"
     },
     "voir-anime": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:29.145Z",
+      "lastChecked": "2026-12-30T13:00:34.653Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 7098
+      "durationMs": 11369
     },
     "weebcentral": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:23.671Z",
+      "lastChecked": "2026-12-30T13:00:25.483Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 1513
+      "durationMs": 1768
     },
     "xpass": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:24.007Z",
+      "lastChecked": "2026-12-30T13:00:25.246Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1136
+      "durationMs": 1373
     },
     "1tamilcrow": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:24.652Z",
+      "lastChecked": "2026-12-30T13:00:50.263Z",
       "keyword": "kaala",
       "contract": "video",
-      "durationMs": 981,
+      "durationMs": 25017,
       "failedStep": "search",
-      "error": "no search results"
+      "error": "timeout 25000ms en search"
     },
     "Nakastream": {
       "status": "unknown",
@@ -761,76 +759,76 @@
     },
     "anihq": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:26.573Z",
+      "lastChecked": "2026-12-30T13:00:28.624Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2566
+      "durationMs": 3141
     },
     "animeheaven": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:25.607Z",
+      "lastChecked": "2026-12-30T13:00:30.485Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1268
+      "durationMs": 1860
     },
     "animesdigital": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:26.954Z",
+      "lastChecked": "2026-12-30T13:00:32.562Z",
       "keyword": "aoki",
       "contract": "video",
-      "durationMs": 2301
+      "durationMs": 2077
     },
     "animesfhd": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:25.742Z",
+      "lastChecked": "2026-12-30T13:00:32.710Z",
       "keyword": "frieren",
       "contract": "video",
-      "durationMs": 135,
+      "durationMs": 148,
       "failedStep": "search",
       "error": "no search results"
     },
     "animesrbija": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:25.854Z",
+      "lastChecked": "2026-12-30T13:00:32.832Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 111,
+      "durationMs": 122,
       "failedStep": "search",
       "error": "no search results"
     },
     "animeweek": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:26.039Z",
+      "lastChecked": "2026-12-30T13:00:33.021Z",
       "keyword": "원피스",
       "contract": "video",
-      "durationMs": 185,
+      "durationMs": 189,
       "failedStep": "search",
       "error": "no search results"
     },
     "animexin": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:26.197Z",
+      "lastChecked": "2026-12-30T13:00:33.167Z",
       "keyword": "renegade",
       "contract": "video",
-      "durationMs": 158,
+      "durationMs": 146,
       "failedStep": "search",
       "error": "no search results"
     },
     "arabictoons": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:26.292Z",
+      "lastChecked": "2026-12-30T13:00:33.304Z",
       "keyword": "one",
       "contract": "video",
-      "durationMs": 95,
+      "durationMs": 137,
       "failedStep": "details",
       "error": "sin resultados de búsqueda"
     },
     "asia2tv": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:31.348Z",
+      "lastChecked": "2026-12-30T13:00:40.057Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 5056
+      "durationMs": 6753
     },
     "catflix": {
       "status": "unknown",
@@ -839,249 +837,249 @@
     },
     "doramaland": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:27.669Z",
+      "lastChecked": "2026-12-30T13:00:36.582Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1096,
+      "durationMs": 1928,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "filmo": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:30.511Z",
+      "lastChecked": "2026-12-30T13:00:41.859Z",
       "keyword": "avatar",
       "contract": "video",
-      "durationMs": 3556
+      "durationMs": 5276
     },
     "filmpalast": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:30.211Z",
+      "lastChecked": "2026-12-30T13:00:42.941Z",
       "keyword": "avatar",
       "contract": "video",
-      "durationMs": 2542
+      "durationMs": 2883
     },
     "kaliscan": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:29.540Z",
+      "lastChecked": "2026-12-30T13:00:42.170Z",
       "keyword": "soul",
       "contract": "manga",
-      "durationMs": 394,
+      "durationMs": 311,
       "failedStep": "search",
       "error": "no search results"
     },
     "latanime": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:29.681Z",
+      "lastChecked": "2026-12-30T13:00:42.287Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 141,
+      "durationMs": 117,
       "failedStep": "details",
       "error": "sin resultados de búsqueda"
     },
     "lightnovelworld": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:29.776Z",
+      "lastChecked": "2026-12-30T13:00:42.370Z",
       "keyword": "solo leveling",
       "contract": "novel",
-      "durationMs": 95,
+      "durationMs": 83,
       "failedStep": "details",
       "error": "sin resultados de búsqueda"
     },
     "luciferdonghua": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:34.886Z",
+      "lastChecked": "2026-12-30T13:00:46.948Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 5110
+      "durationMs": 4578
     },
     "mangafire": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:45.804Z",
+      "lastChecked": "2026-12-30T13:00:53.740Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 15593
+      "durationMs": 10799
     },
     "mangakatana": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:33.991Z",
+      "lastChecked": "2026-12-30T13:00:52.738Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 3480
+      "durationMs": 5790
     },
     "mangataro": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:33.263Z",
+      "lastChecked": "2026-12-30T13:00:51.838Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 1915
+      "durationMs": 2163
     },
     "miruro": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:33.407Z",
+      "lastChecked": "2026-12-30T13:00:50.422Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 144,
+      "durationMs": 158,
       "failedStep": "search",
       "error": "no search results"
     },
     "moflix": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:38.216Z",
+      "lastChecked": "2026-12-30T13:00:57.327Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 4809
+      "durationMs": 6904
     },
     "movix": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:43.104Z",
+      "lastChecked": "2026-12-30T13:00:57.671Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 9113
+      "durationMs": 5833
     },
     "narucannon": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:35.665Z",
+      "lastChecked": "2026-12-30T13:00:54.175Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 779
+      "durationMs": 1437
     },
     "novelbuddy": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:37.178Z",
+      "lastChecked": "2026-12-30T13:00:55.776Z",
       "keyword": "solo leveling",
       "contract": "novel",
-      "durationMs": 1513
+      "durationMs": 2035
     },
     "noveldot": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:47:44.313Z",
+      "lastChecked": "2026-12-30T13:02:17.871Z",
       "keyword": "leveling",
       "contract": "novel",
-      "durationMs": 67135,
-      "failedStep": "chapters",
-      "error": "timeout 25000ms en chapters"
+      "durationMs": 83696,
+      "failedStep": "details",
+      "error": "timeout 25000ms en details"
     },
     "novelfire": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:39.293Z",
+      "lastChecked": "2026-12-30T13:00:57.302Z",
       "keyword": "solo leveling",
       "contract": "novel",
-      "durationMs": 1077
+      "durationMs": 1526
     },
     "onepace": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:39.369Z",
+      "lastChecked": "2026-12-30T13:00:57.366Z",
       "keyword": "romance dawn",
       "contract": "video",
-      "durationMs": 76,
+      "durationMs": 64,
       "failedStep": "search",
       "error": "no search results"
     },
     "otakutsu": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:57.147Z",
+      "lastChecked": "2026-12-30T13:01:15.171Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 17778,
+      "durationMs": 17844,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "purstream": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:44.898Z",
+      "lastChecked": "2026-12-30T13:01:00.057Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1794
+      "durationMs": 2691
     },
     "readnovelfull": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:47.563Z",
+      "lastChecked": "2026-12-30T13:01:00.182Z",
       "keyword": "leveling",
       "contract": "novel",
-      "durationMs": 2665
+      "durationMs": 2511
     },
     "rebuildOfNaruto": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:46.838Z",
+      "lastChecked": "2026-12-30T13:01:01.338Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1033
+      "durationMs": 1281
     },
     "ristoanime": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:51.492Z",
+      "lastChecked": "2026-12-30T13:01:08.626Z",
       "keyword": "naruto",
       "contract": "video",
-      "durationMs": 4654
+      "durationMs": 8443
     },
     "rumanhua1": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:48.811Z",
+      "lastChecked": "2026-12-30T13:01:02.047Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 1247
+      "durationMs": 987
     },
     "sameband": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:49.739Z",
+      "lastChecked": "2026-12-30T13:01:04.452Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1923
+      "durationMs": 3114
     },
     "shizaproject": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:50.403Z",
+      "lastChecked": "2026-12-30T13:01:04.263Z",
       "keyword": "frieren",
       "contract": "video",
-      "durationMs": 1592
+      "durationMs": 2216
     },
     "spacepowerfans": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:49.835Z",
+      "lastChecked": "2026-12-30T13:01:02.226Z",
       "keyword": "dragon",
       "contract": "video",
-      "durationMs": 96,
+      "durationMs": 122,
       "failedStep": "search",
       "error": "no search results"
     },
     "topcinema": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:55.979Z",
+      "lastChecked": "2026-12-30T13:01:09.869Z",
       "keyword": "interstellar",
       "contract": "video",
-      "durationMs": 6144
+      "durationMs": 7643
     },
     "turkish123": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:52.669Z",
+      "lastChecked": "2026-12-30T13:01:09.014Z",
       "keyword": "atla",
       "contract": "video",
-      "durationMs": 2266
+      "durationMs": 4751
     },
     "uaserial": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:54.686Z",
+      "lastChecked": "2026-12-30T13:01:07.513Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 3194,
+      "durationMs": 3061,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "xiaoxintv": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:52.773Z",
+      "lastChecked": "2026-12-30T13:01:07.629Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 104,
+      "durationMs": 116,
       "failedStep": "search",
       "error": "no search results"
     },
     "yuYuHakushoPace": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:53.672Z",
+      "lastChecked": "2026-12-30T13:01:08.992Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 899
+      "durationMs": 1363
     },
     "vidlink": {
       "status": "unknown",
@@ -1115,10 +1113,10 @@
     },
     "hdrezka": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:47:07.504Z",
+      "lastChecked": "2026-12-30T13:01:27.555Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 13832,
+      "durationMs": 18929,
       "failedStep": "stream",
       "error": "no playable streams"
     },
@@ -1134,19 +1132,19 @@
     },
     "animeportal": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:55.394Z",
+      "lastChecked": "2026-12-30T13:01:09.992Z",
       "keyword": "blue lock",
       "contract": "video",
-      "durationMs": 708,
+      "durationMs": 1000,
       "failedStep": "search",
       "error": "no search results"
     },
     "anizone": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:55.483Z",
+      "lastChecked": "2026-12-30T13:01:09.111Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 89,
+      "durationMs": 97,
       "failedStep": "search",
       "error": "no search results"
     },
@@ -1157,19 +1155,19 @@
     },
     "donghuastream": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:55.620Z",
+      "lastChecked": "2026-12-30T13:01:09.208Z",
       "keyword": "battle through the heavens",
       "contract": "video",
-      "durationMs": 137,
+      "durationMs": 96,
       "failedStep": "search",
       "error": "no search results"
     },
     "onePieceFilmRedAmaLeeScore": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:55.621Z",
+      "lastChecked": "2026-12-30T13:01:09.209Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1
+      "durationMs": 0
     },
     "onePieceTreasureEdition": {
       "status": "unknown",
@@ -1178,110 +1176,110 @@
     },
     "animepahedub": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:56.835Z",
+      "lastChecked": "2026-12-30T13:01:10.799Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1215,
+      "durationMs": 1590,
       "failedStep": "details",
       "error": "sin resultados de búsqueda"
     },
     "animepahesub": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:56.958Z",
+      "lastChecked": "2026-12-30T13:01:11.297Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 979,
+      "durationMs": 1428,
       "failedStep": "details",
       "error": "sin resultados de búsqueda"
     },
     "animexdub": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:58.518Z",
+      "lastChecked": "2026-12-30T13:01:13.073Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1682
+      "durationMs": 3081
     },
     "animex": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:59.120Z",
+      "lastChecked": "2026-12-30T13:01:13.908Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2161
+      "durationMs": 3109
     },
     "batcave": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:58.046Z",
+      "lastChecked": "2026-12-30T13:01:12.699Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 899,
+      "durationMs": 1402,
       "failedStep": "search",
       "error": "no search results"
     },
     "mlbwebcast": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:47:03.508Z",
+      "lastChecked": "2026-12-30T13:01:17.847Z",
       "keyword": "mlb",
       "contract": "video",
-      "durationMs": 5462,
+      "durationMs": 5148,
       "failedStep": "stream",
       "error": "no playable streams"
     },
     "mangaball": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:58.613Z",
+      "lastChecked": "2026-12-30T13:01:13.186Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 94,
+      "durationMs": 112,
       "failedStep": "search",
       "error": "no search results"
     },
     "mangadot": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:47:01.148Z",
+      "lastChecked": "2026-12-30T13:01:17.065Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 2535,
+      "durationMs": 3879,
       "failedStep": "images",
       "error": "images failed"
     },
     "nflwebcast": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:00.572Z",
+      "lastChecked": "2026-12-30T13:01:15.950Z",
       "keyword": "chiefs",
       "contract": "video",
-      "durationMs": 1452
+      "durationMs": 2042
     },
     "onepacedub": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:59.198Z",
+      "lastChecked": "2026-12-30T13:01:15.246Z",
       "keyword": "wano",
       "contract": "video",
-      "durationMs": 78,
+      "durationMs": 75,
       "failedStep": "search",
       "error": "no search results"
     },
     "readfreecomicsonline": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:59.474Z",
+      "lastChecked": "2026-12-30T13:01:15.725Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 276,
+      "durationMs": 479,
       "failedStep": "search",
       "error": "no search results"
     },
     "usatv": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:59.476Z",
+      "lastChecked": "2026-12-30T13:01:15.726Z",
       "keyword": "espn",
       "contract": "video",
       "durationMs": 1
     },
     "weebcentral-kanzen": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:59.591Z",
+      "lastChecked": "2026-12-30T13:01:15.973Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 115,
+      "durationMs": 247,
       "failedStep": "search",
       "error": "No se pudo cargar el módulo: searchResults is not defined"
     },
@@ -1304,42 +1302,42 @@
     },
     "allmanga-novels-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:00.217Z",
+      "lastChecked": "2026-12-30T13:01:17.348Z",
       "keyword": "angel next door",
       "contract": "manga",
-      "durationMs": 626
+      "durationMs": 1397
     },
     "chireads-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:06.580Z",
+      "lastChecked": "2026-12-30T13:01:21.736Z",
       "keyword": "solo leveling",
       "contract": "novel",
-      "durationMs": 6363
+      "durationMs": 5763
     },
     "comix-eclipse": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:47:01.108Z",
+      "lastChecked": "2026-12-30T13:01:17.666Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 536,
+      "durationMs": 601,
       "failedStep": "search",
       "error": "no search results"
     },
     "kaliscan-eclipse": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:47:01.508Z",
+      "lastChecked": "2026-12-30T13:01:17.552Z",
       "keyword": "soul",
       "contract": "manga",
-      "durationMs": 399,
+      "durationMs": 204,
       "failedStep": "search",
       "error": "no search results"
     },
     "lightnovelworld-eclipse": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:47:01.217Z",
+      "lastChecked": "2026-12-30T13:01:17.624Z",
       "keyword": "solo leveling",
       "contract": "novel",
-      "durationMs": 69,
+      "durationMs": 71,
       "failedStep": "details",
       "error": "sin resultados de búsqueda"
     },
@@ -1350,140 +1348,140 @@
     },
     "mangabuddy-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:02.707Z",
+      "lastChecked": "2026-12-30T13:01:20.124Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 1490
+      "durationMs": 2499
     },
     "mangadex-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:03.479Z",
+      "lastChecked": "2026-12-30T13:01:20.548Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 1971
+      "durationMs": 2881
     },
     "mangafire-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:18.051Z",
+      "lastChecked": "2026-12-30T13:01:25.548Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 15344
+      "durationMs": 7700
     },
     "mangafreak-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:03.793Z",
+      "lastChecked": "2026-12-30T13:01:20.412Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 314
+      "durationMs": 288
     },
     "mangakatana-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:06.810Z",
+      "lastChecked": "2026-12-30T13:01:26.143Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 3301
+      "durationMs": 5731
     },
     "mangataro-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:04.885Z",
+      "lastChecked": "2026-12-30T13:01:22.023Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 1092
+      "durationMs": 1475
     },
     "mangaworld-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:06.244Z",
+      "lastChecked": "2026-12-30T13:01:23.175Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 1359
+      "durationMs": 1439
     },
     "novelbuddy-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:07.867Z",
+      "lastChecked": "2026-12-30T13:01:24.369Z",
       "keyword": "solo leveling",
       "contract": "novel",
-      "durationMs": 1622
+      "durationMs": 2346
     },
     "noveldot-eclipse": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:48:31.855Z",
+      "lastChecked": "2026-12-30T13:02:25.950Z",
       "keyword": "leveling",
       "contract": "novel",
-      "durationMs": 85275,
+      "durationMs": 62775,
       "failedStep": "details",
       "error": "timeout 25000ms en details"
     },
     "novelfire-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:07.844Z",
+      "lastChecked": "2026-12-30T13:01:27.125Z",
       "keyword": "solo leveling",
       "contract": "novel",
-      "durationMs": 1034
+      "durationMs": 2756
     },
     "readnovelfull-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:10.056Z",
+      "lastChecked": "2026-12-30T13:01:27.226Z",
       "keyword": "leveling",
       "contract": "novel",
-      "durationMs": 2552
+      "durationMs": 1677
     },
     "readnovels-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:09.413Z",
+      "lastChecked": "2026-12-30T13:01:29.070Z",
       "keyword": "solo leveling",
       "contract": "novel",
-      "durationMs": 1569
+      "durationMs": 2927
     },
     "rumanhua1-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:09.227Z",
+      "lastChecked": "2026-12-30T13:01:28.070Z",
       "keyword": "海贼王",
       "contract": "manga",
-      "durationMs": 1360
+      "durationMs": 944
     },
     "scan-sama-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:11.168Z",
+      "lastChecked": "2026-12-30T13:01:31.175Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 1941
+      "durationMs": 3949
     },
     "weebcentral-eclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:10.602Z",
+      "lastChecked": "2026-12-30T13:01:29.033Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 1189
+      "durationMs": 1478
     },
     "nunuju": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:47:35.079Z",
+      "lastChecked": "2026-12-30T13:01:53.089Z",
       "keyword": "闹鬼酒店",
       "contract": "video",
-      "durationMs": 25023,
+      "durationMs": 25018,
       "failedStep": "search",
       "error": "timeout 25000ms en search"
     },
     "myselfbbs": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:14.242Z",
+      "lastChecked": "2026-12-30T13:01:31.895Z",
       "keyword": "鬼滅",
       "contract": "video",
-      "durationMs": 3640
+      "durationMs": 2862
     },
     "xgcartoon": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:16.686Z",
+      "lastChecked": "2026-12-30T13:01:33.715Z",
       "keyword": "zootopia",
       "contract": "video",
-      "durationMs": 5518
+      "durationMs": 4645
     },
     "kaa": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:47:17.604Z",
+      "lastChecked": "2026-12-30T13:01:34.931Z",
       "keyword": "frieren",
       "contract": "video",
-      "durationMs": 3362
+      "durationMs": 3756
     }
   },
   "cufiySummary": {
@@ -1495,10 +1493,10 @@
   "cufiy": {
     "Aether": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:01.692Z",
+      "lastChecked": "2026-12-30T13:00:09.551Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 8968,
+      "durationMs": 15531,
       "failedStep": "stream",
       "error": "no playable streams",
       "source": "modules.json",
@@ -1506,19 +1504,19 @@
     },
     "AllManga Manga": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:32.601Z",
+      "lastChecked": "2026-12-30T12:59:25.957Z",
       "keyword": "angel next door",
       "contract": "manga",
-      "durationMs": 6101,
+      "durationMs": 1680,
       "source": "modules.json",
       "refId": "allmanga-novels"
     },
     "AniDB": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:44:59.041Z",
+      "lastChecked": "2026-12-30T12:58:57.505Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 5011,
+      "durationMs": 11724,
       "source": "modules.json",
       "refId": "anidb"
     },
@@ -1529,46 +1527,46 @@
     },
     "Anime-Sama": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:08.824Z",
+      "lastChecked": "2026-12-30T13:00:06.397Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 7132,
+      "durationMs": 9693,
       "source": "modules.json",
       "refId": "anime-sama"
     },
     "AnimeUnity": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:52.681Z",
+      "lastChecked": "2026-12-30T12:59:55.052Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1788,
+      "durationMs": 2867,
       "source": "modules.json",
       "refId": "AnimeUnity"
     },
     "AnimeWorld": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:54.867Z",
+      "lastChecked": "2026-12-30T12:59:56.668Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2454,
+      "durationMs": 3703,
       "source": "modules.json",
       "refId": "AnimeWorld"
     },
     "Animex": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:59.120Z",
+      "lastChecked": "2026-12-30T13:01:13.908Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2161,
+      "durationMs": 3109,
       "source": "modules.json",
       "refId": "animex"
     },
     "Animex (DUB)": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:58.518Z",
+      "lastChecked": "2026-12-30T13:01:13.073Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1682,
+      "durationMs": 3081,
       "source": "modules.json",
       "refId": "animexdub"
     },
@@ -1601,37 +1599,37 @@
     },
     "Black Clover Pace": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:10.063Z",
+      "lastChecked": "2026-12-30T13:00:08.459Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1238,
+      "durationMs": 2061,
       "source": "modules.json",
       "refId": "blackCloverPace"
     },
     "Borucut": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:11.130Z",
+      "lastChecked": "2026-12-30T13:00:10.300Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1067,
+      "durationMs": 1841,
       "source": "modules.json",
       "refId": "borucut"
     },
     "DBZ Recut": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:12.272Z",
+      "lastChecked": "2026-12-30T13:00:10.912Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 873,
+      "durationMs": 1616,
       "source": "modules.json",
       "refId": "dbzRecut"
     },
     "dessin-anime": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:23.137Z",
+      "lastChecked": "2026-12-30T12:59:21.939Z",
       "keyword": "naruto",
       "contract": "video",
-      "durationMs": 253,
+      "durationMs": 198,
       "failedStep": "search",
       "error": "no search results",
       "source": "modules.json",
@@ -1639,10 +1637,10 @@
     },
     "Dragon Ball Recut": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:13.264Z",
+      "lastChecked": "2026-12-30T13:00:10.083Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1733,
+      "durationMs": 532,
       "source": "modules.json",
       "refId": "dragonballrecut"
     },
@@ -1663,10 +1661,10 @@
     },
     "FlixLatam": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:31.661Z",
+      "lastChecked": "2026-12-30T12:59:33.142Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 8421,
+      "durationMs": 9860,
       "failedStep": "stream",
       "error": "no playable streams",
       "source": "modules.json",
@@ -1674,10 +1672,10 @@
     },
     "HydraHD": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:45:09.716Z",
+      "lastChecked": "2026-12-30T12:59:10.118Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 15686,
+      "durationMs": 24338,
       "failedStep": "stream",
       "error": "no playable streams",
       "source": "modules.json",
@@ -1685,10 +1683,10 @@
     },
     "KissAsian": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:50.893Z",
+      "lastChecked": "2026-12-30T12:59:51.037Z",
       "keyword": "wonder coach",
       "contract": "video",
-      "durationMs": 17778,
+      "durationMs": 17895,
       "source": "modules.json",
       "refId": "kissasian"
     },
@@ -1699,37 +1697,37 @@
     },
     "Movix": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:43.104Z",
+      "lastChecked": "2026-12-30T13:00:57.671Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 9113,
+      "durationMs": 5833,
       "source": "modules.json",
       "refId": "movix"
     },
     "Narucannon": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:35.665Z",
+      "lastChecked": "2026-12-30T13:00:54.175Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 779,
+      "durationMs": 1437,
       "source": "modules.json",
       "refId": "narucannon"
     },
     "NovelFire": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:39.293Z",
+      "lastChecked": "2026-12-30T13:00:57.302Z",
       "keyword": "solo leveling",
       "contract": "novel",
-      "durationMs": 1077,
+      "durationMs": 1526,
       "source": "modules.json",
       "refId": "novelfire"
     },
     "One Pace": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:39.369Z",
+      "lastChecked": "2026-12-30T13:00:57.366Z",
       "keyword": "romance dawn",
       "contract": "video",
-      "durationMs": 76,
+      "durationMs": 64,
       "failedStep": "search",
       "error": "no search results",
       "source": "modules.json",
@@ -1747,10 +1745,10 @@
     },
     "One Piece Film Red: AmaLee Score": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:55.621Z",
+      "lastChecked": "2026-12-30T13:01:09.209Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1,
+      "durationMs": 0,
       "source": "modules.json",
       "refId": "onePieceFilmRedAmaLeeScore"
     },
@@ -1763,55 +1761,55 @@
     },
     "Onigashima Paced": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:15.284Z",
+      "lastChecked": "2026-12-30T13:00:15.444Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 759,
+      "durationMs": 1339,
       "source": "modules.json",
       "refId": "onigashima"
     },
     "Purstream": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:44.898Z",
+      "lastChecked": "2026-12-30T13:01:00.057Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1794,
+      "durationMs": 2691,
       "source": "modules.json",
       "refId": "purstream"
     },
     "Rebuild of Naruto": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:46.838Z",
+      "lastChecked": "2026-12-30T13:01:01.338Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1033,
+      "durationMs": 1281,
       "source": "modules.json",
       "refId": "rebuildOfNaruto"
     },
     "Risto Anime": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:51.492Z",
+      "lastChecked": "2026-12-30T13:01:08.626Z",
       "keyword": "naruto",
       "contract": "video",
-      "durationMs": 4654,
+      "durationMs": 8443,
       "source": "modules.json",
       "refId": "ristoanime"
     },
     "Scan Sama": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:19.334Z",
+      "lastChecked": "2026-12-30T13:00:19.893Z",
       "keyword": "one piece",
       "contract": "manga",
-      "durationMs": 2018,
+      "durationMs": 2812,
       "source": "modules.json",
       "refId": "scan-sama"
     },
     "SpacePowerFans": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:46:49.835Z",
+      "lastChecked": "2026-12-30T13:01:02.226Z",
       "keyword": "dragon",
       "contract": "video",
-      "durationMs": 96,
+      "durationMs": 122,
       "failedStep": "search",
       "error": "no search results",
       "source": "modules.json",
@@ -1819,19 +1817,19 @@
     },
     "StreamCloud": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:20.308Z",
+      "lastChecked": "2026-12-30T13:00:23.715Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2903,
+      "durationMs": 3950,
       "source": "modules.json",
       "refId": "streamcloud"
     },
     "StreamingUnity": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:45:58.581Z",
+      "lastChecked": "2026-12-30T13:00:01.836Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 5900,
+      "durationMs": 8751,
       "source": "modules.json",
       "refId": "StreamingUnity"
     },
@@ -1842,64 +1840,64 @@
     },
     "VoirAnime": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:29.145Z",
+      "lastChecked": "2026-12-30T13:00:34.653Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 7098,
+      "durationMs": 11369,
       "source": "modules.json",
       "refId": "voir-anime"
     },
     "YFSP": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:44:57.608Z",
+      "lastChecked": "2026-12-30T12:58:49.689Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1316,
+      "durationMs": 1396,
       "source": "modules.json",
       "refId": "yfsp"
     },
     "Yu Yu Hakusho Pace": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:46:53.672Z",
+      "lastChecked": "2026-12-30T13:01:08.992Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 899,
+      "durationMs": 1363,
       "source": "modules.json",
       "refId": "yuYuHakushoPace"
     },
     "Aniclipse": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:48:35.043Z",
+      "lastChecked": "2026-12-30T13:02:30.736Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 3187,
+      "durationMs": 4783,
       "source": "github",
       "manifestUrl": "https://raw.githubusercontent.com/MXFia19/module-sora/main/aniclipse/aniclipse.json"
     },
     "Anikura": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:48:34.582Z",
+      "lastChecked": "2026-12-30T13:02:28.995Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2725,
+      "durationMs": 3041,
       "source": "github",
       "manifestUrl": "https://raw.githubusercontent.com/MXFia19/module-sora/main/anikura/anikura.json"
     },
     "AnimeCloud": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:48:35.860Z",
+      "lastChecked": "2026-12-30T13:02:32.573Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 4002,
+      "durationMs": 6618,
       "source": "github",
       "manifestUrl": "https://raw.githubusercontent.com/cheikhhachem/media-extentions/master/sora/animecloud/animecloud.json"
     },
     "AnimeSalt": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:48:33.295Z",
+      "lastChecked": "2026-12-30T13:02:27.680Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1436,
+      "durationMs": 1725,
       "failedStep": "search",
       "error": "no search results",
       "source": "github",
@@ -1907,10 +1905,10 @@
     },
     "Bingebox": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:48:33.246Z",
+      "lastChecked": "2026-12-30T13:02:27.592Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1386,
+      "durationMs": 1636,
       "failedStep": "stream",
       "error": "no playable streams",
       "source": "github",
@@ -1918,10 +1916,10 @@
     },
     "JKanime": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:48:32.228Z",
+      "lastChecked": "2026-12-30T13:02:26.313Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 369,
+      "durationMs": 356,
       "failedStep": "search",
       "error": "no search results",
       "source": "github",
@@ -1929,19 +1927,19 @@
     },
     "Kawaiianime": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:48:34.221Z",
+      "lastChecked": "2026-12-30T13:02:28.930Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 1992,
+      "durationMs": 2617,
       "source": "github",
       "manifestUrl": "https://raw.githubusercontent.com/3FrotoDev/kawaiianime/main/kawaiianime.json"
     },
     "LiveWatch": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:48:36.116Z",
+      "lastChecked": "2026-12-30T13:02:30.288Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2870,
+      "durationMs": 2696,
       "failedStep": "search",
       "error": "no search results",
       "source": "github",
@@ -1949,10 +1947,10 @@
     },
     "MangaWorld Novels": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:48:33.767Z",
+      "lastChecked": "2026-12-30T13:02:28.363Z",
       "keyword": "one piece",
       "contract": "novel",
-      "durationMs": 472,
+      "durationMs": 683,
       "failedStep": "search",
       "error": "no search results",
       "source": "github",
@@ -1960,10 +1958,10 @@
     },
     "Okanime": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:48:34.269Z",
+      "lastChecked": "2026-12-30T13:02:29.039Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 502,
+      "durationMs": 675,
       "failedStep": "search",
       "error": "no search results",
       "source": "github",
@@ -1971,19 +1969,19 @@
     },
     "VidHawk": {
       "status": "working",
-      "lastChecked": "2026-12-29T13:48:36.559Z",
+      "lastChecked": "2026-12-30T13:02:32.012Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2338,
+      "durationMs": 3081,
       "source": "github",
       "manifestUrl": "https://raw.githubusercontent.com/MXFia19/module-sora/main/vidhawk/vidhawk.json"
     },
     "VidRift": {
       "status": "broken",
-      "lastChecked": "2026-12-29T13:48:36.355Z",
+      "lastChecked": "2026-12-30T13:02:33.062Z",
       "keyword": "one piece",
       "contract": "video",
-      "durationMs": 2085,
+      "durationMs": 4067,
       "failedStep": "stream",
       "error": "no playable streams",
       "source": "github",
